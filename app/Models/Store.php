@@ -84,4 +84,10 @@ class Store extends Model
     {
         return $this->hasMany(Webhook::class);
     }
+
+    /** @return HasMany<NfeImport, $this> */
+    public function nfeImports(): HasMany
+    {
+        return $this->hasMany(NfeImport::class);
+    }
 }

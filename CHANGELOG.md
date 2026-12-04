@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Stock-in by NF-e/NFC-e XML: upload or paste the supplier note, review a readable preview (issuer, recipient, access key, totals, validation), match items by barcode/SKU/name or create products, and apply the stock-in with an audit record and per-store access-key idempotency. Read-only (no signature validation, no SEFAZ query); stock remains whole units.
 - Store CPF/CNPJ is now validated (check digits) in onboarding and settings, and a "Buscar CNPJ" button fills the store name and city from the public Receita Federal data (BrasilAPI, 24 h cache; manual entry keeps working if the service is down). The endpoint is `GET /consulta/cnpj/{cnpj}` (authenticated, 20 requests/min); `POS_CNPJ_API_URL` overrides the provider.
 
 ### Changed

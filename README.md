@@ -27,6 +27,16 @@ For full documentation, domain rules, glossary and screenshots in Portuguese, re
 - Not an automatic Pix payment confirmer: generates standard Brazilian Central Bank static BR Codes (EMV + CRC16); automatic settlement requires a PSP API driver.
 - Not tied to paid payment terminals or ERPs: exposes `/api/v1`, OpenAPI 3.1, signed webhooks and `ErpConnector` / `PaymentDriver` interfaces.
 
+## NF-e import (stock in)
+
+The Stock screen can read a supplier NF-e/NFC-e XML (model 55/65, with or without `nfeProc`) to add purchased items into inventory. The flow is read-only and local: upload or paste the XML, review a readable preview (issuer, recipient, access key, totals, validation report), match each item to an existing product (by barcode, then SKU, then normalized name) or create a new one, then confirm the stock-in with the system modal.
+
+Honest limits:
+- Read-only: it does not issue fiscal documents, does not validate the digital signature, and does not query SEFAZ.
+- Stock is tracked as whole units; fractional quantities in the note are flagged and must be rounded on import.
+- The same access key cannot be imported twice for the same store.
+- XML is parsed with external entities/DOCTYPE disabled and a 1 MB limit. Synthetic fixtures live in `database/fixtures/nfe/`.
+
 ## Quickstart
 
 Requires PHP 8.3+ (`pdo_sqlite`, `mbstring`, `dom`), Composer 2 and Node 20+.

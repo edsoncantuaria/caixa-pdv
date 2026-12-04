@@ -5,6 +5,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\NfeImportController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
@@ -64,6 +65,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/estoque/{product}/movimentar', [ProductController::class, 'adjustStock'])->name('products.adjust');
     Route::post('/estoque/importar', [ProductController::class, 'importCsv'])->name('products.import');
     Route::get('/estoque/exportar', [ProductController::class, 'exportCsv'])->name('products.export');
+
+    Route::get('/estoque/nfe', [NfeImportController::class, 'create'])->name('nfe.create');
+    Route::get('/estoque/nfe/exemplo', [NfeImportController::class, 'example'])->name('nfe.example');
+    Route::post('/estoque/nfe', [NfeImportController::class, 'preview'])->middleware('throttle:20,1')->name('nfe.preview');
+    Route::get('/estoque/nfe/previa', [NfeImportController::class, 'show'])->name('nfe.show');
+    Route::post('/estoque/nfe/aplicar', [NfeImportController::class, 'apply'])->middleware('throttle:20,1')->name('nfe.apply');
+    Route::get('/estoque/nfe/notas', [NfeImportController::class, 'history'])->name('nfe.history');
 
     Route::get('/relatorios', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/relatorios/csv', [ReportController::class, 'exportCsv'])->name('reports.csv');

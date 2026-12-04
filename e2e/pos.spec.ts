@@ -200,3 +200,95 @@ test('onboarding: busca de CNPJ preenche nome e cidade da loja', async ({ page }
     await expect(page.locator('#ob_doc_status')).toContainText('PADARIA DO CEDRO LTDA — situação ativa — NITEROI/RJ');
     await checkAxe(page, 'onboarding com consulta de CNPJ');
 });
+
+test('entrada de mercadoria por XML de NF-e: prévia, vínculo, aplicação com modal e histórico', async ({ page }) => {
+    const nativeDialogs: string[] = [];
+    page.on('dialog', async (d) => { nativeDialogs.push(d.message()); await d.dismiss(); });
+
+    await page.goto('/entrar');
+    await page.fill('#email', 'dono@exemplo.test');
+    await page.fill('#password', 'SenhaForte123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/pdv/);
+
+    await page.goto('/estoque');
+    await page.getByRole('link', { name: 'Entrada por NF-e' }).click();
+    await expect(page).toHaveURL(/\/estoque\/nfe$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Entrada por NF-e');
+    await checkAxe(page, 'nfe-upload');
+
+    // XML inválido mostra erro claro
+    await page.locator('#xml_text').fill('<nfeProc><NFe><infNFe></nfeProc>');
+    await page.getByRole('button', { name: 'Ler XML e ver prévia' }).click();
+    await expect(page.locator('body')).toContainText('não é um XML de NF-e válido');
+
+    // Envia o fixture válido
+    await page.locator('#xml_file').setInputFiles(path.join(process.cwd(), 'database/fixtures/nfe/nfe-exemplo.xml'));
+    await page.getByRole('button', { name: 'Ler XML e ver prévia' }).click();
+    await expect(page).toHaveURL(/\/estoque\/nfe\/previa/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Conferir nota');
+    await expect(page.locator('body')).toContainText('DISTRIBUIDORA EXEMPLO LTDA');
+    await expect(page.locator('#access_key_display')).toHaveValue('3526 0312 3456 7800 0199 5500 1000 0012 3410 0001 2348');
+    await expect(page.locator('body')).toContainText('CAFE TORRADO 500G');
+    await expect(page.locator('body')).toContainText('fracionada');
+    await checkAxe(page, 'nfe-previa');
+
+    // Item 0: criar produto novo (sem correspondência)
+    await page.locator('select[name="items[0][action]"]').selectOption('create');
+    await page.locator('input[name="items[0][sell_price]"]').fill('9,90');
+
+    // Item 1: criar produto novo
+    await page.locator('select[name="items[1][action]"]').selectOption('create');
+    await page.locator('input[name="items[1][sell_price]"]').fill('18,90');
+
+    // Item 2: ignorar
+    await page.locator('select[name="items[2][action]"]').selectOption('ignore');
+
+    // Item 3 (fracionado): criar como 3 unidades
+    await page.locator('select[name="items[3][action]"]').selectOption('create');
+    await page.locator('input[name="items[3][qty]"]').fill('3');
+    await page.locator('input[name="items[3][sell_price]"]').fill('49,90');
+
+    await page.getByRole('button', { name: 'Dar entrada selecionados' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('3 itens selecionados');
+    await expect(dialog).toContainText('estoque');
+    await dialog.getByRole('button', { name: 'Dar entrada' }).click();
+
+    await expect(page).toHaveURL(/\/estoque\/nfe\/notas/);
+    await expect(page.locator('body')).toContainText('Entrada por NF-e concluída');
+    await expect(page.locator('body')).toContainText('DISTRIBUIDORA EXEMPLO LTDA');
+    await expect(page.locator('body')).toContainText('1234');
+    await checkAxe(page, 'nfe-historico');
+
+    // Confere estoque atualizado
+    await page.goto('/estoque');
+    await expect(page.locator('body')).toContainText('CAFE TORRADO 500G');
+    await expect(page.locator('body')).toContainText('ACUCAR REFINADO 1KG');
+
+    expect(nativeDialogs, 'nenhum alert/confirm nativo deve aparecer').toEqual([]);
+});
+
+test('entrada por NF-e: responsivo 1440/768/360 sem rolagem horizontal', async ({ page }) => {
+    await page.goto('/entrar');
+    await page.fill('#email', 'dono@exemplo.test');
+    await page.fill('#password', 'SenhaForte123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/pdv/);
+
+    for (const viewport of [
+        { width: 1440, height: 900 },
+        { width: 768, height: 1024 },
+        { width: 360, height: 740 },
+    ]) {
+        await page.setViewportSize(viewport);
+
+        await page.goto('/estoque/nfe');
+        let overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `rolagem horizontal em /estoque/nfe ${viewport.width}px`).toBeLessThanOrEqual(1);
+
+        await page.goto('/estoque/nfe/notas');
+        overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `rolagem horizontal em /estoque/nfe/notas ${viewport.width}px`).toBeLessThanOrEqual(1);
+    }
+});

@@ -24,6 +24,7 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('products.export') }}" class="inline-flex h-10 items-center rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">Exportar CSV</a>
             @if($canManage)
+                <a href="{{ route('nfe.create') }}" class="inline-flex h-10 items-center rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">Entrada por NF-e</a>
                 <button type="button" @click="drawer = 'import'" class="inline-flex h-10 items-center rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">Importar CSV</button>
                 <button type="button" @click="drawer = 'new'" class="inline-flex h-10 items-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-95">Novo produto</button>
             @endif
