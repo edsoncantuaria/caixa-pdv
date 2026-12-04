@@ -1,193 +1,256 @@
 @extends('layouts.guest')
 
-@section('title', 'Point Of Sale (P.O.S.) — Passe a venda. Feche o caixa sem diferença.')
+@section('title', __('landing.meta.title'))
+@section('description', __('landing.meta.description'))
+
+@push('head')
+    <link rel="canonical" href="{{ $locale === 'en' ? route('landing.en') : route('landing') }}">
+    <link rel="alternate" hreflang="pt-BR" href="{{ route('landing') }}">
+    <link rel="alternate" hreflang="en" href="{{ route('landing.en') }}">
+    <link rel="alternate" hreflang="x-default" href="{{ route('landing') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ __('landing.meta.title') }}">
+    <meta property="og:description" content="{{ __('landing.meta.description') }}">
+    <meta property="og:image" content="{{ url('/brand/og.png') }}">
+    <meta property="og:locale" content="{{ $locale === 'en' ? 'en_US' : 'pt_BR' }}">
+@endpush
 
 @section('content')
-<div class="min-h-screen bg-background text-foreground">
+@php
+    $sections = ['vende', 'cobra', 'emite', 'fecha', 'estoque', 'conecta', 'limites'];
+    $shot = 'shot block h-auto w-full rounded-[12px] border border-border bg-card shadow-soft';
+    $btnPrimary = 'inline-flex h-12 items-center justify-center gap-2 rounded-[8px] bg-primary px-6 text-sm font-semibold text-primary-foreground hover:brightness-95';
+    $btnGhost = 'inline-flex h-12 items-center justify-center gap-2 rounded-[8px] border border-input px-5 text-sm font-semibold text-foreground hover:bg-muted';
+    $langUrl = $locale === 'en' ? route('landing') : route('landing.en');
+@endphp
 
-    {{-- Hero em tinta: a fita de caixa é o protagonista e funciona de verdade --}}
-    <section id="balcao" class="bg-rail text-rail-foreground">
-        <header class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                <img src="/brand/mark-light.svg" alt="P.O.S." class="h-9 w-9">
-                <span class="text-lg font-bold tracking-tight">Point Of Sale</span>
+<a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[8px] focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-background">{{ __('landing.common.skip') }}</a>
+
+<div x-data="landingTape" class="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+
+    {{-- Fita lateral: índice das seções, com perfuração. Vira cabeçalho enxuto no celular --}}
+    <aside class="hidden lg:block">
+        <div class="tape-rail sticky top-0 flex h-screen flex-col overflow-y-auto border-r border-border py-6 pr-8 pl-6">
+            <a href="{{ $locale === 'en' ? route('landing.en') : route('landing') }}" aria-label="{{ __('landing.common.home') }}" class="flex items-center gap-2.5">
+                <img src="/brand/mark-dark.svg" alt="" width="40" height="40" class="h-10 w-10 rounded-[10px]">
+                <span class="text-base leading-tight font-bold tracking-tight">Point Of<br>Sale</span>
             </a>
-            <nav aria-label="Navegação da página" class="hidden items-center gap-7 text-sm font-medium text-rail-muted md:flex">
-                <a href="#fechamento" class="hover:text-rail-foreground">O dia na fita</a>
-                <a href="#plugavel" class="hover:text-rail-foreground">API e drivers</a>
-                <a href="#limites" class="hover:text-rail-foreground">O que não faz</a>
+
+            <nav aria-label="{{ __('landing.common.nav_label') }}" class="mt-8 font-mono text-[13px]">
+                <p class="text-muted-foreground">{{ __('landing.common.rail_title') }}</p>
+                <div class="my-2 border-t border-dashed border-input"></div>
+                <ol>
+                    @foreach($sections as $i => $id)
+                        <li>
+                            <a href="#{{ $id }}"
+                               :aria-current="current === '{{ $id }}' ? 'location' : null"
+                               :class="current === '{{ $id }}' ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground'"
+                               class="flex items-baseline gap-2 py-2 transition-colors">
+                                <span>{{ __('landing.nav.'.$id) }}</span>
+                                <span aria-hidden="true" :class="current === '{{ $id }}' ? 'border-primary' : 'border-input'" class="min-w-4 flex-1 border-b border-dotted"></span>
+                                <span :class="current === '{{ $id }}' ? 'text-primary-text' : ''" class="tabular-nums">{{ sprintf('%02d', $i + 1) }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+                <div class="my-2 border-t border-dashed border-input"></div>
             </nav>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('login') }}" class="rounded-[8px] px-3 py-2 text-sm font-semibold hover:bg-white/10">Entrar</a>
-                <a href="{{ route('register') }}" class="inline-flex h-10 items-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground hover:brightness-95">Criar loja</a>
+
+            <div class="mt-auto space-y-3 pt-6">
+                <a href="{{ route('register') }}" class="{{ $btnPrimary }} w-full">{{ __('landing.common.register') }}</a>
+                <a href="{{ route('login') }}" class="{{ $btnGhost }} w-full">{{ __('landing.common.login') }}</a>
+                <div class="flex items-center justify-between pt-1">
+                    <a href="{{ $langUrl }}" hreflang="{{ $locale === 'en' ? 'pt-BR' : 'en' }}" lang="{{ $locale === 'en' ? 'pt-BR' : 'en' }}" aria-label="{{ __('landing.common.lang_label') }}" class="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <x-icon name="globe" class="h-4 w-4" />{{ __('landing.common.lang_code') }}
+                    </a>
+                    <button type="button" onclick="window.posTheme.toggle()" aria-label="{{ __('landing.common.theme') }}" class="inline-flex h-10 w-10 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-muted hover:text-foreground">
+                        <x-icon name="moon" class="h-5 w-5 icon-moon" /><x-icon name="sun" class="h-5 w-5 icon-sun" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="min-w-0">
+        {{-- Cabeçalho do celular e do tablet --}}
+        <header class="flex h-16 items-center justify-between gap-2 px-5 lg:hidden">
+            <a href="{{ $locale === 'en' ? route('landing.en') : route('landing') }}" aria-label="{{ __('landing.common.home') }}" class="flex shrink-0 items-center gap-2.5">
+                <img src="/brand/mark-dark.svg" alt="" width="36" height="36" class="h-9 w-9 rounded-[8px]">
+                <span class="hidden text-base font-bold tracking-tight sm:inline">Point Of Sale</span>
+            </a>
+            <div class="flex items-center gap-0.5">
+                <a href="{{ $langUrl }}" hreflang="{{ $locale === 'en' ? 'pt-BR' : 'en' }}" lang="{{ $locale === 'en' ? 'pt-BR' : 'en' }}" aria-label="{{ __('landing.common.lang_label') }}" class="inline-flex h-11 items-center gap-1 rounded-[8px] px-2 text-sm font-semibold text-muted-foreground hover:bg-muted">
+                    <x-icon name="globe" class="h-4 w-4" />{{ __('landing.common.lang_code') }}
+                </a>
+                <button type="button" onclick="window.posTheme.toggle()" aria-label="{{ __('landing.common.theme') }}" class="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-muted">
+                    <x-icon name="moon" class="h-5 w-5 icon-moon" /><x-icon name="sun" class="h-5 w-5 icon-sun" />
+                </button>
+                <a href="{{ route('login') }}" class="inline-flex h-11 items-center rounded-[8px] px-2.5 text-sm font-semibold hover:bg-muted">{{ __('landing.common.login') }}</a>
+                <a href="{{ route('register') }}" class="inline-flex h-11 items-center rounded-[8px] bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:brightness-95">{{ __('landing.common.register_short') }}</a>
             </div>
         </header>
 
-        <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-20 lg:grid-cols-[1fr_400px] lg:pt-16 lg:pb-24">
-            <div>
-                <p class="font-mono text-xs text-rail-muted">PDV para loja pequena, MEI, feira, barbearia e ateliê</p>
-                <h1 class="mt-4 text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl">
-                    Passe a venda.<br>Feche o caixa<br><span class="text-[#F08A6C]">sem diferença.</span>
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-rail-muted">
-                    Abertura com fundo de troco, venda no teclado ou no toque, estoque que baixa sozinho e uma conferência que mostra a diferença na hora. Recibo em 58 ou 80 mm, PDF e link de WhatsApp.
-                </p>
-                <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a href="{{ route('register') }}" class="inline-flex h-12 items-center rounded-[8px] bg-primary px-6 text-sm font-semibold text-primary-foreground hover:brightness-95">Criar minha loja</a>
-                    <a href="{{ route('login') }}" class="inline-flex h-12 items-center rounded-[8px] border border-white/20 px-5 text-sm font-semibold hover:bg-white/10">Entrar na loja de exemplo</a>
-                </div>
-                <p class="mt-5 text-sm text-rail-muted">Em português. Roda no navegador e como PWA, inclusive offline. Seus dados saem quando você quiser.</p>
-            </div>
+        <main id="conteudo">
 
-            {{-- A fita viva: toque nos itens e veja a conta, o troco e a baixa --}}
-            <div x-data="landingCounter" class="mx-auto w-full max-w-[400px]">
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-xs font-medium text-rail-muted">Exemplo interativo. Nada é enviado.</p>
-                    <button type="button" x-show="cart.length > 0" @click="clear()" class="text-xs font-semibold text-[#F08A6C] hover:underline" style="display:none">Limpar</button>
-                </div>
-
-                <div class="mb-4 grid grid-cols-2 gap-2">
-                    <template x-for="item in catalog" :key="item.id">
-                        <button type="button" @click="add(item)" class="rounded-[8px] border border-white/15 bg-white/5 px-3 py-2.5 text-left transition hover:border-[#F08A6C] hover:bg-white/10 active:scale-[0.99]">
-                            <span class="block truncate text-sm font-medium" x-text="item.name"></span>
-                            <span class="block text-sm font-bold text-[#F08A6C] tabular-nums" x-text="window.formatBrl(item.price)"></span>
-                        </button>
-                    </template>
-                </div>
-
-                <div style="--tape:#F7F4EE" class="tape relative px-6 pt-6 pb-8 font-mono text-[13px] leading-6 text-[#171614]">
-                    <div class="text-center">
-                        <div class="font-bold">CAFÉ HORIZONTE (EXEMPLO)</div>
-                        <div class="text-[#5E5A52]">Recibo de venda · comprovante interno</div>
+            {{-- 01 Vende: a tela de venda é o hero --}}
+            <section id="vende" data-tape-section class="torn bg-card" style="--tape: var(--color-card)" aria-labelledby="h-vende">
+                <div class="px-5 pt-8 pb-12 lg:px-10 lg:pt-16 lg:pb-14">
+                    <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">01</span> · {{ __('landing.hero.kicker') }}</p>
+                    <div class="mt-5 grid items-start gap-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:gap-14">
+                        <h1 id="h-vende" class="text-[2.6rem] leading-[1.04] font-bold tracking-tight sm:text-6xl xl:text-[3.1rem]">{{ __('landing.hero.title_1') }} <span class="block">{{ __('landing.hero.title_2') }}</span></h1>
+                        <div>
+                            <p class="max-w-xl text-lg leading-relaxed text-muted-foreground">{{ __('landing.hero.lead') }}</p>
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                <a href="{{ route('register') }}" class="{{ $btnPrimary }}">{{ __('landing.common.register') }}</a>
+                                <a href="#cobra" class="{{ $btnGhost }}">{{ __('landing.hero.cta_secondary') }}<x-icon name="arrow-right" class="h-4 w-4" /></a>
+                            </div>
+                            <p class="mt-4 max-w-xl text-sm text-muted-foreground">{{ __('landing.hero.note') }}</p>
+                        </div>
                     </div>
-                    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
+                </div>
 
-                    <p x-show="cart.length === 0" class="py-3 text-center text-[#5E5A52]">Toque num item acima para começar.</p>
-                    <ul x-show="cart.length > 0" class="space-y-1">
-                        <template x-for="(line, idx) in cart" :key="line.id">
-                            <li class="flex items-center justify-between gap-2">
-                                <span class="truncate"><span x-text="line.qty"></span>× <span x-text="line.name"></span></span>
-                                <span class="flex shrink-0 items-center gap-2">
-                                    <span class="tabular-nums" x-text="window.formatBrl(line.price * line.qty)"></span>
-                                    <button type="button" @click="dec(idx)" aria-label="Remover uma unidade" class="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[#CFC7B6] text-xs font-bold hover:bg-[#EFEAE0]">−</button>
-                                </span>
-                            </li>
-                        </template>
-                    </ul>
+                <div class="px-5 pb-16 lg:px-10">
+                    <figure>
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="/landing/pdv-mobile.webp" width="780" height="1512">
+                            <img src="/landing/pdv-desktop.webp" alt="{{ __('landing.hero.img_alt') }}" width="1600" height="1000" fetchpriority="high" decoding="async" class="{{ $shot }} max-w-[300px] md:max-w-none">
+                        </picture>
+                        <figcaption class="mt-2 font-mono text-xs text-muted-foreground">{{ __('landing.hero.caption') }} {{ __('landing.common.real_screen') }}</figcaption>
+                    </figure>
 
-                    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
-                    <div class="flex items-baseline justify-between text-base font-bold">
-                        <span>TOTAL</span>
-                        <span class="tabular-nums" x-text="window.formatBrl(totalCents)"></span>
+                    <div class="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+                        <div>
+                            <ul class="space-y-6">
+                                @foreach(__('landing.hero.points') as $p)
+                                    <li class="grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4">
+                                        <span class="inline-flex h-8 items-center justify-center rounded-[6px] border border-input font-mono text-xs font-semibold">{{ $p['key'] }}</span>
+                                        <div>
+                                            <h2 class="text-base font-bold">{{ $p['title'] }}</h2>
+                                            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ $p['text'] }}</p>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <div class="mt-10 max-w-xl border-t border-dashed border-input pt-6">
+                                <h2 class="text-xl font-bold tracking-tight">{{ __('landing.hero.mobile_title') }}</h2>
+                                <p class="mt-2 text-base leading-relaxed text-muted-foreground">{{ __('landing.hero.mobile_text') }}</p>
+                            </div>
+                        </div>
+                        <img src="/landing/pdv-mobile.webp" alt="{{ __('landing.hero.mobile_alt') }}" width="780" height="1512" loading="lazy" decoding="async" class="{{ $shot }} hidden max-w-[240px] md:block lg:max-w-none">
+                    </div>
+                </div>
+            </section>
+
+            {{-- 02 Cobra --}}
+            <section id="cobra" data-tape-section class="scroll-mt-4 px-5 py-20 lg:px-10" aria-labelledby="h-cobra">
+                <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">02</span> · {{ __('landing.nav.cobra') }}</p>
+                <h2 id="h-cobra" class="mt-3 max-w-2xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.cobra.title') }}</h2>
+                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{{ __('landing.cobra.text') }}</p>
+
+                <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
+                    <img src="/landing/cobranca.webp" alt="{{ __('landing.cobra.img_alt') }}" width="1120" height="768" loading="lazy" decoding="async" class="{{ $shot }} hidden md:block">
+                    <div>
+                        <img src="/landing/pix-qr.webp" alt="{{ __('landing.cobra.pix_alt') }}" width="480" height="675" loading="lazy" decoding="async" class="{{ $shot }} max-w-[260px]">
+                        <h3 class="mt-4 text-base font-bold">{{ __('landing.cobra.pix_title') }}</h3>
+                        <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ __('landing.cobra.pix_text') }}</p>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 03 Emite --}}
+            <section id="emite" data-tape-section class="scroll-mt-4 border-y border-border bg-secondary px-5 py-20 lg:px-10" aria-labelledby="h-emite">
+                <div class="grid items-center gap-10 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-16">
+                    <img src="/landing/recibo-termico.webp" alt="{{ __('landing.emite.img_alt') }}" width="640" height="646" loading="lazy" decoding="async" class="{{ $shot }} max-w-[320px]">
+                    <div>
+                        <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">03</span> · {{ __('landing.nav.emite') }}</p>
+                        <h2 id="h-emite" class="mt-3 max-w-xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.emite.title') }}</h2>
+                        <p class="mt-4 text-base leading-relaxed text-muted-foreground">{{ __('landing.emite.text') }}</p>
+                        <ul class="mt-6 space-y-3">
+                            @foreach(__('landing.emite.list') as $item)
+                                <li class="flex items-start gap-3 text-base">
+                                    <x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-success" />
+                                    <span>{{ $item }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <div class="mt-8 flex max-w-xl items-start gap-3 rounded-[8px] border border-dashed border-input bg-card p-4">
+                            <x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0 text-info" />
+                            <p class="text-sm leading-relaxed"><strong>{{ __('landing.emite.notice_title') }}.</strong> <span class="text-muted-foreground">{{ __('landing.emite.notice_text') }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 04 Fecha: conferência e fita de fechamento --}}
+            <section id="fecha" data-tape-section class="scroll-mt-4 px-5 py-20 lg:px-10" aria-labelledby="h-fecha">
+                <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">04</span> · {{ __('landing.nav.fecha') }}</p>
+                <h2 id="h-fecha" class="mt-3 max-w-2xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.fecha.title') }}</h2>
+                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{{ __('landing.fecha.text') }}</p>
+
+                <ol class="mt-10 grid gap-6 border-y border-dashed border-input py-6 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach(__('landing.fecha.steps') as $i => $s)
+                        <li class="flex gap-3">
+                            <span class="font-mono text-sm font-semibold text-primary-text tabular-nums">{{ sprintf('%02d', $i + 1) }}</span>
+                            <div>
+                                <h3 class="text-base font-bold">{{ $s['title'] }}</h3>
+                                <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{{ $s['text'] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+
+                <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+                    <img src="/landing/caixa-conferencia.webp" alt="{{ __('landing.fecha.conf_alt') }}" width="935" height="740" loading="lazy" decoding="async" class="{{ $shot }} hidden md:block">
+                    <div class="lg:mt-16">
+                        <img src="/landing/caixa-fita.webp" alt="{{ __('landing.fecha.tape_alt') }}" width="477" height="750" loading="lazy" decoding="async" class="{{ $shot }} max-w-[300px]">
+                        <p class="mt-3 font-mono text-xs text-muted-foreground">{{ __('landing.fecha.example') }}</p>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 05 Estoque --}}
+            <section id="estoque" data-tape-section class="scroll-mt-4 border-y border-border bg-secondary px-5 py-20 lg:px-10" aria-labelledby="h-estoque">
+                <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">05</span> · {{ __('landing.nav.estoque') }}</p>
+                <h2 id="h-estoque" class="mt-3 max-w-2xl text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.estoque.title') }}</h2>
+                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">{{ __('landing.estoque.text') }}</p>
+
+                <img src="/landing/estoque.webp" alt="{{ __('landing.estoque.img_alt') }}" width="1495" height="525" loading="lazy" decoding="async" class="{{ $shot }} hidden md:block mt-10">
+
+                <div class="mt-10 grid items-center gap-8 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+                    <img src="/landing/estoque-entrada.webp" alt="{{ __('landing.estoque.adjust_alt') }}" width="540" height="540" loading="lazy" decoding="async" class="{{ $shot }} max-w-[240px]">
+                    <div class="max-w-xl">
+                        <h3 class="text-xl font-bold tracking-tight">{{ __('landing.estoque.adjust_title') }}</h3>
+                        <p class="mt-2 text-base leading-relaxed text-muted-foreground">{{ __('landing.estoque.adjust_text') }}</p>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 06 Conecta --}}
+            <section id="conecta" data-tape-section class="scroll-mt-4 px-5 py-20 lg:px-10" aria-labelledby="h-conecta">
+                <div class="grid gap-10 xl:grid-cols-2">
+                    <div>
+                        <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">06</span> · {{ __('landing.nav.conecta') }}</p>
+                        <h2 id="h-conecta" class="mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.conecta.title') }}</h2>
+                        <p class="mt-4 text-base leading-relaxed text-muted-foreground">{{ __('landing.conecta.text') }}</p>
+                        <dl class="mt-8 divide-y divide-border border-y border-border text-sm">
+                            @foreach(__('landing.conecta.rows') as $r)
+                                <div class="grid gap-1 py-3 sm:grid-cols-[120px_1fr] sm:gap-4">
+                                    <dt class="font-semibold">{{ $r['k'] }}</dt>
+                                    <dd class="text-muted-foreground">{{ $r['v'] }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="{{ route('api.docs') }}" class="inline-flex h-11 items-center rounded-[8px] bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90">{{ __('landing.conecta.docs') }}</a>
+                            <a href="{{ route('api.v1.openapi') }}" class="inline-flex h-11 items-center rounded-[8px] border border-input px-4 font-mono text-sm font-semibold hover:bg-muted">openapi.json</a>
+                        </div>
                     </div>
 
-                    <div class="mt-3 flex flex-wrap items-center gap-1.5 font-sans text-xs">
-                        <button type="button" @click="method = 'cash'" :class="method === 'cash' ? 'bg-[#171614] text-[#F7F4EE]' : 'border border-[#CFC7B6]'" class="h-8 rounded-[6px] px-3 font-semibold">Dinheiro</button>
-                        <button type="button" @click="method = 'pix'" :class="method === 'pix' ? 'bg-[#171614] text-[#F7F4EE]' : 'border border-[#CFC7B6]'" class="h-8 rounded-[6px] px-3 font-semibold">Pix</button>
-                        <template x-if="method === 'cash'">
-                            <span class="ml-auto flex gap-1.5">
-                                <button type="button" @click="receivedCents = 2000" class="h-8 rounded-[6px] border border-[#CFC7B6] px-2.5 font-semibold">R$ 20</button>
-                                <button type="button" @click="receivedCents = 5000" class="h-8 rounded-[6px] border border-[#CFC7B6] px-2.5 font-semibold">R$ 50</button>
-                            </span>
-                        </template>
-                    </div>
-
-                    <div class="mt-4 rounded-[6px] bg-[#C43E1C] px-4 py-3 font-sans text-white">
-                        <div class="text-xs font-medium" x-text="method === 'cash' ? 'Troco (recebido ' + window.formatBrl(receivedCents) + ')' : 'Pix: valor exato, sem troco'"></div>
-                        <div class="text-3xl font-bold tracking-tight tabular-nums" x-text="window.formatBrl(changeCents)"></div>
-                    </div>
-                    <p class="mt-3 text-center text-[11px] text-[#5E5A52]">Baixa no estoque e recibo em um clique</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- O dia numa fita: abertura, vendas e fechamento, com uma diferença explicada --}}
-    <section id="fechamento" class="mx-auto max-w-6xl px-4 py-20">
-        <div class="max-w-2xl">
-            <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">O dia inteiro numa fita só.</h2>
-            <p class="mt-3 text-base leading-relaxed text-muted-foreground">
-                Abriu com troco, vendeu, tirou dinheiro para o cofre, contou no fim. O P.O.S. soma tudo, mostra a diferença e trava o turno no histórico. Nada de planilha no fim do expediente.
-            </p>
-        </div>
-
-        <div class="mt-12 grid items-start gap-10 md:grid-cols-3">
-            <article aria-label="Abertura" class="tape relative bg-card px-6 pt-6 pb-8 font-mono text-[13px] leading-6 shadow-soft">
-                <div class="text-xs font-bold text-primary-text">08:00 · ABERTURA</div>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <div class="flex justify-between"><span>Turno</span><span>#2</span></div>
-                <div class="flex justify-between"><span>Operador</span><span>Marina Costa</span></div>
-                <div class="flex justify-between"><span>Fundo de troco</span><span>R$ 200,00</span></div>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <p class="font-sans text-sm text-muted-foreground">Contou o troco da gaveta, registrou e abriu. Vendas e recibos liberados.</p>
-            </article>
-
-            <article aria-label="Durante o dia" class="tape relative bg-card px-6 pt-6 pb-8 font-mono text-[13px] leading-6 shadow-soft md:mt-10">
-                <div class="text-xs font-bold text-primary-text">DURANTE O DIA</div>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <div class="flex justify-between"><span>Vendas</span><span>R$ 1.420,00</span></div>
-                <div class="flex justify-between text-muted-foreground"><span>· Dinheiro</span><span>R$ 670,00</span></div>
-                <div class="flex justify-between text-muted-foreground"><span>· Pix</span><span>R$ 450,00</span></div>
-                <div class="flex justify-between text-muted-foreground"><span>· Cartões</span><span>R$ 300,00</span></div>
-                <div class="flex justify-between"><span>Sangria (cofre)</span><span class="text-destructive">−R$ 200,00</span></div>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <p class="font-sans text-sm text-muted-foreground">Pagamento misto, troco calculado, estoque baixando e aviso de mínimo.</p>
-            </article>
-
-            <article aria-label="Fechamento" class="tape relative bg-card px-6 pt-6 pb-8 font-mono text-[13px] leading-6 shadow-soft md:mt-20">
-                <div class="text-xs font-bold text-primary-text">18:45 · FECHAMENTO</div>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <div class="flex justify-between"><span>Esperado (dinheiro)</span><span>R$ 670,00</span></div>
-                <div class="flex justify-between"><span>Contado</span><span>R$ 666,00</span></div>
-                <div class="flex items-baseline justify-between text-base font-bold"><span>DIFERENÇA</span><span class="text-destructive">−R$ 4,00</span></div>
-                <p class="mt-1 text-xs italic text-muted-foreground">“Faltaram R$ 4,00 em moedas no troco da manhã.”</p>
-                <div class="my-2 border-t border-dashed border-input"></div>
-                <p class="font-sans text-sm text-muted-foreground">A justificativa é obrigatória quando não bate. O turno fecha e fica no histórico.</p>
-            </article>
-        </div>
-        <p class="mt-8 text-xs text-muted-foreground">Valores de um turno de exemplo. Comprovante interno, não é documento fiscal.</p>
-    </section>
-
-    {{-- A tela real, sem moldura de aparelho --}}
-    @if(file_exists(public_path('landing/pdv-desktop.webp')))
-    <section class="border-y border-border bg-secondary py-16">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[320px_1fr]">
-            <div>
-                <h2 class="text-2xl font-bold tracking-tight">O balcão, do jeito que ele é.</h2>
-                <p class="mt-3 text-sm leading-relaxed text-muted-foreground">Busca por nome ou código de barras, mais vendidos no topo, estoque baixo sinalizado, atalhos F2, F4 e F6. A comanda à direita mostra o total grande e um único botão: cobrar.</p>
-                <p class="mt-3 text-xs text-muted-foreground">Captura real do sistema com dados de exemplo.</p>
-            </div>
-            <img src="/landing/pdv-desktop.webp" alt="Captura real da tela de venda rápida do Point Of Sale, com catálogo à esquerda e comanda à direita" width="1440" height="900" loading="lazy" class="w-full rounded-[12px] border border-border shadow-float">
-        </div>
-    </section>
-    @endif
-
-    {{-- Plugável: API, webhooks e drivers --}}
-    <section id="plugavel" class="mx-auto max-w-6xl px-4 py-20">
-        <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
-            <div>
-                <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Funciona sozinho. Conecta em tudo.</h2>
-                <p class="mt-3 text-base leading-relaxed text-muted-foreground">
-                    Tudo o que o balcão faz também é API. Tokens por escopo, idempotência por cabeçalho e webhooks assinados com HMAC-SHA256, com tentativas e registro de entregas.
-                </p>
-                <dl class="mt-8 divide-y divide-border border-y border-border text-sm">
-                    <div class="grid grid-cols-[130px_1fr] gap-4 py-3"><dt class="font-semibold">Impressora</dt><dd class="text-muted-foreground">Térmica ESC/POS 58 ou 80 mm, abertura de gaveta, ou impressão do sistema.</dd></div>
-                    <div class="grid grid-cols-[130px_1fr] gap-4 py-3"><dt class="font-semibold">Leitor</dt><dd class="text-muted-foreground">Leitor USB (teclado) ou câmera do celular.</dd></div>
-                    <div class="grid grid-cols-[130px_1fr] gap-4 py-3"><dt class="font-semibold">Pix</dt><dd class="text-muted-foreground">QR e Copia e Cola (BR Code estático). Você confirma o recebimento no app do seu banco.</dd></div>
-                    <div class="grid grid-cols-[130px_1fr] gap-4 py-3"><dt class="font-semibold">Eventos</dt><dd class="text-muted-foreground">Venda criada, caixa fechado, estoque baixo, via webhook.</dd></div>
-                    <div class="grid grid-cols-[130px_1fr] gap-4 py-3"><dt class="font-semibold">ERP e fiscal</dt><dd class="text-muted-foreground">Pontos de extensão documentados. A integração em si não vem pronta.</dd></div>
-                </dl>
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="{{ route('api.docs') }}" class="inline-flex h-11 items-center rounded-[8px] bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90">Documentação da API v1</a>
-                    <a href="{{ route('api.v1.openapi') }}" class="inline-flex h-11 items-center rounded-[8px] border border-input px-4 text-sm font-semibold hover:bg-muted">openapi.json</a>
-                </div>
-            </div>
-
-            <div class="self-start overflow-hidden rounded-[12px] bg-rail text-rail-foreground shadow-float">
-                <div class="flex items-center justify-between border-b border-rail-border px-4 py-2.5 font-mono text-xs text-rail-muted">
-                    <span>POST /api/v1/sales</span><span>application/json</span>
-                </div>
-                <pre class="overflow-x-auto p-5 font-mono text-[12.5px] leading-6"><span class="text-rail-muted">Authorization: Bearer pos_live_…
+                    <div class="min-w-0 self-start overflow-hidden rounded-[12px] bg-rail text-rail-foreground shadow-soft">
+                        <div class="flex items-center justify-between gap-3 border-b border-rail-border px-4 py-2.5 font-mono text-xs text-rail-muted">
+                            <span>POST /api/v1/sales</span><span>application/json</span>
+                        </div>
+                        <pre class="overflow-x-auto p-5 font-mono text-[12.5px] leading-6" tabindex="0"><span class="text-rail-muted">Authorization: Bearer pos_live_…
 Idempotency-Key: 9b4e2f10-3a2c-4f11</span>
 
 {
@@ -197,52 +260,64 @@ Idempotency-Key: 9b4e2f10-3a2c-4f11</span>
     { "method": "cash", "amount_cents": 300 }
   ]
 }</pre>
-                <div class="border-t border-rail-border px-4 py-2.5 font-mono text-xs text-rail-muted">Webhook · X-POS-Signature: sha256=…</div>
-                <pre class="overflow-x-auto px-5 pb-5 font-mono text-[12.5px] leading-6">{
+                        <div class="border-t border-rail-border px-4 py-2.5 font-mono text-xs text-rail-muted">{{ __('landing.conecta.webhook_label') }}: sha256=…</div>
+                        <pre class="overflow-x-auto px-5 pb-5 font-mono text-[12.5px] leading-6" tabindex="0">{
+  "id": "…",
   "event": "sale.created",
-  "data": { "code": "000123", "total_cents": 1300 }
+  "occurred_at": "…",
+  "data": { "code": "000123", "total_cents": 1300, … }
 }</pre>
-            </div>
-        </div>
-    </section>
+                    </div>
+                </div>
+            </section>
 
-    {{-- O que não faz + dúvidas diretas --}}
-    <section id="limites" class="border-t border-border bg-card py-16">
-        <div class="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-3">
-            <div>
-                <h2 class="text-base font-bold">O recibo é nota fiscal?</h2>
-                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Não. É um comprovante interno de venda (58 ou 80 mm, PDF A4 e link de WhatsApp). A emissão de NFC-e ou SAT fica fora desta versão e exige certificado e credenciamento. O ponto de extensão está documentado.</p>
-            </div>
-            <div>
-                <h2 class="text-base font-bold">E se a internet cair?</h2>
-                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">As vendas ficam numa fila no aparelho e sincronizam sem duplicar quando a conexão volta. Instala como PWA no celular, tablet ou computador.</p>
-            </div>
-            <div>
-                <h2 class="text-base font-bold">Posso levar meus dados?</h2>
-                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Sempre. Importa produtos por CSV, exporta vendas e estoque em CSV ou PDF, baixa tudo em JSON, faz backup do banco e apaga a conta quando quiser.</p>
-            </div>
-        </div>
-    </section>
+            {{-- 07 Limites --}}
+            <section id="limites" data-tape-section class="scroll-mt-4 border-t border-border bg-card px-5 py-20 lg:px-10" aria-labelledby="h-limites">
+                <p class="font-mono text-xs text-muted-foreground"><span class="text-primary-text">07</span> · {{ __('landing.nav.limites') }}</p>
+                <h2 id="h-limites" class="mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{{ __('landing.limites.title') }}</h2>
+                <p class="mt-3 text-base text-muted-foreground">{{ __('landing.limites.text') }}</p>
 
-    {{-- Fechamento da página --}}
-    <section class="bg-primary text-primary-foreground">
-        <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center">
-            <div>
-                <h2 class="text-3xl font-bold tracking-tight">Abra o caixa hoje. Venda hoje.</h2>
-                <p class="mt-2 text-sm">Crie a conta do dono, cadastre os produtos e passe a primeira venda no mesmo dia.</p>
-            </div>
-            <a href="{{ route('register') }}" class="inline-flex h-12 shrink-0 items-center rounded-[8px] bg-white px-6 text-sm font-semibold text-[#9F2E12] hover:bg-[#F7F4EE]">Criar minha loja</a>
-        </div>
-    </section>
+                <div class="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+                    <dl class="divide-y divide-dashed divide-input border-y border-dashed border-input">
+                        @foreach(__('landing.limites.rows') as $r)
+                            <div class="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-6">
+                                <dt class="flex items-start gap-2 font-semibold"><x-icon name="x" class="mt-0.5 h-4 w-4 shrink-0 text-destructive" />{{ $r['k'] }}</dt>
+                                <dd class="text-sm leading-relaxed text-muted-foreground">{{ $r['v'] }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                    <div class="self-start rounded-[8px] border border-dashed border-input p-5">
+                        <h3 class="flex items-center gap-2 text-base font-bold"><x-icon name="check" class="h-5 w-5 text-success" />{{ __('landing.limites.own_title') }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{{ __('landing.limites.own_text') }}</p>
+                    </div>
+                </div>
+            </section>
 
-    <footer class="bg-rail py-7 text-rail-muted">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs sm:flex-row">
-            <div><strong class="text-rail-foreground">Point Of Sale (P.O.S.)</strong> · As telas mostradas são capturas reais do sistema com dados de exemplo.</div>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('api.docs') }}" class="hover:text-rail-foreground">API v1</a>
-                <span>por <a href="https://edsondev.com.br" target="_blank" rel="noopener" class="font-semibold text-rail-foreground underline">edsondev.com.br</a></span>
+            {{-- Fechamento: o cupom da primeira venda --}}
+            <section class="px-5 py-20 lg:px-10" aria-labelledby="h-cta">
+                <div style="--tape: var(--color-card)" class="tape mx-auto max-w-md px-6 pt-6 pb-8 font-mono text-[13px] leading-6 shadow-soft">
+                    <h2 id="h-cta" class="text-center text-base font-bold">{{ __('landing.cta.title') }}</h2>
+                    <div class="my-3 border-t border-dashed border-input"></div>
+                    @foreach(__('landing.cta.lines') as $l)
+                        <div class="flex items-baseline justify-between gap-4"><span class="text-muted-foreground">{{ $l['k'] }}</span><span class="text-right">{{ $l['v'] }}</span></div>
+                    @endforeach
+                    <div class="my-3 border-t border-dashed border-input"></div>
+                    <div class="flex items-baseline justify-between text-base font-bold"><span>{{ __('landing.cta.total_k') }}</span><span class="text-primary-text">{{ __('landing.cta.total_v') }}</span></div>
+                    <a href="{{ route('register') }}" class="{{ $btnPrimary }} mt-6 w-full font-sans">{{ __('landing.common.register') }}</a>
+                    <p class="mt-3 text-center font-sans text-xs text-muted-foreground">{{ __('landing.cta.note') }}</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="border-t border-border px-5 py-8 text-sm text-muted-foreground lg:px-10">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <p><strong class="text-foreground">Point Of Sale (P.O.S.)</strong> · {{ __('landing.footer.license') }} {{ __('landing.footer.text') }}</p>
+                <p class="flex items-center gap-4">
+                    <a href="{{ route('api.docs') }}" class="underline hover:text-foreground">API v1</a>
+                    <span>{{ __('landing.footer.by') }} <a href="https://edsondev.com.br" target="_blank" rel="noopener" class="font-semibold text-foreground underline">edsondev.com.br</a></span>
+                </p>
             </div>
-        </div>
-    </footer>
+        </footer>
+    </div>
 </div>
 @endsection
