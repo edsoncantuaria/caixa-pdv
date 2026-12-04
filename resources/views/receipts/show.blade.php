@@ -14,23 +14,23 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 80]) }}" target="_blank" class="h-10 inline-flex items-center rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Térmico 80mm</a>
-            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 58]) }}" target="_blank" class="h-10 inline-flex items-center rounded-[6px] border border-input bg-card px-3 text-xs font-bold hover:bg-muted">58mm</a>
-            <a href="{{ route('receipts.pdf', $sale) }}" target="_blank" class="h-10 inline-flex items-center rounded-[6px] border border-input bg-card px-3 text-xs font-bold hover:bg-muted">PDF A4</a>
-            <a href="{{ $whatsAppUrl }}" target="_blank" rel="noopener" class="h-10 inline-flex items-center rounded-[6px] border border-input bg-card px-3 text-xs font-bold text-success hover:bg-muted">WhatsApp</a>
+            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 80]) }}" target="_blank" class="h-10 inline-flex items-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground">Térmico 80mm</a>
+            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 58]) }}" target="_blank" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-xs font-bold hover:bg-muted">58mm</a>
+            <a href="{{ route('receipts.pdf', $sale) }}" target="_blank" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-sm font-semibold hover:bg-muted">PDF A4</a>
+            <a href="{{ $whatsAppUrl }}" target="_blank" rel="noopener" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-sm font-semibold text-success hover:bg-muted">WhatsApp</a>
         </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
         {{-- Cupom visual --}}
-        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
+        <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
             <div class="flex items-start justify-between border-b border-border pb-4">
                 <div>
                     <div class="text-lg font-bold">{{ $sale->store->name }}</div>
                     @if($sale->store->document)<div class="text-xs text-muted-foreground">{{ $sale->store->document }}</div>@endif
                     <div class="text-xs text-muted-foreground">{{ $sale->store->city }}</div>
                 </div>
-                <span class="rounded-[32px] px-3 py-1 text-xs font-bold {{ $sale->isCancelled() ? 'bg-destructive/12 text-destructive' : 'bg-success/12 text-success' }}">
+                <span class="rounded-[999px] px-3 py-1 text-xs font-bold {{ $sale->isCancelled() ? 'bg-destructive/12 text-destructive' : 'bg-success/12 text-success' }}">
                     {{ $sale->isCancelled() ? 'Cancelada' : 'Concluída' }}
                 </span>
             </div>
@@ -89,31 +89,31 @@
 
         {{-- Ações laterais: link público, reimpressão e cancelamento --}}
         <div class="space-y-4">
-            <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm space-y-3">
+            <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft space-y-3">
                 <h2 class="text-sm font-bold">Compartilhar e reimprimir</h2>
                 <div>
                     <label for="public_link" class="block text-[11px] font-bold text-muted-foreground">Link público do cliente (sem login)</label>
-                    <input id="public_link" readonly value="{{ $publicUrl }}" class="mt-1 h-9 w-full rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input id="public_link" readonly value="{{ $publicUrl }}" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-2.5 text-sm">
                 </div>
                 <form method="POST" action="{{ route('receipts.reprint', $sale) }}">
                     @csrf
-                    <button type="submit" class="h-10 w-full rounded-[6px] border border-input bg-background text-xs font-bold hover:bg-muted">
+                    <button type="submit" class="h-11 w-full rounded-[8px] border border-input bg-background text-sm font-semibold hover:bg-muted">
                         Emitir via de reimpressão
                     </button>
                 </form>
             </section>
 
             @if($canCancel)
-            <section class="rounded-[16px] border border-destructive/30 bg-card p-5 shadow-sm">
+            <section class="rounded-[16px] border border-destructive/30 bg-card p-5 shadow-soft">
                 <h2 class="text-sm font-bold text-destructive">Cancelar venda</h2>
                 <p class="mt-1 text-xs text-muted-foreground">Os itens voltam automaticamente para o estoque e o caixa é atualizado.</p>
-                <form method="POST" action="{{ route('receipts.cancel', $sale) }}" class="mt-3 space-y-3">
+                <form method="POST" action="{{ route('receipts.cancel', $sale) }}" class="mt-3 space-y-3" data-confirm="Cancelar esta venda?" data-confirm-text="O estoque volta e o valor sai do caixa. O cancelamento fica registrado na auditoria e não pode ser desfeito." data-confirm-label="Cancelar venda" data-confirm-tone="danger">
                     @csrf
                     <div>
-                        <label for="cancel_reason" class="block text-xs font-bold">Motivo obrigatório</label>
-                        <input id="cancel_reason" name="cancel_reason" required placeholder="Ex.: Cliente desistiu / item duplicado" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                        <label for="cancel_reason" class="block text-sm font-semibold">Motivo obrigatório</label>
+                        <input id="cancel_reason" name="cancel_reason" required placeholder="Ex.: Cliente desistiu / item duplicado" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                     </div>
-                    <button type="submit" class="h-10 w-full rounded-[6px] bg-destructive text-xs font-bold text-primary-foreground">
+                    <button type="submit" class="h-10 w-full rounded-[8px] bg-destructive text-sm font-semibold text-primary-foreground">
                         Cancelar venda e estornar estoque
                     </button>
                 </form>

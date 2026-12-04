@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Point Of Sale (P.O.S.) API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "API REST versionada para integrar o Point Of Sale com ERPs (ex.: Bling), lojas virtuais, automações e sistemas externos. Todos os valores monetários são inteiros em centavos (BRL)."
   },
   "servers": [

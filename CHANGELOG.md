@@ -13,9 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cash close screen with live per-method differences, bill and coin counter, and a live receipt tape.
 - Landing page with its own composition (live receipt demo, day-in-a-tape sections, real screenshot, API block).
 - Login, sign-up and password recovery screens redesigned; demo credentials are no longer shown in the UI.
+- Tender modal, Settings, Integrations and Sales screens aligned to the new identity.
 - Audit log in Settings shows readable action names and amounts instead of raw JSON.
 
 ### Added
+- System confirmation modal (`alertdialog`, focus trap, Esc) for every destructive or irreversible action: close cash register, cancel sale, deactivate operator, turn off 2FA, delete account, revoke token, delete webhook, clear cart. Native `alert`/`confirm` are never used and an e2e test guards it.
+- Stock screen as a table with level bars and side drawers (adjust, new product, CSV import).
+- Reports with daily revenue chart, period shortcuts and MEI limit progress bar.
 - Working password reset: emailed single-use link, rate limiting, audit entry and tests.
 
 ### Fixed

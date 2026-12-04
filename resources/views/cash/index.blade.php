@@ -80,6 +80,7 @@
             method="POST"
             action="{{ route('cash.close') }}"
             class="grid items-start gap-6 xl:grid-cols-[1fr_380px]"
+            @submit.prevent="askClose($el)"
             x-data="{
                 exp: @js($expectedMap),
                 counted: @js($countedInit),
@@ -104,6 +105,18 @@
                     return t;
                 },
                 diffClass(c) { return c === 0 ? 'text-success' : 'text-destructive'; },
+                async askClose(f) {
+                    const d = this.totalDiff;
+                    const text = this.hide
+                        ? 'Fechamento cego: a diferença será calculada ao fechar e registrada no histórico.'
+                        : (d === 0 ? 'O caixa bateu sem diferença.' : 'Há diferença de ' + this.fmt(d) + ', que será registrada com a justificativa informada.');
+                    const ok = await window.posConfirm({
+                        title: 'Fechar e travar o caixa #{{ $active->code }}?',
+                        text: text + ' O turno entra no histórico e não pode ser reaberto.',
+                        confirmLabel: 'Fechar caixa',
+                    });
+                    if (ok) f.submit();
+                },
             }"
         >
             @csrf

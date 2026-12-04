@@ -2,7 +2,7 @@
 <div class="border-b border-dashed border-input px-5 py-4">
     <div class="flex items-center justify-between">
         <h2 class="text-base font-bold tracking-tight">Sacola · <span class="tabular-nums" x-text="itemCount"></span> <span x-text="itemCount === 1 ? 'item' : 'itens'"></span></h2>
-        <button type="button" x-show="cart.length > 0" @click="clearCart()" class="text-xs font-semibold text-destructive hover:underline">Limpar</button>
+        <button type="button" x-show="cart.length > 0" @click="askClear()" class="text-xs font-semibold text-destructive hover:underline">Limpar</button>
     </div>
 
     <div class="mt-3 grid grid-cols-2 gap-2">

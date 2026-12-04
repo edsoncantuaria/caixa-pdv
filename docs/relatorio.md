@@ -1,41 +1,39 @@
-# Relatório de verificação — v0.1.0
+# Relatório de verificação — v0.2.0
 
-Data: 2026-12-04. Todas as medições abaixo foram executadas nesta máquina (Linux, PHP 8.5.4, Node 24.22.3, Google Chrome local, Docker 29.9.3). O que não foi exercitado está declarado em "Limites conhecidos".
+Data: 2026-12-04. Medições executadas nesta máquina (Linux, PHP 8.5.4, Node 24, Google Chrome local, Docker 29.9.3). O que não foi exercitado está em "Limites conhecidos".
 
 ## 1. Testes e verificação automatizada
 
 | Verificação | Resultado | Comando |
 |---|---|---|
-| PHPUnit (Unit + Feature: dinheiro, Pix BR Code CRC16 + SVG, TOTP, ESC/POS + gaveta, ciclo completo de caixa, pagamento misto, idempotência, estoque baixo, cancelamento, papéis, PIN, isolamento entre lojas, PDF, térmico, link público, API `/api/v1` com escopos e webhooks HMAC) | **12 testes, 83 assertions, 100% passam (567 ms)** | `php artisan test` |
-| Estilo de código (Laravel Pint) | **0 violações** | `vendor/bin/pint --test` |
+| PHPUnit (dinheiro, Pix BR Code, TOTP, ESC/POS, ciclo de caixa, pagamento misto, idempotência, estoque, cancelamento, papéis, PIN, isolamento entre lojas, PDF, link público, API com escopos, webhooks HMAC, recuperação de senha) | **15 testes, 97 asserções, 100% passam** | `php artisan test` |
+| Estilo (Laravel Pint) | **0 violações** | `vendor/bin/pint --test` |
 | Análise estática (Larastan nível 5) | **0 erros** | `vendor/bin/phpstan analyse --memory-limit=512M` |
-| Tokens WCAG AA + CSS sincronizado + lint de views + copy PT-BR | **0 violações** | `npm run check` |
-| Build Vite de produção | **passa** (`app.js` 22,57 kB gzip · `app.css` 8,73 kB gzip) | `npm run build` |
-| Playwright E2E + acessibilidade `axe` (WCAG 2.1 A/AA) | **2 suítes passam** (landing interativa, cadastro → onboarding → venda mista → recibo → sangria → fechamento com diferença + 9 telas no `axe` com **0 violações sérias/críticas** + capturas reais 1440 e 390) | `npx playwright test` |
+| Tokens WCAG AA, CSS sincronizado, lint de textos | **0 violações** | `npm run check` |
+| Playwright E2E + `axe` (WCAG 2.1 A/AA) | **2 suítes passam**: jornada completa (cadastro, onboarding, venda mista, recibo, sangria, fechamento com confirmação do sistema; garante que nenhum `alert`/`confirm` nativo aparece) e 13 telas/estados no `axe` com **0 violações sérias ou críticas** (inclui painel de ajuste de estoque e modal de confirmação) | `npx playwright test` |
 
-## 2. Lighthouse mobile (container Docker de produção, `http://127.0.0.1:18080`)
+## 2. Lighthouse mobile (servidor local, páginas públicas)
 
-| Tela | Desempenho | Acessibilidade | Boas práticas | SEO | LCP | TBT | CLS |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Landing (`/`) | **97** | 93 | 96 | 83* | 1,3 s | 180 ms | 0 |
-| Entrar (`/entrar`) | **100** | 93 | 96 | 83* | 1,0 s | 60 ms | 0 |
-| API Docs (`/api/docs`) | **100** | 91 | 96 | 83* | 1,0 s | 80 ms | 0 |
+| Tela | Desempenho | Acessibilidade | Boas práticas | SEO |
+|---|---:|---:|---:|---:|
+| Landing (`/`) | 99 | 98 | 100 | 100 |
+| Entrar (`/entrar`) | 100 | 100 | 100 | 100 |
+| Criar conta (`/criar-conta`) | 100 | 100 | 100 | 100 |
 
-*\*Meta description adicionada logo após a rodada para elevar o SEO.*
+As telas autenticadas passam pelo `axe` no Playwright, mas o Lighthouse não foi executado nelas.
 
 ## 3. Memória e carga em container Docker (limites da VPS `edsondev`)
 
-Imagem `pos-app:0.1.0` (`php:8.4-cli-alpine` multi-stage, `composer --no-dev`, assets Vite compilados) executada exatamente com os limites de `padrao-deploy-edsondev.md`:
-`--memory=192m --memory-swap=192m --cpus=0.25 --pids-limit=100 --read-only --tmpfs /tmp:size=32m,mode=1777 --cap-drop=ALL --security-opt=no-new-privileges`.
+Imagem construída do `Dockerfile` desta versão (247,6 MB) e executada com `--memory=192m --memory-swap=192m --cpus=0.25 --pids-limit=100 --read-only --tmpfs /tmp:size=32m,mode=1777 --cap-drop=ALL --security-opt=no-new-privileges`.
 
-- `GET /health`: `{"status":"ok","db":"ok","version":"0.1.0"}`
-- Carga: **120 requisições** (12 lotes × 10 concorrentes em `/`, `/health`, `/entrar`, `/api/docs`, `/api/v1/openapi.json`) — **120 ok, 0 falhas** em 14,9 s (0,25 vCPU).
-- `docker stats`: **50,03 MiB / 192 MiB (26,06%)**, **1 PID** (teto 100).
-- **Pico real (`/sys/fs/cgroup/memory.peak`):** `58.638.336` bytes (**55,92 MiB** — menos de 30% do teto de 192 MiB).
+- `GET /health`: `{"status":"ok","db":"ok","version":"0.2.0"}`
+- Carga: **600 requisições** (200 em cada uma de `/`, `/entrar` e `/criar-conta`, 4 em paralelo): **600 respostas 200, 0 falhas**.
+- `docker stats`: **49,09 MiB / 192 MiB (25,6%)**.
+- **Pico (`/sys/fs/cgroup/memory.peak`):** `58.200.064` bytes (**55,5 MiB**, menos de 30% do teto).
 
 ## 4. Comparação lado a lado com `agendaf.com.br`
 
-| Tela | Referência (`agendaf.com.br`) | Point Of Sale v0.1.0 (prints reais) | Avaliação |
+| Tela | Referência (`agendaf.com.br`) | Point Of Sale v0.2.0 (prints reais) | Avaliação |
 |---|---|---|---|
 | **Landing** | Presença forte, prints reais, identidade clara e ritmo próprio. | Composição própria do balcão (sem repetir esqueleto do Brio): abertura assimétrica com **balcão interativo funcional**, **fita térmica de fechamento em escala real** + 3 números grandes + prints reais + bloco técnico API v1. | **9,2** — identidade própria e utilidade imediata acima da dobra. |
 | **Venda rápida (PDV)** | Tela inicial acionável e densa na medida certa, alvos grandes. | Split 60/40 no desktop, barra flutuante + bottom sheet 40 px no celular, busca + leitor HID/câmera + pagamento misto + troco + fila offline. | **9,3** — rápida, legível e 100% operável sem mouse. |

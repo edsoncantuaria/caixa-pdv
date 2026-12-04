@@ -263,6 +263,16 @@ Alpine.data('posTerminal', (config) => ({
         this.paymentInput = (cents / 100).toFixed(2).replace('.', ',');
     },
 
+    async askClear() {
+        const ok = await window.posConfirm({
+            title: 'Limpar a sacola?',
+            text: 'Os itens adicionados serão removidos. Nenhuma venda é registrada.',
+            confirmLabel: 'Limpar sacola',
+            tone: 'danger',
+        });
+        if (ok) this.clearCart();
+    },
+
     clearCart() {
         this.cart = [];
         this.payments = [];
@@ -538,3 +548,24 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
 }
+
+// Confirmação do sistema (substitui confirm() nativo): ver partials/confirm-dialog.blade.php
+window.posConfirm = (opts) => new Promise((resolve) => {
+    window.dispatchEvent(new CustomEvent('pos-confirm', { detail: { ...opts, resolve } }));
+});
+
+document.addEventListener('submit', async (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed === '1') return;
+    e.preventDefault();
+    const ok = await window.posConfirm({
+        title: form.dataset.confirm,
+        text: form.dataset.confirmText,
+        confirmLabel: form.dataset.confirmLabel,
+        tone: form.dataset.confirmTone,
+    });
+    if (ok) {
+        form.dataset.confirmed = '1';
+        form.submit();
+    }
+});

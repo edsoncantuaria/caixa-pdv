@@ -13,6 +13,9 @@ async function checkAxe(page: Page, label: string) {
 
 test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fechamento com diferença', async ({ page }) => {
     const email = `loja.${Date.now()}@teste.local`;
+    // Regra do produto: confirmações são modais do sistema, nunca diálogos nativos do navegador
+    const nativeDialogs: string[] = [];
+    page.on('dialog', async (d) => { nativeDialogs.push(d.message()); await d.dismiss(); });
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Passe a venda');
@@ -85,8 +88,11 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
     await page.locator('input[name="counted[cash]"]').fill('90,00');
     await page.fill('#difference_reason', 'Diferença de R$ 4,00 conferida no teste e2e');
     await page.click('button:has-text("Fechar e travar caixa")');
+    await expect(page.getByRole('alertdialog')).toContainText('Há diferença de');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Fechar caixa' }).click();
     await expect(page.locator('body')).toContainText('fechado com sucesso');
     await expect(page.locator('body')).toContainText('-R$ 4,00');
+    expect(nativeDialogs, 'nenhum alert/confirm nativo deve aparecer').toEqual([]);
 });
 
 test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 390', async ({ page }) => {
@@ -119,6 +125,11 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     // Estoque
     await page.goto('/estoque');
     await checkAxe(page, 'estoque');
+    await page.locator('button:has-text("Ajustar")').first().click();
+    await expect(page.getByRole('dialog')).toContainText('Ajustar estoque');
+    await page.waitForTimeout(400);
+    await checkAxe(page, 'estoque-ajuste');
+    await page.keyboard.press('Escape');
 
     // Relatórios
     await page.goto('/relatorios');
@@ -132,6 +143,12 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     // Configurações
     await page.goto('/configuracoes');
     await checkAxe(page, 'configuracoes');
+    await page.locator('button:has-text("Desativar")').first().click();
+    await expect(page.getByRole('alertdialog')).toContainText('Desativar');
+    await page.waitForTimeout(400);
+    await checkAxe(page, 'confirmacao-do-sistema');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.getByRole('alertdialog')).toBeHidden();
 
     // Mobile 390x844
     await page.setViewportSize({ width: 390, height: 844 });

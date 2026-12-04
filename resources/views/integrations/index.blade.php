@@ -10,27 +10,27 @@
             <p class="text-xs text-muted-foreground">Conecte o Point Of Sale ao seu ERP (Bling, Tiny), loja virtual ou automação com tokens por escopo e webhooks assinados.</p>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('api.v1.openapi') }}" target="_blank" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-card px-4 text-xs font-bold hover:bg-muted">OpenAPI JSON</a>
-            <a href="{{ route('api.docs') }}" target="_blank" class="inline-flex h-10 items-center rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Documentação da API</a>
+            <a href="{{ route('api.v1.openapi') }}" target="_blank" class="inline-flex h-11 items-center rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">OpenAPI JSON</a>
+            <a href="{{ route('api.docs') }}" target="_blank" class="inline-flex h-10 items-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground">Documentação da API</a>
         </div>
     </div>
 
     @if(session('new_api_token'))
         <div class="rounded-[16px] border border-success/40 bg-success/10 p-4 text-xs">
             <div class="font-bold text-success">Copie seu novo token agora (não será exibido novamente):</div>
-            <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_api_token') }}</code>
+            <code class="mt-2 block break-all rounded-[8px] bg-card p-2.5 font-bold text-foreground">{{ session('new_api_token') }}</code>
         </div>
     @endif
 
     @if(session('new_webhook_secret'))
         <div class="rounded-[16px] border border-info/40 bg-info/10 p-4 text-xs">
             <div class="font-bold text-info">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
-            <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_webhook_secret') }}</code>
+            <code class="mt-2 block break-all rounded-[8px] bg-card p-2.5 font-bold text-foreground">{{ session('new_webhook_secret') }}</code>
         </div>
     @endif
 
     {{-- Drivers ativos --}}
-    <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
+    <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
         <h2 class="text-sm font-bold">Arquitetura de drivers ativos</h2>
         <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach($drivers as $kind => $name)
@@ -44,26 +44,26 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
         {{-- Tokens de API --}}
-        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+        <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft space-y-4">
             <h2 class="text-base font-bold tracking-tight">Tokens de API por escopo</h2>
             <form method="POST" action="{{ route('integrations.tokens.create') }}" class="space-y-3">
                 @csrf
                 <div>
-                    <label for="tk_name" class="block text-xs font-bold">Nome da integração</label>
-                    <input id="tk_name" name="name" required placeholder="Ex.: Conector Bling / Planilha" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    <label for="tk_name" class="block text-sm font-semibold">Nome da integração</label>
+                    <input id="tk_name" name="name" required placeholder="Ex.: Conector Bling / Planilha" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                 </div>
                 <div>
                     <div class="text-xs font-bold">Escopos permitidos</div>
                     <div class="mt-1.5 flex flex-wrap gap-2">
                         @foreach($availableScopes as $scope)
-                            <label class="inline-flex items-center gap-1.5 rounded-[32px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
+                            <label class="inline-flex items-center gap-1.5 rounded-[999px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
                                 <input type="checkbox" name="scopes[]" value="{{ $scope }}" checked>
                                 {{ $scope }}
                             </label>
                         @endforeach
                     </div>
                 </div>
-                <button type="submit" class="h-10 rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Gerar token</button>
+                <button type="submit" class="h-10 rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground">Gerar token</button>
             </form>
 
             <div class="border-t border-border pt-4">
@@ -80,9 +80,9 @@
                                     </div>
                                 </div>
                                 @if(! $tk->revoked_at)
-                                    <form method="POST" action="{{ route('integrations.tokens.revoke', $tk) }}">
+                                    <form method="POST" action="{{ route('integrations.tokens.revoke', $tk) }}" data-confirm="Revogar este token?" data-confirm-text="Integrações que usam este token param de funcionar na hora." data-confirm-label="Revogar" data-confirm-tone="danger">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="rounded-[6px] border border-destructive/40 px-2.5 py-1 text-xs font-bold text-destructive">Revogar</button>
+                                        <button type="submit" class="rounded-[8px] border border-destructive/40 px-2.5 py-1 text-sm font-semibold text-destructive">Revogar</button>
                                     </form>
                                 @endif
                             </li>
@@ -93,29 +93,29 @@
         </section>
 
         {{-- Webhooks assinados --}}
-        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+        <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft space-y-4">
             <h2 class="text-base font-bold tracking-tight">Webhooks assinados (HMAC-SHA256)</h2>
             <form method="POST" action="{{ route('integrations.webhooks.create') }}" class="space-y-3">
                 @csrf
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label for="wh_name" class="block text-xs font-bold">Nome</label>
-                        <input id="wh_name" name="name" required placeholder="Ex.: ERP / n8n" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                        <label for="wh_name" class="block text-sm font-semibold">Nome</label>
+                        <input id="wh_name" name="name" required placeholder="Ex.: ERP / n8n" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                     </div>
                     <div>
-                        <label for="wh_url" class="block text-xs font-bold">URL destino (HTTPS)</label>
-                        <input id="wh_url" name="url" type="url" required placeholder="https://seu-sistema.test/webhook" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                        <label for="wh_url" class="block text-sm font-semibold">URL destino (HTTPS)</label>
+                        <input id="wh_url" name="url" type="url" required placeholder="https://seu-sistema.test/webhook" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @foreach($availableEvents as $ev)
-                        <label class="inline-flex items-center gap-1.5 rounded-[32px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
+                        <label class="inline-flex items-center gap-1.5 rounded-[999px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
                             <input type="checkbox" name="events[]" value="{{ $ev }}" checked>
                             {{ $ev }}
                         </label>
                     @endforeach
                 </div>
-                <button type="submit" class="h-10 rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Cadastrar webhook</button>
+                <button type="submit" class="h-10 rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground">Cadastrar webhook</button>
             </form>
 
             <div class="border-t border-border pt-4">
@@ -129,9 +129,9 @@
                                     <div class="font-bold">{{ $wh->name }}</div>
                                     <div class="truncate text-[11px] text-muted-foreground">{{ $wh->url }} · {{ implode(', ', $wh->events ?? []) }}</div>
                                 </div>
-                                <form method="POST" action="{{ route('integrations.webhooks.delete', $wh) }}">
+                                <form method="POST" action="{{ route('integrations.webhooks.delete', $wh) }}" data-confirm="Excluir este webhook?" data-confirm-text="O endereço deixa de receber eventos. O histórico de entregas é mantido." data-confirm-label="Excluir" data-confirm-tone="danger">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="rounded-[6px] border border-destructive/40 px-2.5 py-1 text-xs font-bold text-destructive">Remover</button>
+                                    <button type="submit" class="rounded-[8px] border border-destructive/40 px-2.5 py-1 text-sm font-semibold text-destructive">Remover</button>
                                 </form>
                             </li>
                         @endforeach
@@ -142,7 +142,7 @@
     </div>
 
     {{-- Log de entregas de webhook --}}
-    <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
+    <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
         <h2 class="text-base font-bold tracking-tight">Log de entregas de webhook</h2>
         @if($deliveries->isEmpty())
             <p class="mt-2 text-xs text-muted-foreground">Nenhuma entrega registrada ainda. Assim que ocorrer uma venda, fechamento ou estoque baixo, os disparos aparecem aqui.</p>
@@ -164,7 +164,7 @@
                                 <td class="py-2.5 pr-3 font-bold">{{ $d->event_name }}</td>
                                 <td class="py-2.5 pr-3 text-muted-foreground">{{ $d->webhook->name ?? '-' }}</td>
                                 <td class="py-2.5 pr-3">
-                                    <span class="rounded-[32px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning') }}">
+                                    <span class="rounded-[999px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning') }}">
                                         {{ $d->status }}
                                     </span>
                                 </td>

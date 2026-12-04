@@ -9,20 +9,20 @@
             <h1 class="text-2xl font-bold tracking-tight">Vendas e recibos</h1>
             <p class="text-xs text-muted-foreground">Consulte vendas, imprima segunda via térmica/PDF ou compartilhe por link.</p>
         </div>
-        <a href="{{ route('pos.index') }}" class="inline-flex h-10 items-center rounded-[32px] bg-primary px-5 text-xs font-bold text-primary-foreground">Nova venda</a>
+        <a href="{{ route('pos.index') }}" class="inline-flex h-10 items-center rounded-[8px] bg-primary px-5 text-sm font-semibold text-primary-foreground">Nova venda</a>
     </div>
 
     <form method="GET" class="flex flex-wrap gap-2">
-        <input name="q" value="{{ $search }}" placeholder="Buscar nº do recibo ou cliente..." class="h-10 w-64 rounded-[6px] border border-input bg-card px-3 text-xs">
-        <select name="status" class="h-10 rounded-[6px] border border-input bg-card px-3 text-xs font-semibold">
+        <input name="q" value="{{ $search }}" placeholder="Buscar nº do recibo ou cliente..." class="h-11 w-64 rounded-[8px] border border-input bg-card px-3 text-sm">
+        <select name="status" class="h-11 rounded-[8px] border border-input bg-card px-3 text-sm font-semibold">
             <option value="">Todos os status</option>
             <option value="completed" @selected($status === 'completed')>Concluídas</option>
             <option value="cancelled" @selected($status === 'cancelled')>Canceladas</option>
         </select>
-        <button type="submit" class="h-10 rounded-[6px] border border-input bg-card px-4 text-xs font-bold hover:bg-muted">Filtrar</button>
+        <button type="submit" class="h-11 rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">Filtrar</button>
     </form>
 
-    <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
+    <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
         @if($sales->isEmpty())
             <div class="py-8 text-center">
                 <div class="text-base font-bold">Nenhuma venda registrada</div>
@@ -52,9 +52,9 @@
                                 <td class="py-3 pr-3 text-right font-bold tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td>
                                 <td class="py-3 pr-3">
                                     @if($sale->isCancelled())
-                                        <span class="rounded-[32px] bg-destructive/12 px-2.5 py-0.5 text-[11px] font-bold text-destructive">Cancelada</span>
+                                        <span class="rounded-[999px] bg-destructive/12 px-2.5 py-0.5 text-[11px] font-bold text-destructive">Cancelada</span>
                                     @else
-                                        <span class="rounded-[32px] bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-success">Concluída</span>
+                                        <span class="rounded-[999px] bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-success">Concluída</span>
                                     @endif
                                 </td>
                                 <td class="py-3 text-right">

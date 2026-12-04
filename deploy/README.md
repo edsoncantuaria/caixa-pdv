@@ -4,4 +4,4 @@
 2. Garanta a rede externa: `docker network create vitrines-edge` (se ainda não existir).
 3. Suba o serviço: `docker compose -f deploy/docker-compose.yml up -d --build`.
 4. Aponte `pos.edsondev.com.br` para `http://pos-app:8000` no ingress do `cloudflared` (ver `cloudflared.ingress.example.yml`).
-5. Verifique `GET /health` retornando `{"status":"ok","db":"ok","version":"0.1.0"}`.
+5. Verifique `GET /health` retornando `{"status":"ok","db":"ok","version":"0.2.0"}`.

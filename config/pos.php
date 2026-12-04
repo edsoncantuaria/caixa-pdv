@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '0.1.0',
+    'version' => '0.2.0',
 
     'currency' => 'BRL',
     'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),

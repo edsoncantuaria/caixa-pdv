@@ -77,7 +77,7 @@ class WebhookDispatcher
             $response = Http::timeout((int) config('pos.webhooks.timeout_seconds', 5))
                 ->withHeaders([
                     'Content-Type' => 'application/json',
-                    'User-Agent' => 'PointOfSale-Webhook/'.config('pos.version', '0.1.0'),
+                    'User-Agent' => 'PointOfSale-Webhook/'.config('pos.version', '0.2.0'),
                     'X-POS-Event' => $delivery->event_name,
                     'X-POS-Delivery' => $delivery->event_id,
                     'X-POS-Signature' => $signature,

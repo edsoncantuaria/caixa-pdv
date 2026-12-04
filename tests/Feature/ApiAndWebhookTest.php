@@ -23,7 +23,7 @@ class ApiAndWebhookTest extends TestCase
     {
         $this->getJson('/health')
             ->assertOk()
-            ->assertJson(['status' => 'ok', 'db' => 'ok', 'version' => '0.1.0']);
+            ->assertJson(['status' => 'ok', 'db' => 'ok', 'version' => '0.2.0']);
 
         $this->getJson('/api/v1/openapi.json')
             ->assertOk()

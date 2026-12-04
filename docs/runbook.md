@@ -28,7 +28,7 @@ php artisan serve
 docker network create vitrines-edge 2>/dev/null || true
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
-Verificar saúde: `GET /health` deve responder `200` com `{"status":"ok","db":"ok","version":"0.1.0"}`.
+Verificar saúde: `GET /health` deve responder `200` com `{"status":"ok","db":"ok","version":"0.2.0"}`.
 
 ## 4. Backup e restore consistente (SQLite)
 - **Pela interface:** *Configurações → Baixar backup SQLite* (usa `VACUUM INTO`, seguro mesmo com o app em uso) ou *Exportar tudo (JSON)*.

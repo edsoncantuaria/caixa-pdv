@@ -8,6 +8,8 @@ use App\Domain\Exceptions\DomainException;
 use App\Domain\Sales\SaleService;
 use App\Drivers\Contracts\PaymentDriver;
 use App\Drivers\Contracts\PrinterDriver;
+use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -33,10 +35,10 @@ class PosController extends Controller
         $activeRegister = $this->cash->activeForStore($store);
 
         $categories = $store->categories()->orderBy('sort_order')->orderBy('name')->get();
-        $topIds = \App\Models\SaleItem::query()
+        $topIds = SaleItem::query()
             ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
             ->where('sales.store_id', $store->id)
-            ->where('sales.status', '!=', \App\Models\Sale::STATUS_CANCELLED)
+            ->where('sales.status', '!=', Sale::STATUS_CANCELLED)
             ->where('sales.sold_at', '>=', Carbon::now()->subDays(30))
             ->whereNotNull('sale_items.product_id')
             ->groupBy('sale_items.product_id')

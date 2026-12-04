@@ -181,7 +181,7 @@ class SettingsController extends Controller
 
         $payload = [
             'exported_at' => now()->toIso8601String(),
-            'version' => config('pos.version', '0.1.0'),
+            'version' => config('pos.version', '0.2.0'),
             'store' => $store->toArray(),
             'categories' => $store->categories()->get()->toArray(),
             'products' => $store->products()->get()->toArray(),

@@ -175,7 +175,19 @@ class ReportController extends Controller
             ? round(($yearRevenueCents / $store->mei_annual_limit_cents) * 100, 1)
             : 0.0;
 
+        // Série diária (até 62 dias) no fuso da loja, para o gráfico de barras
+        $tz = config('pos.timezone');
+        $perDay = $completed->groupBy(fn ($sale) => Carbon::parse($sale->sold_at)->timezone($tz)->format('Y-m-d'))
+            ->map(fn ($g) => (int) $g->sum('total_cents'));
+        $daily = [];
+        $cursor = Carbon::parse($from->format('Y-m-d'))->startOfDay();
+        $end = Carbon::parse($to->format('Y-m-d'))->startOfDay();
+        for ($i = 0; $i < 62 && $cursor->lte($end); $i++, $cursor->addDay()) {
+            $daily[] = ['date' => $cursor->format('Y-m-d'), 'label' => $cursor->format('d/m'), 'cents' => $perDay[$cursor->format('Y-m-d')] ?? 0];
+        }
+
         return [
+            'daily' => $daily,
             'revenue_cents' => $revenueCents,
             'sales_count' => $salesCount,
             'cancelled_count' => $cancelledCount,

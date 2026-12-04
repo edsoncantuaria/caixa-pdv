@@ -16,13 +16,13 @@ class HealthController extends Controller
             return response()->json([
                 'status' => 'ok',
                 'db' => 'ok',
-                'version' => config('pos.version', '0.1.0'),
+                'version' => config('pos.version', '0.2.0'),
             ]);
         } catch (Throwable) {
             return response()->json([
                 'status' => 'error',
                 'db' => 'unavailable',
-                'version' => config('pos.version', '0.1.0'),
+                'version' => config('pos.version', '0.2.0'),
             ], 503);
         }
     }

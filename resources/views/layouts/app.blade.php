@@ -19,7 +19,7 @@
 <body class="min-h-screen bg-background text-foreground antialiased" x-data="{ pinModal: false, toastMsg: @js(session('toast')), init() { if (this.toastMsg) setTimeout(() => this.toastMsg = null, 4000); window.addEventListener('pos-toast', (e) => { this.toastMsg = e.detail; setTimeout(() => this.toastMsg = null, 3500); }); } }">
 
 {{-- Toast único no topo --}}
-<div x-show="toastMsg" x-transition class="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-[32px] border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-lg" role="status" aria-live="polite" style="display:none">
+<div x-show="toastMsg" x-transition class="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-[999px] border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-lg" role="status" aria-live="polite" style="display:none">
     <span x-text="toastMsg"></span>
 </div>
 
@@ -120,7 +120,7 @@
 </div>
 
 {{-- Barra inferior flutuante no celular --}}
-<nav aria-label="Navegação rápida" class="glass-surface fixed right-4 bottom-4 left-4 z-40 flex h-16 items-center justify-around rounded-[32px] border border-border px-2 shadow-2xl lg:hidden">
+<nav aria-label="Navegação rápida" class="glass-surface fixed right-4 bottom-4 left-4 z-40 flex h-16 items-center justify-around rounded-[999px] border border-border px-2 shadow-float lg:hidden">
     <a href="{{ route('pos.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('pos.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
         <span>Vender</span>
     </a>
@@ -140,7 +140,7 @@
 
 {{-- Modal troca rápida de operador por PIN --}}
 <div x-show="pinModal" x-transition class="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 sm:items-center" style="display:none" @click.self="pinModal = false">
-    <div class="w-full max-w-sm rounded-[32px] border border-border bg-card p-6 shadow-2xl">
+    <div class="w-full max-w-sm rounded-[999px] border border-border bg-card p-6 shadow-float">
         <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold tracking-tight">Trocar operador por PIN</h2>
             <button type="button" @click="pinModal = false" class="rounded-[12px] px-2.5 py-1 text-sm font-bold text-muted-foreground hover:bg-muted">Fechar</button>
@@ -158,5 +158,6 @@
         </form>
     </div>
 </div>
+@include('partials.confirm-dialog')
 </body>
 </html>
