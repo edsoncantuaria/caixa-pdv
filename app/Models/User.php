@@ -29,6 +29,11 @@ class User extends Authenticatable
         'is_active',
     ];
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordPt($token));
+    }
+
     protected $hidden = [
         'password',
         'remember_token',

@@ -62,7 +62,7 @@ class PosController extends Controller
                 'min_stock_qty' => $p->min_stock_qty,
                 'track_stock' => $p->track_stock,
                 'low_stock' => $p->isLowStock(),
-                'top_seller' => in_array($p->id, $topIds, true),
+                'top_seller' => in_array((int) $p->id, array_map('intval', $topIds), true),
             ]);
 
         $recentSales = $activeRegister

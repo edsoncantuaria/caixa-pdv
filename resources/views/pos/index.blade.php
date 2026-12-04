@@ -54,7 +54,7 @@
                         <label for="quick_open_float" class="block text-xs font-semibold">Fundo de troco (R$)</label>
                         <input id="quick_open_float" name="opening_float" value="100,00" required class="mt-1 h-11 w-40 rounded-[8px] border border-input bg-background px-3 text-sm font-bold tabular-nums">
                     </div>
-                    <button type="submit" class="h-11 rounded-[8px] bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-95">Abrir caixa agora</button>
+                    <button type="submit" class="h-11 rounded-[8px] bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95">Abrir caixa agora</button>
                 </form>
             </div>
         @endif
@@ -319,7 +319,7 @@
                         type="button"
                         @click="finalizeSale()"
                         :disabled="submitting"
-                        class="flex h-14 w-full flex-col items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-sm transition hover:opacity-95 disabled:opacity-50"
+                        class="flex h-14 w-full flex-col items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-sm transition hover:brightness-95 disabled:opacity-50"
                     >
                         <span class="text-sm font-extrabold" x-text="submitting ? 'Finalizando...' : 'Confirmar e emitir recibo'"></span>
                         <span class="text-[11px]">Atalho F4</span>

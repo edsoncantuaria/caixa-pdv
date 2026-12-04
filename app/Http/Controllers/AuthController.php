@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password as PasswordBroker;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -22,9 +24,7 @@ class AuthController extends Controller
 
     public function showLogin(): View
     {
-        $hasDemo = User::where('email', 'dono@exemplo.test')->exists();
-
-        return view('auth.login', ['hasDemo' => $hasDemo]);
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -121,10 +121,43 @@ class AuthController extends Controller
     public function sendReset(Request $request): RedirectResponse
     {
         $data = $request->validate(['email' => ['required', 'email']]);
-        // Sem enumeração: sempre responde com a mesma mensagem
-        Log::info('Solicitação de recuperação de acesso recebida', ['email_hash' => hash('sha256', strtolower($data['email']))]);
+        // Sem enumeração: a resposta é a mesma exista o e-mail ou não
+        PasswordBroker::sendResetLink(['email' => strtolower(trim($data['email']))]);
 
         return back()->with('toast', 'Se o e-mail estiver cadastrado, enviamos as instruções de recuperação.');
+    }
+
+    public function showReset(Request $request, string $token): View
+    {
+        return view('auth.reset', ['token' => $token, 'email' => (string) $request->query('email')]);
+    }
+
+    public function reset(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
+
+        $status = PasswordBroker::reset(
+            [
+                'email' => strtolower(trim($data['email'])),
+                'token' => $data['token'],
+                'password' => $data['password'],
+                'password_confirmation' => (string) $request->input('password_confirmation'),
+            ],
+            function (User $user, string $password) use ($request) {
+                $user->forceFill(['password' => Hash::make($password), 'remember_token' => Str::random(60)])->save();
+                $this->audit->log($user->store_id, $user, 'auth.password_reset', 'user', $user->id, [], $request->ip());
+            }
+        );
+
+        if ($status !== PasswordBroker::PASSWORD_RESET) {
+            return back()->withErrors(['email' => 'Link inválido ou expirado. Peça um novo em "Esqueci a senha".'])->onlyInput('email');
+        }
+
+        return redirect()->route('login')->with('toast', 'Senha redefinida. Entre com a nova senha.');
     }
 
     public function switchOperatorPin(Request $request): RedirectResponse

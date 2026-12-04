@@ -120,7 +120,7 @@
                             <input id="p_min" name="min_stock_qty" type="number" min="0" value="3" required class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs font-bold">
                         </div>
                     </div>
-                    <button type="submit" class="h-10 w-full rounded-[6px] bg-primary text-xs font-bold text-primary-foreground hover:opacity-95">
+                    <button type="submit" class="h-10 w-full rounded-[6px] bg-primary text-xs font-bold text-primary-foreground hover:brightness-95">
                         Salvar produto
                     </button>
                 </form>

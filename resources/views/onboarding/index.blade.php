@@ -80,7 +80,7 @@
                     <label for="ob_float" class="block text-xs font-bold">Fundo de troco (R$)</label>
                     <input id="ob_float" name="opening_float" value="100,00" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-bold">
                 </div>
-                <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground hover:opacity-95">
+                <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground hover:brightness-95">
                     Ir para a Venda rápida
                 </button>
             </form>

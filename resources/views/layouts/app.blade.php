@@ -152,7 +152,7 @@
                 <label for="operator_pin" class="block text-xs font-bold text-foreground">PIN do operador</label>
                 <input id="operator_pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required autofocus class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-center text-lg font-extrabold tracking-widest">
             </div>
-            <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground hover:opacity-95">
+            <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground hover:brightness-95">
                 Assumir balcão
             </button>
         </form>

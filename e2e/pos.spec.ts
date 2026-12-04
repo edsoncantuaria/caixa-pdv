@@ -84,7 +84,7 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
     // Esperado dinheiro = 100 + (20 - 6) - 20 = 94,00; informar 90,00 (-4,00) com justificativa
     await page.locator('input[name="counted[cash]"]').fill('90,00');
     await page.fill('#difference_reason', 'Diferença de R$ 4,00 conferida no teste e2e');
-    await page.click('button:has-text("Confirmar e fechar caixa")');
+    await page.click('button:has-text("Fechar e travar caixa")');
     await expect(page.locator('body')).toContainText('fechado com sucesso');
     await expect(page.locator('body')).toContainText('-R$ 4,00');
 });

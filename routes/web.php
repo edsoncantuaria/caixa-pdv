@@ -24,7 +24,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/criar-conta', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/criar-conta', [AuthController::class, 'register'])->name('register.store');
     Route::get('/recuperar-acesso', [AuthController::class, 'showForgot'])->name('password.request');
-    Route::post('/recuperar-acesso', [AuthController::class, 'sendReset'])->name('password.email');
+    Route::post('/recuperar-acesso', [AuthController::class, 'sendReset'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/redefinir-senha/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/redefinir-senha', [AuthController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {

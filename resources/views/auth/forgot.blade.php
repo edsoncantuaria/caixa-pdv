@@ -1,27 +1,39 @@
-@extends('layouts.guest')
+@extends('layouts.auth')
 
 @section('title', 'Recuperar acesso · Point Of Sale')
 
-@section('content')
-<main class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
-    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
-        <h1 class="text-2xl font-extrabold tracking-tight">Recuperar acesso</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Informe seu e-mail cadastrado para receber as instruções de redefinição.</p>
+@section('tape')
+<div style="--tape:#F7F4EE" class="tape px-6 pt-6 pb-8 font-mono text-[13px] leading-6 text-[#171614] shadow-float">
+    <div class="text-center font-bold">SEGUNDA VIA</div>
+    <div class="text-center text-[#5E5A52]">Acesso à sua loja</div>
+    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
+    <div class="flex justify-between"><span>Pedido</span><span>e-mail</span></div>
+    <div class="flex justify-between"><span>Link de redefinição</span><span>uso único</span></div>
+    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
+    <div class="text-center text-[#5E5A52]">Suas vendas e o caixa ficam como estão.</div>
+</div>
+@endsection
 
-        <form method="POST" action="{{ route('password.email') }}" class="mt-5 space-y-4">
-            @csrf
-            <div>
-                <label for="email" class="block text-xs font-bold">E-mail</label>
-                <input id="email" name="email" type="email" required class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-sm">
-            </div>
-            <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground">
-                Enviar instruções
-            </button>
-        </form>
+@section('aside-note')
+O link chega por e-mail, vale por tempo limitado e só pode ser usado uma vez.
+@endsection
 
-        <p class="mt-5 text-center text-sm text-muted-foreground">
-            <a href="{{ route('login') }}" class="font-bold text-primary-text hover:underline">Voltar para o login</a>
-        </p>
-    </section>
-</main>
+@section('form')
+<h1 class="text-3xl font-bold tracking-tight">Recuperar acesso</h1>
+<p class="mt-2 text-sm text-muted-foreground">Informe o e-mail do cadastro. Se ele existir, enviamos as instruções de redefinição.</p>
+
+<form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
+    @csrf
+    <div>
+        <label for="email" class="block text-sm font-semibold">E-mail</label>
+        <input id="email" name="email" type="email" required autofocus autocomplete="email" class="mt-1.5 h-12 w-full rounded-[8px] border border-input bg-card px-3.5 text-base">
+    </div>
+    <button type="submit" class="h-12 w-full rounded-[8px] bg-primary text-base font-semibold text-primary-foreground transition hover:brightness-95">
+        Enviar instruções
+    </button>
+</form>
+
+<p class="mt-8 text-sm">
+    <a href="{{ route('login') }}" class="font-semibold text-primary-text hover:underline">Voltar para entrar</a>
+</p>
 @endsection

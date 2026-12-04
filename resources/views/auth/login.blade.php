@@ -1,73 +1,66 @@
-@extends('layouts.guest')
+@extends('layouts.auth')
 
 @section('title', 'Entrar · Point Of Sale')
 
-@section('content')
-<main class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
-    <a href="{{ route('landing') }}" class="mb-6 flex items-center gap-3">
-        <img src="/brand/mark-light.svg" alt="P.O.S." class="h-10 w-10 dark:hidden">
-        <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-10 w-10 dark:block">
-        <div>
-            <div class="text-lg font-extrabold tracking-tight">Point Of Sale</div>
-            <div class="text-xs text-muted-foreground">Caixa, vendas, estoque e recibos</div>
+@section('tape')
+<div style="--tape:#F7F4EE" class="tape px-6 pt-6 pb-8 font-mono text-[13px] leading-6 text-[#171614] shadow-float">
+    <div class="text-center font-bold">BOM DIA, BALCÃO</div>
+    <div class="text-center text-[#5E5A52]">Abertura de turno</div>
+    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
+    <div class="flex justify-between"><span>Fundo de troco</span><span>R$ 200,00</span></div>
+    <div class="flex justify-between"><span>Gaveta</span><span>conferida</span></div>
+    <div class="flex justify-between"><span>Estoque</span><span>em dia</span></div>
+    <div class="my-3 border-t border-dashed border-[#CFC7B6]"></div>
+    <div class="flex items-baseline justify-between text-base font-bold"><span>PRIMEIRA VENDA</span><span class="text-[#9F2E12]">aguardando</span></div>
+</div>
+@endsection
+
+@section('aside-note')
+Seu caixa abre aqui. Venda, confira a gaveta e feche o dia sem diferença.
+@endsection
+
+@section('form')
+<h1 class="text-3xl font-bold tracking-tight">Entrar na sua loja</h1>
+<p class="mt-2 text-sm text-muted-foreground">Use o e-mail e a senha do seu cadastro.</p>
+
+@if($errors->any())
+    <div class="mt-6 rounded-[8px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive" role="alert">
+        {{ $errors->first() }}
+    </div>
+@endif
+
+<form method="POST" action="{{ route('login.attempt') }}" class="mt-8 space-y-5">
+    @csrf
+    <div>
+        <label for="email" class="block text-sm font-semibold">E-mail</label>
+        <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="mt-1.5 h-12 w-full rounded-[8px] border border-input bg-card px-3.5 text-base">
+    </div>
+    <div>
+        <div class="flex items-center justify-between">
+            <label for="password" class="block text-sm font-semibold">Senha</label>
+            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-primary-text hover:underline">Esqueci a senha</a>
         </div>
-    </a>
+        <input id="password" name="password" type="password" required autocomplete="current-password" class="mt-1.5 h-12 w-full rounded-[8px] border border-input bg-card px-3.5 text-base">
+    </div>
 
-    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
-        <h1 class="text-2xl font-extrabold tracking-tight">Entrar na sua loja</h1>
-        <p class="mt-1 text-sm text-muted-foreground">Acesse o balcão com seu e-mail e senha.</p>
+    @if(old('needs_totp'))
+    <div>
+        <label for="totp_code" class="block text-sm font-semibold">Código do autenticador (6 dígitos)</label>
+        <input id="totp_code" name="totp_code" type="text" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" class="mt-1.5 h-12 w-full rounded-[8px] border border-input bg-card px-3.5 text-center font-mono text-lg font-bold tracking-widest">
+    </div>
+    @endif
 
-        @if($errors->any())
-            <div class="mt-4 rounded-[12px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive" role="alert">
-                {{ $errors->first() }}
-            </div>
-        @endif
+    <label class="flex items-center gap-2 text-sm text-muted-foreground">
+        <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded-[4px] border-input accent-[var(--color-primary)]">
+        Manter conectado neste balcão
+    </label>
 
-        <form method="POST" action="{{ route('login.attempt') }}" class="mt-5 space-y-4">
-            @csrf
-            <div>
-                <label for="email" class="block text-xs font-bold">E-mail</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-sm">
-            </div>
-            <div>
-                <div class="flex items-center justify-between">
-                    <label for="password" class="block text-xs font-bold">Senha</label>
-                    <a href="{{ route('password.request') }}" class="text-xs font-semibold text-primary-text hover:underline">Esqueci a senha</a>
-                </div>
-                <input id="password" name="password" type="password" required autocomplete="current-password" class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-sm">
-            </div>
+    <button type="submit" class="h-12 w-full rounded-[8px] bg-primary text-base font-semibold text-primary-foreground transition hover:brightness-95">
+        Entrar no balcão
+    </button>
+</form>
 
-            @if(old('needs_totp'))
-            <div>
-                <label for="totp_code" class="block text-xs font-bold">Código do autenticador (6 dígitos)</label>
-                <input id="totp_code" name="totp_code" type="text" inputmode="numeric" maxlength="6" required class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-center text-base font-bold tracking-widest">
-            </div>
-            @endif
-
-            <label class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <input type="checkbox" name="remember" value="1" class="rounded-[4px] border-input">
-                Manter conectado neste balcão
-            </label>
-
-            <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground transition hover:opacity-95">
-                Entrar no balcão
-            </button>
-        </form>
-
-        @if($hasDemo)
-        <div class="mt-5 rounded-[16px] border border-border bg-muted/60 p-3.5 text-xs">
-            <div class="font-bold text-foreground">Conta de exemplo carregada</div>
-            <p class="mt-1 text-muted-foreground">Dono: <code class="font-bold text-foreground">dono@exemplo.test</code> · Senha: <code class="font-bold text-foreground">SenhaForte123!</code> · PINs: 1234 / 2345 / 3456.</p>
-        </div>
-        @endif
-
-        <p class="mt-5 text-center text-sm text-muted-foreground">
-            Ainda não tem conta? <a href="{{ route('register') }}" class="font-bold text-primary-text hover:underline">Criar loja grátis</a>
-        </p>
-    </section>
-
-    <footer class="mt-6 text-center text-xs text-muted-foreground">
-        feito por <a href="https://edsondev.com.br" target="_blank" rel="noopener" class="font-semibold text-primary-text underline">edsondev.com.br</a>
-    </footer>
-</main>
+<p class="mt-8 text-sm text-muted-foreground">
+    Ainda não tem loja? <a href="{{ route('register') }}" class="font-semibold text-primary-text hover:underline">Criar minha loja</a>
+</p>
 @endsection
