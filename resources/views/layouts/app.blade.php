@@ -121,19 +121,24 @@
 
 {{-- Barra inferior flutuante no celular --}}
 <nav aria-label="Navegação rápida" class="glass-surface fixed right-4 bottom-4 left-4 z-40 flex h-16 items-center justify-around rounded-[999px] border border-border px-2 shadow-float lg:hidden">
-    <a href="{{ route('pos.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('pos.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+    <a href="{{ route('pos.index') }}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold {{ request()->routeIs('pos.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
         <span>Vender</span>
     </a>
-    <a href="{{ route('cash.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('cash.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+    <a href="{{ route('cash.index') }}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold {{ request()->routeIs('cash.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
         <span>Caixa</span>
     </a>
-    <a href="{{ route('products.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('products.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+    <a href="{{ route('products.index') }}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold {{ request()->routeIs('products.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/></svg>
         <span>Estoque</span>
     </a>
-    <a href="{{ route('sales.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('sales.*', 'receipts.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+    <a href="{{ route('sales.index') }}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold {{ request()->routeIs('sales.*', 'receipts.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
         <span>Recibos</span>
     </a>
-    <a href="{{ route('settings.index') }}" class="flex flex-col items-center px-3 py-1 text-xs font-bold {{ request()->routeIs('settings.*', 'reports.*', 'integrations.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+    <a href="{{ route('settings.index') }}" class="flex flex-col items-center gap-0.5 px-3 py-1 text-[11px] font-bold {{ request()->routeIs('settings.*', 'reports.*', 'integrations.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
         <span>Mais</span>
     </a>
 </nav>

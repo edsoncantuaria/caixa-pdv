@@ -18,28 +18,28 @@
     {{-- Coluna principal: status do balcão, busca, mais vendidos e catálogo --}}
     <div class="min-w-0 space-y-5">
         <h2 class="sr-only">Venda rápida</h2>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-x-4 gap-y-1">
                 <h1 class="hidden truncate text-base font-bold text-primary-text sm:block">{{ $store->name }}</h1>
                 @if($activeRegister)
-                    <span class="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                    <span class="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-foreground">
                         <span class="h-2 w-2 rounded-full bg-success"></span>
                         Caixa #{{ $activeRegister->code }} aberto
                     </span>
-                    <span class="text-sm text-muted-foreground">{{ auth()->user()->name }}</span>
+                    <span class="hidden truncate text-sm text-muted-foreground sm:inline">{{ auth()->user()->name }}</span>
                 @else
                     <a href="{{ route('cash.index') }}" class="rounded-[8px] bg-warning/15 px-3 py-1 text-xs font-semibold text-warning hover:underline">Caixa fechado · Abrir agora</a>
                 @endif
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2">
                 <span x-show="online" class="inline-flex items-center gap-1.5 rounded-[8px] bg-success/12 px-2.5 py-1 text-xs font-semibold text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Online</span>
                 <span x-show="!online" class="rounded-[8px] bg-warning/15 px-2.5 py-1 text-xs font-semibold text-warning" style="display:none">Offline, vendas ficam na fila local</span>
                 <button type="button" x-show="offlineQueue.length > 0" @click="syncOfflineQueue()" class="rounded-[8px] bg-info/15 px-2.5 py-1 text-xs font-semibold text-info" style="display:none">
                     Sincronizar (<span x-text="offlineQueue.length"></span>)
                 </button>
-                <button type="button" @click="kickDrawer()" class="inline-flex h-10 items-center gap-2 rounded-[8px] border border-input bg-card px-3 text-xs font-semibold hover:bg-muted">
+                <button type="button" @click="kickDrawer()" aria-label="Abrir gaveta" class="inline-flex h-10 items-center gap-2 rounded-[8px] border border-input bg-card px-2.5 text-xs font-semibold hover:bg-muted sm:px-3">
                     <svg class="h-4 w-4 text-primary-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M9 12h6"/></svg>
-                    Abrir gaveta
+                    <span class="hidden sm:inline">Abrir gaveta</span>
                 </button>
             </div>
         </div>
@@ -71,13 +71,13 @@
                     @keydown.enter.prevent="handleSearchEnter()"
                     type="search"
                     placeholder="Buscar ou bipar código de barras"
-                    class="h-12 w-full rounded-[12px] border border-input bg-card pl-11 pr-14 text-sm shadow-soft"
+                    class="h-12 w-full rounded-[12px] border border-input bg-card pl-11 pr-4 text-sm shadow-soft sm:pr-14"
                 >
-                <kbd class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-[4px] bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">F2</kbd>
+                <kbd class="pointer-events-none absolute hidden sm:block top-1/2 right-3 -translate-y-1/2 rounded-[4px] bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">F2</kbd>
             </div>
-            <button type="button" @click="startCamera()" class="inline-flex h-12 items-center gap-2 rounded-[12px] border border-input bg-card px-4 text-sm font-semibold shadow-soft hover:bg-muted">
+            <button type="button" @click="startCamera()" aria-label="Scanner: ler código de barras com a câmera" class="inline-flex h-12 w-12 shrink-0 items-center justify-center gap-2 rounded-[12px] border border-input bg-card text-sm font-semibold shadow-soft hover:bg-muted sm:w-auto sm:px-4">
                 <svg class="h-4 w-4 text-primary-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M12 8v8"/><path d="M17 8v8"/></svg>
-                <span>Scanner</span>
+                <span class="hidden sm:inline">Scanner</span>
             </button>
         </div>
 
@@ -106,7 +106,7 @@
             <h2 class="mb-2 text-xs font-semibold text-muted-foreground">Mais vendidos nos últimos 30 dias</h2>
             <div class="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
                 <template x-for="product in products.filter((p) => p.top_seller)" :key="'top-' + product.id">
-                    <button type="button" @click="addProduct(product)" class="group flex min-w-[220px] snap-start items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-left shadow-soft sm:min-w-0 transition hover:border-primary/60 active:scale-[0.99]">
+                    <button type="button" @click="addProduct(product)" class="group flex min-w-[250px] snap-start items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-left shadow-soft sm:min-w-0 transition hover:border-primary/60 active:scale-[0.99]">
                         <span class="min-w-0">
                             <span class="block truncate text-sm font-semibold" x-text="product.name"></span>
                             <span class="block text-lg font-bold tabular-nums" x-text="window.formatBrl(product.price_cents)"></span>
@@ -141,7 +141,7 @@
                     @click="addProduct(product)"
                     :disabled="product.track_stock && product.stock_qty <= 0"
                     :class="qtyInCart(product.id) > 0 ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-primary/60'"
-                    class="relative flex min-h-[132px] flex-col justify-between gap-3 rounded-[12px] border bg-card p-4 text-left shadow-soft transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55"
+                    class="relative flex min-h-[108px] flex-col justify-between gap-2 rounded-[12px] border bg-card p-3.5 text-left sm:min-h-[132px] sm:gap-3 sm:p-4 shadow-soft transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55"
                 >
                     <span
                         x-show="qtyInCart(product.id) > 0"
@@ -149,23 +149,15 @@
                         x-text="qtyInCart(product.id) + '×'"
                         style="display:none"
                     ></span>
-                    <span
-                        x-show="product.track_stock && product.stock_qty <= 0"
-                        class="absolute top-3 right-3 rounded-[999px] bg-destructive px-2 py-0.5 text-[11px] font-semibold text-white"
-                        style="display:none"
-                    >Sem estoque</span>
-                    <span
-                        x-show="product.track_stock && product.stock_qty > 0 && product.low_stock && qtyInCart(product.id) === 0"
-                        class="absolute top-3 right-3 rounded-[999px] bg-warning px-2 py-0.5 text-[11px] font-semibold text-white"
-                        x-text="'Restam ' + product.stock_qty + ' un'"
-                        style="display:none"
-                    ></span>
-
-                    <span class="block pr-14">
+                    <span class="block pr-9">
                         <span class="block truncate text-xs text-muted-foreground" x-text="product.variant || product.sku || ''"></span>
                         <span class="mt-0.5 line-clamp-2 block text-[15px] font-semibold leading-snug text-foreground" x-text="product.name"></span>
                     </span>
-                    <span class="text-xl font-bold tabular-nums tracking-tight text-foreground" x-text="window.formatBrl(product.price_cents)"></span>
+                    <span class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        <span class="text-lg font-bold tabular-nums tracking-tight text-foreground sm:text-xl" x-text="window.formatBrl(product.price_cents)"></span>
+                        <span x-show="product.track_stock && product.stock_qty <= 0" class="rounded-[999px] bg-destructive px-2 py-0.5 text-[11px] font-semibold text-white" style="display:none">Sem estoque</span>
+                        <span x-show="product.track_stock && product.stock_qty > 0 && product.low_stock" class="rounded-[999px] bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning" x-text="'Restam ' + product.stock_qty + ' un'" style="display:none"></span>
+                    </span>
                 </button>
             </template>
         </div>
@@ -179,8 +171,8 @@
     {{-- Barra móvel da sacola --}}
     <div class="fixed right-4 bottom-24 left-4 z-30 xl:hidden" x-show="itemCount > 0" style="display:none">
         <button type="button" @click="mobileCartOpen = true" class="flex h-14 w-full items-center justify-between rounded-[999px] bg-primary px-5 text-sm font-bold text-primary-foreground shadow-float">
-            <span>Sacola · <span x-text="itemCount"></span> item(ns)</span>
-            <span>Cobrar <span x-text="window.formatBrl(totalCents)"></span> →</span>
+            <span><span x-text="itemCount"></span> <span x-text="itemCount === 1 ? 'item' : 'itens'"></span></span>
+            <span>Cobrar · <span x-text="window.formatBrl(totalCents)"></span> →</span>
         </button>
     </div>
 

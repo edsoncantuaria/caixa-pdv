@@ -1,4 +1,4 @@
-# Revisão honesta (código, UX e notas): v0.2.0
+# Revisão honesta (código, UX e notas): v0.2.1
 
 Régua: meta final >= 9,3, profundidade >= 9,0, acabamento visual >= 9,0. Notas dadas só pelo que foi verificado nesta máquina.
 
@@ -18,3 +18,19 @@ Régua: meta final >= 9,3, profundidade >= 9,0, acabamento visual >= 9,0. Notas 
 
 ## Defeito encontrado e corrigido nesta revisão
 O `vendor` do worktree era um symlink para o checkout principal, então testes anteriores rodaram o PHP do checkout principal. Corrigido com cópia real e testes rodados de novo.
+
+## Rodada de polimento v0.2.1 (auditoria visual e de UX)
+Método: app local com o seed, capturas Playwright em 1440 e 390 de todas as telas autenticadas, mais PDV com sacola e modal de cobrança, e medição de rolagem horizontal por tela.
+
+Problemas reais encontrados e corrigidos:
+- Estoque e Fechamento de caixa rolavam na horizontal no celular (430 e 448 px em tela de 390). Causa: tabela dentro de grid/flex sem `min-w-0`/`minmax(0,1fr)` e colunas largas demais.
+- PDV mobile: placeholder da busca cortado ("Buscar ou bipar có"), status em duas linhas, botões Scanner e Gaveta ocupando largura, cards altos com nome quebrado palavra por palavra, selo de estoque baixo sobreposto ao nome.
+- Barra de navegação mobile só com texto; agora com ícones.
+- Relatórios: poucas barras largas e sem valor, com espaço vazio; agora com valor e data por barra até 14 dias.
+- Plural errado na barra da sacola ("item(ns)").
+
+Stitch: uma geração da tela de venda mobile funcionou na primeira tentativa (projeto da landing do POS). Serviu de inspiração para a linha de status única, busca com scanner só em ícone, cards compactos com preço e aviso de estoque na mesma linha. Não copiei a fita de recibo fixa no topo (ocupa altura do catálogo; a sacola já tem barra e bottom sheet) nem os produtos de exemplo. Estoque, Relatórios e Fechamento não foram prototipados nesta rodada; os ajustes vieram de julgamento próprio sobre as capturas.
+
+Verificado: Pint, Larastan, `npm run check`, 15 testes PHPUnit (97 asserções), 2 e2e Playwright (axe sem violação séria nas telas cobertas e nova checagem de rolagem horizontal em 7 telas a 390 px). Capturas do README e da landing regeneradas pelo e2e.
+
+Não verificado / limites desta rodada: modo escuro não foi revisado de novo; tablet (768 px) não foi auditado; sem teste em aparelho real nem com leitor de tela; Lighthouse não foi rodado de novo.

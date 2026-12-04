@@ -55,18 +55,30 @@
         </div>
 
         <div class="mt-6" role="img" aria-label="Faturamento por dia no período">
-            <div class="flex h-40 items-end gap-1">
-                @foreach($report['daily'] as $d)
-                    <div class="group relative flex h-full min-w-0 max-w-14 flex-1 items-end">
-                        <div class="w-full rounded-t-[3px] {{ $d['cents'] > 0 ? 'bg-primary' : 'bg-muted' }}" style="height: {{ $d['cents'] > 0 ? max(4, round($d['cents'] / $maxDay * 100)) : 3 }}%"></div>
-                        <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-[6px] bg-foreground px-2 py-1 text-xs font-medium text-background group-hover:block">{{ $d['label'] }} · {{ Money::format($d['cents']) }}</div>
-                    </div>
-                @endforeach
-            </div>
-            <div class="mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>{{ $report['daily'][0]['label'] ?? '' }}</span>
-                <span>{{ $days > 1 ? ($report['daily'][$days - 1]['label'] ?? '') : '' }}</span>
-            </div>
+            @if($days <= 14)
+                <div class="flex h-48 items-end gap-2">
+                    @foreach($report['daily'] as $d)
+                        <div class="flex h-full min-w-0 max-w-24 flex-1 flex-col justify-end text-center">
+                            <div class="mb-1 truncate text-[11px] font-semibold tabular-nums text-foreground">{{ $d['cents'] > 0 ? Money::format($d['cents']) : '' }}</div>
+                            <div class="w-full rounded-t-[3px] {{ $d['cents'] > 0 ? 'bg-primary' : 'bg-muted' }}" style="height: {{ $d['cents'] > 0 ? max(4, round($d['cents'] / $maxDay * 78)) : 2 }}%"></div>
+                            <div class="mt-2 text-xs text-muted-foreground">{{ $d['label'] }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="flex h-40 items-end gap-1">
+                    @foreach($report['daily'] as $d)
+                        <div class="group relative flex h-full min-w-0 flex-1 items-end">
+                            <div class="w-full rounded-t-[3px] {{ $d['cents'] > 0 ? 'bg-primary' : 'bg-muted' }}" style="height: {{ $d['cents'] > 0 ? max(4, round($d['cents'] / $maxDay * 100)) : 3 }}%"></div>
+                            <div class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-[6px] bg-foreground px-2 py-1 text-xs font-medium text-background group-hover:block">{{ $d['label'] }} · {{ Money::format($d['cents']) }}</div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-2 flex justify-between text-xs text-muted-foreground">
+                    <span>{{ $report['daily'][0]['label'] ?? '' }}</span>
+                    <span>{{ $report['daily'][$days - 1]['label'] ?? '' }}</span>
+                </div>
+            @endif
         </div>
     </section>
 

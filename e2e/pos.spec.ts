@@ -157,6 +157,13 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     await page.screenshot({ path: path.join(outShots, 'pdv-390.png'), animations: 'disabled' });
     await page.screenshot({ path: path.join(outLanding, 'pdv-mobile.webp'), type: 'jpeg', quality: 88, animations: 'disabled' });
 
+    // Nenhuma tela autenticada pode gerar rolagem horizontal no celular
+    for (const rota of ['/pdv', '/caixa', '/vendas', '/estoque', '/relatorios', '/integracoes', '/configuracoes']) {
+        await page.goto(rota);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `rolagem horizontal em ${rota} no celular`).toBeLessThanOrEqual(0);
+    }
+
     // Landing atualizada com os prints reais em 1440 e 390
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');

@@ -79,7 +79,7 @@
         <form
             method="POST"
             action="{{ route('cash.close') }}"
-            class="grid items-start gap-6 xl:grid-cols-[1fr_380px]"
+            class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]"
             @submit.prevent="askClose($el)"
             x-data="{
                 exp: @js($expectedMap),
@@ -121,7 +121,7 @@
         >
             @csrf
 
-            <div class="space-y-6">
+            <div class="min-w-0 space-y-6">
                 {{-- Conferência esperado x contado --}}
                 <section class="overflow-hidden rounded-[12px] border border-border bg-card shadow-soft">
                     <div class="flex items-center justify-between border-b border-border px-5 py-4">

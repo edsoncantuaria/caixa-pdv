@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-04
+
+### Changed
+- Mobile POS terminal: status line on a single row, icon-only scanner and drawer buttons, compact product cards with low-stock hint beside the price, cart bar with correct plural ("1 item", "2 itens").
+- Mobile bottom navigation now shows an icon above each label.
+- Daily revenue chart shows the value above each bar and the date under it for ranges up to 14 days, with bars no longer lopsided in short periods.
+
+### Fixed
+- Horizontal page scroll on mobile in Stock (table columns crushed, "Low" badge clipped) and Cash close (grid track grew with the table). Stock rows now drop the level bar and minimum on narrow screens.
+- Accessible name of the scanner button now starts with its visible label.
+
+### Added
+- E2E check that no authenticated screen scrolls horizontally at 390 px.
+
 ## [0.2.0] - 2026-12-04
 
 ### Changed

@@ -52,7 +52,7 @@
                 <table class="w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-border bg-muted/50 text-xs text-muted-foreground">
-                            <th class="px-5 py-3 font-semibold">Produto</th>
+                            <th class="px-3 py-3 font-semibold sm:px-5">Produto</th>
                             <th class="hidden px-3 py-3 font-semibold md:table-cell">Código</th>
                             <th class="px-3 py-3 text-right font-semibold">Preço</th>
                             <th class="px-3 py-3 font-semibold">Estoque</th>
@@ -67,7 +67,7 @@
                                 $pct = $product->min_stock_qty > 0 ? min(100, (int) round($product->stock_qty / ($product->min_stock_qty * 3) * 100)) : 100;
                             @endphp
                             <tr>
-                                <td class="px-5 py-3.5">
+                                <td class="px-3 py-3.5 sm:px-5">
                                     <div class="font-semibold">{{ $product->name }}@if($product->variant) <span class="font-normal text-muted-foreground">· {{ $product->variant }}</span>@endif</div>
                                     @if($product->category)<div class="text-xs text-muted-foreground">{{ $product->category->name }}</div>@endif
                                 </td>
@@ -76,20 +76,20 @@
                                 </td>
                                 <td class="px-3 py-3.5 text-right font-semibold tabular-nums">{{ Money::format($product->price_cents) }}</td>
                                 <td class="px-3 py-3.5">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-24 shrink-0">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <div class="hidden w-24 shrink-0 sm:block">
                                             <div class="h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Nível de estoque">
                                                 <div class="h-full rounded-full {{ $low ? 'bg-warning' : 'bg-success' }}" style="width: {{ max(4, $pct) }}%"></div>
                                             </div>
                                         </div>
                                         <div class="tabular-nums">
-                                            <span class="font-semibold">{{ $product->stock_qty }}</span> <span class="text-xs text-muted-foreground">{{ $product->unit }} · mín. {{ $product->min_stock_qty }}</span>
+                                            <span class="font-semibold">{{ $product->stock_qty }}</span> <span class="text-xs text-muted-foreground">{{ $product->unit }}<span class="hidden sm:inline"> · mín. {{ $product->min_stock_qty }}</span></span>
                                         </div>
                                         @if($low)<span class="rounded-[999px] bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">Baixo</span>@endif
                                     </div>
                                 </td>
                                 @if($canManage)
-                                    <td class="px-5 py-3.5 text-right">
+                                    <td class="px-3 py-3.5 text-right sm:px-5">
                                         <button type="button" @click="openAdjust({{ \Illuminate\Support\Js::from($adjust) }})" class="h-9 rounded-[8px] border border-input px-3.5 text-sm font-semibold hover:bg-muted">Ajustar</button>
                                     </td>
                                 @endif
