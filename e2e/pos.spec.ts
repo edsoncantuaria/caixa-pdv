@@ -52,16 +52,20 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
     await page.click('button:has-text("Café Especial")');
     const cart = page.getByTestId('pos-cart');
     await expect(cart).toContainText('R$ 24,00');
+    await cart.locator('button:has-text("Cobrar")').click();
 
-    await cart.locator('input[placeholder="Valor parcial ou recebido"]').fill('10,00');
-    await cart.locator('button:has-text("+ Somar")').click();
+    const tender = page.getByTestId('tender-modal');
+    await expect(tender).toBeVisible();
+    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('10,00');
+    await tender.locator('button:has-text("+ Somar")').click();
 
-    await cart.locator('button:has-text("Dinheiro")').click();
-    await cart.locator('input[placeholder="Valor parcial ou recebido"]').fill('20,00');
-    await cart.locator('button:has-text("+ Somar")').click();
-    await expect(cart).toContainText('Troco');
+    await tender.locator('button:has-text("Dinheiro")').click();
+    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('20,00');
+    await tender.locator('button:has-text("+ Somar")').click();
+    await expect(tender).toContainText('Troco a devolver');
+    await expect(tender).toContainText('R$ 6,00');
 
-    await cart.locator('button:has-text("Finalizar venda")').click();
+    await tender.locator('button:has-text("Confirmar e emitir recibo")').click();
     await expect(page.locator('body')).toContainText('Venda concluída');
     await expect(page.locator('body')).toContainText('R-000001');
 

@@ -39,6 +39,9 @@ Alpine.data('posTerminal', (config) => ({
     discountMode: 'brl',
     discountInput: '',
     customerName: '',
+    showDiscount: false,
+    showCustomer: false,
+    tenderOpen: false,
     payments: [],
     activeMethod: 'pix',
     paymentInput: '',
@@ -76,15 +79,21 @@ Alpine.data('posTerminal', (config) => ({
             }
             if (e.key === 'F4') {
                 e.preventDefault();
-                this.finalizeSale();
+                if (this.tenderOpen) {
+                    this.finalizeSale();
+                } else {
+                    this.openTender();
+                }
                 return;
             }
             if (e.key === 'F6') {
                 e.preventDefault();
-                this.$refs.discountField?.focus();
+                this.showDiscount = true;
+                this.$nextTick(() => this.$refs.discountField?.focus());
                 return;
             }
             if (e.key === 'Escape') {
+                this.tenderOpen = false;
                 this.pixModal = null;
                 this.mobileCartOpen = false;
                 this.stopCamera();
@@ -224,11 +233,44 @@ Alpine.data('posTerminal', (config) => ({
         }
     },
 
+    qtyInCart(productId) {
+        const found = this.cart.find((i) => i.product_id === productId);
+        return found ? found.qty : 0;
+    },
+
+    removeCartItem(idx) {
+        this.cart.splice(idx, 1);
+    },
+
+    openTender() {
+        if (!this.registerOpen) {
+            this.errorMsg = 'Abra o caixa antes de cobrar.';
+            return;
+        }
+        if (this.cart.length === 0) return;
+        this.errorMsg = '';
+        this.mobileCartOpen = false;
+        this.tenderOpen = true;
+    },
+
+    keypadPress(key) {
+        if (key === 'back') {
+            this.paymentInput = String(this.paymentInput || '').slice(0, -1);
+            return;
+        }
+        const digits = String(this.paymentInput || '').replace(/\D/g, '') + key;
+        const cents = parseInt(digits || '0', 10);
+        this.paymentInput = (cents / 100).toFixed(2).replace('.', ',');
+    },
+
     clearCart() {
         this.cart = [];
         this.payments = [];
         this.discountInput = '';
         this.customerName = '';
+        this.showDiscount = false;
+        this.showCustomer = false;
+        this.tenderOpen = false;
         this.errorMsg = '';
     },
 
