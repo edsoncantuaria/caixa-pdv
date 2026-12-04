@@ -1,0 +1,80 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Point Of Sale (P.O.S.) API",
+    "version": "0.1.0",
+    "description": "API REST versionada para integrar o Point Of Sale com ERPs (ex.: Bling), lojas virtuais, automações e sistemas externos. Todos os valores monetários são inteiros em centavos (BRL)."
+  },
+  "servers": [
+    { "url": "/api/v1", "description": "Servidor atual" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token pessoal com escopos gerado em /integracoes (ex.: pos_live_...)."
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/me": {
+      "get": {
+        "summary": "Dados da loja e operador autenticado",
+        "responses": { "200": { "description": "OK" }, "401": { "description": "Token ausente ou inválido" } }
+      }
+    },
+    "/products": {
+      "get": {
+        "summary": "Listar produtos do catálogo (escopo: catalog:read)",
+        "responses": { "200": { "description": "Lista paginada de produtos" } }
+      },
+      "post": {
+        "summary": "Criar produto (escopo: catalog:write)",
+        "responses": { "201": { "description": "Produto criado" } }
+      }
+    },
+    "/products/{product}/stock": {
+      "patch": {
+        "summary": "Ajustar estoque de produto (escopo: catalog:write)",
+        "parameters": [{ "name": "product", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Estoque atualizado" } }
+      }
+    },
+    "/cash-register/active": {
+      "get": {
+        "summary": "Consultar turno de caixa aberto e resumo X (escopo: cash:read)",
+        "responses": { "200": { "description": "Caixa aberto ou null" } }
+      }
+    },
+    "/sales": {
+      "get": {
+        "summary": "Listar vendas da loja (escopo: sales:read)",
+        "responses": { "200": { "description": "Lista paginada de vendas" } }
+      },
+      "post": {
+        "summary": "Registrar venda com idempotência via Idempotency-Key ou client_uuid (escopo: sales:write)",
+        "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": false, "schema": { "type": "string" } }],
+        "responses": { "201": { "description": "Venda concluída com recibo" }, "422": { "description": "Regra de domínio violada" } }
+      }
+    },
+    "/sales/{sale}/cancel": {
+      "post": {
+        "summary": "Cancelar venda e estornar estoque (escopo: sales:write)",
+        "parameters": [{ "name": "sale", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Venda cancelada" } }
+      }
+    },
+    "/webhooks": {
+      "get": {
+        "summary": "Listar webhooks cadastrados (escopo: webhooks:manage)",
+        "responses": { "200": { "description": "Lista de webhooks" } }
+      },
+      "post": {
+        "summary": "Criar webhook assinado HMAC-SHA256 (escopo: webhooks:manage)",
+        "responses": { "201": { "description": "Webhook criado com secret" } }
+      }
+    }
+  }
+}

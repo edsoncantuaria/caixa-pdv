@@ -37,41 +37,49 @@ class Store extends Model
         ];
     }
 
+    /** @return HasMany<User, $this> */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
+    /** @return HasMany<Category, $this> */
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
 
+    /** @return HasMany<Product, $this> */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
 
+    /** @return HasMany<CashRegister, $this> */
     public function cashRegisters(): HasMany
     {
         return $this->hasMany(CashRegister::class);
     }
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
     }
 
+    /** @return HasMany<ApiToken, $this> */
     public function apiTokens(): HasMany
     {
         return $this->hasMany(ApiToken::class);
     }
 
+    /** @return HasMany<Webhook, $this> */
     public function webhooks(): HasMany
     {
         return $this->hasMany(Webhook::class);

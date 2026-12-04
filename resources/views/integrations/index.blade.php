@@ -1,0 +1,186 @@
+@extends('layouts.app')
+
+@section('title', 'Integrações e API · Point Of Sale')
+
+@section('content')
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Integrações, API v1 e Webhooks</h1>
+            <p class="text-xs text-muted-foreground">Conecte o Point Of Sale ao seu ERP (Bling, Tiny), loja virtual ou automação com tokens por escopo e webhooks assinados.</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('api.v1.openapi') }}" target="_blank" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-card px-4 text-xs font-bold hover:bg-muted">OpenAPI JSON</a>
+            <a href="{{ route('api.docs') }}" target="_blank" class="inline-flex h-10 items-center rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Documentação da API</a>
+        </div>
+    </div>
+
+    @if(session('new_api_token'))
+        <div class="rounded-[16px] border border-success/40 bg-success/10 p-4 text-xs">
+            <div class="font-extrabold text-success">Copie seu novo token agora (não será exibido novamente):</div>
+            <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_api_token') }}</code>
+        </div>
+    @endif
+
+    @if(session('new_webhook_secret'))
+        <div class="rounded-[16px] border border-info/40 bg-info/10 p-4 text-xs">
+            <div class="font-extrabold text-info">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
+            <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_webhook_secret') }}</code>
+        </div>
+    @endif
+
+    {{-- Drivers ativos --}}
+    <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+        <h2 class="text-sm font-extrabold">Arquitetura de drivers ativos</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            @foreach($drivers as $kind => $name)
+                <div class="rounded-[12px] bg-background p-3">
+                    <div class="text-[11px] font-bold text-muted-foreground">{{ $kind }}</div>
+                    <div class="mt-0.5 text-xs font-extrabold">{{ $name }}</div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        {{-- Tokens de API --}}
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold tracking-tight">Tokens de API por escopo</h2>
+            <form method="POST" action="{{ route('integrations.tokens.create') }}" class="space-y-3">
+                @csrf
+                <div>
+                    <label for="tk_name" class="block text-xs font-bold">Nome da integração</label>
+                    <input id="tk_name" name="name" required placeholder="Ex.: Conector Bling / Planilha" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                </div>
+                <div>
+                    <div class="text-xs font-bold">Escopos permitidos</div>
+                    <div class="mt-1.5 flex flex-wrap gap-2">
+                        @foreach($availableScopes as $scope)
+                            <label class="inline-flex items-center gap-1.5 rounded-[32px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
+                                <input type="checkbox" name="scopes[]" value="{{ $scope }}" checked>
+                                {{ $scope }}
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+                <button type="submit" class="h-10 rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Gerar token</button>
+            </form>
+
+            <div class="border-t border-border pt-4">
+                @if($tokens->isEmpty())
+                    <p class="text-xs text-muted-foreground">Nenhum token criado ainda.</p>
+                @else
+                    <ul class="divide-y divide-border text-xs">
+                        @foreach($tokens as $tk)
+                            <li class="flex items-center justify-between py-2.5">
+                                <div>
+                                    <div class="font-bold">{{ $tk->name }} <code class="text-muted-foreground">{{ $tk->prefix }}...</code></div>
+                                    <div class="text-[11px] text-muted-foreground">
+                                        {{ implode(', ', $tk->scopes) }} · {{ $tk->revoked_at ? 'Revogado' : 'Ativo' }}
+                                    </div>
+                                </div>
+                                @if(! $tk->revoked_at)
+                                    <form method="POST" action="{{ route('integrations.tokens.revoke', $tk) }}">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="rounded-[6px] border border-destructive/40 px-2.5 py-1 text-xs font-bold text-destructive">Revogar</button>
+                                    </form>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </section>
+
+        {{-- Webhooks assinados --}}
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold tracking-tight">Webhooks assinados (HMAC-SHA256)</h2>
+            <form method="POST" action="{{ route('integrations.webhooks.create') }}" class="space-y-3">
+                @csrf
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="wh_name" class="block text-xs font-bold">Nome</label>
+                        <input id="wh_name" name="name" required placeholder="Ex.: ERP / n8n" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                    <div>
+                        <label for="wh_url" class="block text-xs font-bold">URL destino (HTTPS)</label>
+                        <input id="wh_url" name="url" type="url" required placeholder="https://seu-sistema.test/webhook" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($availableEvents as $ev)
+                        <label class="inline-flex items-center gap-1.5 rounded-[32px] border border-border bg-background px-3 py-1 text-[11px] font-semibold">
+                            <input type="checkbox" name="events[]" value="{{ $ev }}" checked>
+                            {{ $ev }}
+                        </label>
+                    @endforeach
+                </div>
+                <button type="submit" class="h-10 rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Cadastrar webhook</button>
+            </form>
+
+            <div class="border-t border-border pt-4">
+                @if($webhooks->isEmpty())
+                    <p class="text-xs text-muted-foreground">Nenhum webhook cadastrado.</p>
+                @else
+                    <ul class="divide-y divide-border text-xs">
+                        @foreach($webhooks as $wh)
+                            <li class="flex items-center justify-between py-2.5">
+                                <div class="min-w-0">
+                                    <div class="font-bold">{{ $wh->name }}</div>
+                                    <div class="truncate text-[11px] text-muted-foreground">{{ $wh->url }} · {{ implode(', ', $wh->events ?? []) }}</div>
+                                </div>
+                                <form method="POST" action="{{ route('integrations.webhooks.delete', $wh) }}">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="rounded-[6px] border border-destructive/40 px-2.5 py-1 text-xs font-bold text-destructive">Remover</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </section>
+    </div>
+
+    {{-- Log de entregas de webhook --}}
+    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
+        <h2 class="text-base font-extrabold tracking-tight">Log de entregas de webhook</h2>
+        @if($deliveries->isEmpty())
+            <p class="mt-2 text-xs text-muted-foreground">Nenhuma entrega registrada ainda. Assim que ocorrer uma venda, fechamento ou estoque baixo, os disparos aparecem aqui.</p>
+        @else
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-border text-muted-foreground">
+                            <th class="py-2 pr-3 font-bold">Evento</th>
+                            <th class="py-2 pr-3 font-bold">Destino</th>
+                            <th class="py-2 pr-3 font-bold">Status</th>
+                            <th class="py-2 pr-3 font-bold">HTTP / Tentativas</th>
+                            <th class="py-2 text-right font-bold">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        @foreach($deliveries as $d)
+                            <tr>
+                                <td class="py-2.5 pr-3 font-bold">{{ $d->event_name }}</td>
+                                <td class="py-2.5 pr-3 text-muted-foreground">{{ $d->webhook->name ?? '-' }}</td>
+                                <td class="py-2.5 pr-3">
+                                    <span class="rounded-[32px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning') }}">
+                                        {{ $d->status }}
+                                    </span>
+                                </td>
+                                <td class="py-2.5 pr-3">{{ $d->http_status ?? '—' }} · {{ $d->attempts }}×</td>
+                                <td class="py-2.5 text-right">
+                                    <form method="POST" action="{{ route('integrations.deliveries.retry', $d) }}">
+                                        @csrf
+                                        <button type="submit" class="font-bold text-primary-text hover:underline">Reenviar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+</div>
+@endsection

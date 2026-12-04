@@ -1,0 +1,15 @@
+{
+  "name": "Point Of Sale (P.O.S.)",
+  "short_name": "P.O.S.",
+  "description": "Caixa aberto, venda rápida e fechamento sem susto.",
+  "start_url": "/pdv",
+  "display": "standalone",
+  "background_color": "#F4F8F8",
+  "theme_color": "#0E7478",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

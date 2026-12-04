@@ -1,0 +1,188 @@
+@extends('layouts.app')
+
+@section('title', 'Configurações · Point Of Sale')
+
+@section('content')
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Configurações da loja e conta</h1>
+        <p class="text-xs text-muted-foreground">Dados do recibo, chave Pix, equipe com PIN, segurança (TOTP), auditoria, backup e seus dados.</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        {{-- Dados da loja --}}
+        @if($canManageStore)
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
+            <h2 class="text-base font-extrabold tracking-tight">Dados da loja e regras do caixa</h2>
+            <form method="POST" action="{{ route('settings.store') }}" class="mt-4 space-y-3">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="st_name" class="block text-xs font-bold">Nome da loja</label>
+                    <input id="st_name" name="name" value="{{ $store->name }}" required class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="st_doc" class="block text-xs font-bold">CPF/CNPJ no recibo (opcional)</label>
+                        <input id="st_doc" name="document" value="{{ $store->document }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                    <div>
+                        <label for="st_city" class="block text-xs font-bold">Cidade (usada no Pix)</label>
+                        <input id="st_city" name="city" value="{{ $store->city }}" required class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="st_pix" class="block text-xs font-bold">Chave Pix</label>
+                        <input id="st_pix" name="pix_key" value="{{ $store->pix_key }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                    <div>
+                        <label for="st_pix_name" class="block text-xs font-bold">Nome recebedor Pix</label>
+                        <input id="st_pix_name" name="pix_merchant_name" value="{{ $store->pix_merchant_name }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label for="st_footer" class="block text-xs font-bold">Mensagem no rodapé do recibo</label>
+                    <input id="st_footer" name="receipt_footer" value="{{ $store->receipt_footer }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="st_mei_limit" class="block text-xs font-bold">Teto anual MEI (R$)</label>
+                        <input id="st_mei_limit" name="mei_annual_limit" value="{{ number_format($store->mei_annual_limit_cents / 100, 2, ',', '.') }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="st_w_limit" class="block text-xs font-bold">Teto sangria operador caixa (R$)</label>
+                        <input id="st_w_limit" name="cashier_withdrawal_limit" value="{{ number_format($store->cashier_withdrawal_limit_cents / 100, 2, ',', '.') }}" class="mt-1 h-10 w-full rounded-[6px] border border-input bg-background px-3 text-xs font-bold">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" name="mei_enabled" value="1" @checked($store->mei_enabled)>
+                    Mostrar acompanhamento de limite anual MEI nos relatórios
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" name="blind_close_enabled" value="1" @checked($store->blind_close_enabled)>
+                    Ativar conferência cega no fechamento para operadores de caixa
+                </label>
+                <button type="submit" class="h-10 rounded-[6px] bg-primary px-5 text-xs font-bold text-primary-foreground">Salvar configurações</button>
+            </form>
+        </section>
+        @endif
+
+        {{-- Equipe e PINs --}}
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold tracking-tight">Operadores e PINs</h2>
+            <ul class="divide-y divide-border text-xs">
+                @foreach($team as $member)
+                    <li class="flex items-center justify-between py-2.5">
+                        <div>
+                            <div class="font-bold">{{ $member->name }} <span class="rounded-[32px] bg-muted px-2 py-0.5 text-[11px]">{{ $member->roleLabel() }}</span></div>
+                            <div class="text-muted-foreground">{{ $member->email }} · {{ $member->is_active ? 'Ativo' : 'Desativado' }}</div>
+                        </div>
+                        @if($canManageStore && $member->id !== $user->id)
+                            <form method="POST" action="{{ route('settings.team.toggle', $member) }}">
+                                @csrf
+                                <button type="submit" class="rounded-[6px] border border-input px-2.5 py-1 text-xs font-bold hover:bg-muted">
+                                    {{ $member->is_active ? 'Desativar' : 'Reativar' }}
+                                </button>
+                            </form>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+
+            @if($canManageStore)
+            <form method="POST" action="{{ route('settings.team.add') }}" class="space-y-2.5 border-t border-border pt-4">
+                @csrf
+                <h3 class="text-xs font-bold text-muted-foreground">Adicionar operador</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <input name="name" required placeholder="Nome" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input name="email" type="email" required placeholder="E-mail" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <select name="role" class="h-9 rounded-[6px] border border-input bg-background px-2 text-xs font-semibold">
+                        <option value="cashier">Caixa</option>
+                        <option value="manager">Gerente</option>
+                    </select>
+                    <input name="password" type="password" required placeholder="Senha (8+)" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input name="pin" required maxlength="6" placeholder="PIN 4-6" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs font-bold">
+                </div>
+                <button type="submit" class="h-9 rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Adicionar operador</button>
+            </form>
+            @endif
+        </section>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        {{-- TOTP (2FA) --}}
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-3">
+            <h2 class="text-base font-extrabold tracking-tight">Segurança: verificação em duas etapas (TOTP)</h2>
+            @if($user->totp_enabled_at)
+                <p class="text-xs text-success font-semibold">Ativada em {{ $user->totp_enabled_at->timezone(config('pos.timezone'))->format('d/m/Y H:i') }}.</p>
+                <form method="POST" action="{{ route('settings.totp.disable') }}">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="h-9 rounded-[6px] border border-destructive/40 px-4 text-xs font-bold text-destructive">Desativar TOTP</button>
+                </form>
+            @elseif($pendingTotpSecret)
+                <p class="text-xs text-muted-foreground">Adicione esta chave no seu autenticador (Google Authenticator / Aegis / Bitwarden): <code class="font-bold text-foreground">{{ $pendingTotpSecret }}</code></p>
+                <form method="POST" action="{{ route('settings.totp.confirm') }}" class="flex gap-2">
+                    @csrf
+                    <input name="totp_code" required maxlength="6" placeholder="Código 6 dígitos" class="h-10 w-40 rounded-[6px] border border-input bg-background px-3 text-center text-sm font-bold">
+                    <button type="submit" class="h-10 rounded-[6px] bg-primary px-4 text-xs font-bold text-primary-foreground">Confirmar e ativar</button>
+                </form>
+            @else
+                <p class="text-xs text-muted-foreground">Proteja o login do dono/gerente exigindo um código de 6 dígitos.</p>
+                <form method="POST" action="{{ route('settings.totp.start') }}">
+                    @csrf
+                    <button type="submit" class="h-9 rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Configurar TOTP</button>
+                </form>
+            @endif
+        </section>
+
+        {{-- Portabilidade, Backup e Exclusão --}}
+        @if($canManageStore)
+        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-extrabold tracking-tight">Seus dados: exportar, backup e exclusão</h2>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('settings.export') }}" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Exportar tudo (JSON)</a>
+                <a href="{{ route('settings.backup') }}" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Baixar backup SQLite</a>
+            </div>
+            <form method="POST" action="{{ route('settings.delete') }}" class="space-y-2 border-t border-border pt-4">
+                @csrf @method('DELETE')
+                <div class="text-xs font-bold text-destructive">Apagar loja e todos os dados permanentemente</div>
+                <div class="flex gap-2">
+                    <input name="confirm_email" type="email" required placeholder="Digite {{ $user->email }} para confirmar" class="h-9 flex-1 rounded-[6px] border border-input bg-background px-3 text-xs">
+                    <button type="submit" class="h-9 rounded-[6px] bg-destructive px-4 text-xs font-bold text-primary-foreground">Apagar conta</button>
+                </div>
+            </form>
+        </section>
+        @endif
+    </div>
+
+    {{-- Auditoria recente --}}
+    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
+        <h2 class="text-base font-extrabold tracking-tight">Auditoria recente de ações sensíveis</h2>
+        <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-border text-muted-foreground">
+                        <th class="py-2 pr-3 font-bold">Data / Hora</th>
+                        <th class="py-2 pr-3 font-bold">Ação</th>
+                        <th class="py-2 pr-3 font-bold">Operador</th>
+                        <th class="py-2 font-bold">Detalhes</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                    @foreach($audits as $log)
+                        <tr>
+                            <td class="py-2 pr-3">{{ \Illuminate\Support\Carbon::parse($log->created_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i:s') }}</td>
+                            <td class="py-2 pr-3 font-bold">{{ $log->action }}</td>
+                            <td class="py-2 pr-3">{{ $log->user->name ?? 'Sistema' }}</td>
+                            <td class="py-2 text-muted-foreground">{{ $log->metadata ? json_encode($log->metadata, JSON_UNESCAPED_UNICODE) : '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+@endsection
