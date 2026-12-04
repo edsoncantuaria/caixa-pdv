@@ -1,21 +1,21 @@
-# Revisão honesta (código, UX e notas) — v0.1.0
+# Revisão honesta (código, UX e notas): v0.2.0
 
-Autoavaliação rigorosa na régua do padrão v3: meta final >= **9,3**, profundidade de produto >= **9,0**, acabamento visual >= **9,0**.
+Régua: meta final >= 9,3, profundidade >= 9,0, acabamento visual >= 9,0. Notas dadas só pelo que foi verificado nesta máquina.
 
-| Eixo | Meta | Nota | Justificativa honesta |
-|---|---:|---:|---|
-| **Profundidade de produto** | 9,0 | **9,4** | Entrega o ciclo real completo de um PDV de balcão: abertura/sangria/suprimento/fechamento imutável com modo cego e justificativa, venda rápida com pagamento misto/troco/atalhos/leitor HID+câmera/fila offline PWA, estoque atômico com variações/CSV/alerta, recibo térmico 58/80mm + PDF A4 + link público + WhatsApp + Pix BR Code, relatórios com teto MEI, papéis no backend + PIN rápido + TOTP + auditoria + backup `VACUUM INTO` + API `/api/v1` com OpenAPI e webhooks HMAC assinados. |
-| **Acabamento visual** | 9,0 | **9,1** | Identidade própria em Petróleo & Balcão (`#0E7478` / `#2DD4BF`), `Plus Jakarta Sans` local, claro e escuro AMOLED, logo B6 de gaveta aberta legível em 16 px. A primeira landing repetia o esqueleto do Brio e foi refeita a partir de 2 composições no Stitch com identidade própria do balcão (terminal interativo vivo + fita térmica real de fechamento). Zero violações sérias no `axe`, 0 classes de cinza/cor soltas, sem AI slop. |
-| **Engenharia e verificação** | n/a | **9,5** | Domínio desacoplado de HTTP, dinheiro 100% em centavos inteiros, transações e `lockForUpdate`, idempotência em vendas e webhooks, Pint 0 erros, Larastan nível 5 com 0 erros, 12 testes PHPUnit (83 assertions), 2 suítes Playwright + `axe`, Lighthouse mobile **97–100**, container Docker `read_only` medido com pico real de **55,92 MiB** (teto 192 MiB). |
-| **Nota final** | **9,3** | **9,3** | Todas as metas atingidas com evidência medida nesta máquina. |
+| Eixo | Nota | Justificativa |
+|---|---:|---|
+| **Profundidade de produto** | **9,3** | Ciclo completo de balcão (abertura, sangria, suprimento, fechamento imutável com conferência ao vivo, venda mista, estoque, recibos 58/80 mm, PDF, link público, Pix BR Code, relatórios, papéis, PIN, TOTP, auditoria, backup, API v1 e webhooks). Novo na v0.2.0: recuperação de senha real por e-mail com link de uso único. |
+| **Acabamento visual** | **8,9** | Identidade nova (Papel Térmico e Tinta) aplicada em todas as telas pelos tokens; PDV, fechamento, landing e telas de acesso redesenhados com protótipos Stitch validados. Estoque, relatórios, produtos, configurações e API herdam a identidade pelos tokens, mas ainda não receberam redesenho próprio. Tema escuro conferido no PDV e no fechamento. |
+| **Engenharia e verificação** | **9,3** | 15 testes PHPUnit (97 asserções), 2 e2e Playwright com axe sem violações sérias, `npm run check`, Lighthouse da landing em mobile: desempenho 99, acessibilidade 98, boas práticas 100, SEO 100. |
+| **Nota final** | **9,1** | Abaixo da meta de 9,3 por causa das telas internas sem redesenho dedicado. |
 
-## Revisão de UX por jornada (Nielsen + Laws of UX)
-1. **Primeiro uso (< 2 min):** cadastro cria a loja e leva direto aos 3 passos (dados/Pix → primeiro produto → fundo de troco → Venda rápida). Sem tela vazia fria.
-2. **Tarefa frequente (vender no balcão):** `F2` busca/bipa, `F6` desconto, `F4` finaliza; pagamento misto calcula saldo restante e troco ao vivo; no celular, barra flutuante + bottom sheet 40 px.
-3. **Fechamento e erro:** caixa fechado bloqueia venda e oferece abertura ali mesmo; diferença diferente de zero bloqueia fechamento sem justificativa; erro de rede guarda a venda na fila offline sem perder a sacola.
-4. **Estados vazios:** catálogo vazio, vendas vazias, histórico vazio e webhooks vazios mostram orientação clara e próxima ação.
+## Pontos que travam o 9,3
+- Estoque, relatórios, produtos, configurações e integrações: redesenhar com Stitch (as telas de Estoque, Relatórios e Mobile deram timeout na geração e não foram recuperadas).
+- Modal de cobrança ainda no desenho antigo (funciona, usa os novos tokens).
+- Lighthouse medido só na landing; as telas autenticadas não foram medidas.
+- Benchmark do container Docker (teto de 192 MiB) não foi repetido depois do redesenho.
+- `EscPosDriver` não foi validado em impressora térmica 80 mm com gaveta real.
+- `resources/js/app.js` concentra `posTerminal` e `landingCounter`; vale modularizar.
 
-## Code review honesto (pontos de melhoria para v0.2.0)
-- `resources/js/app.js` (~490 linhas) concentra o componente `posTerminal` e `landingCounter` — funciona de forma muito leve (22,5 kB gzip), mas na v0.2.0 vale quebrar em módulos ES (`resources/js/pos/`, `resources/js/landing.js`) para reduzir ainda mais o bundle por rota.
-- O servidor embutido `php -S` no `Dockerfile` tem consumo minúsculo (55,92 MiB de pico), mas processa 1 requisição PHP por vez; se a loja crescer para múltiplos terminais simultâneos, migrar o CMD do container para `frankenphp` ou `php-fpm + caddy/nginx` (mantendo o mesmo código Laravel).
-- Validar fisicamente `EscPosDriver` em uma impressora térmica 80 mm com gaveta RJ12 real antes de anunciar compatibilidade garantida de hardware.
+## Defeito encontrado e corrigido nesta revisão
+O `vendor` do worktree era um symlink para o checkout principal, então testes anteriores rodaram o PHP do checkout principal. Corrigido com cópia real e testes rodados de novo.

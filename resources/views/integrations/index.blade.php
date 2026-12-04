@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight">Integrações, API v1 e Webhooks</h1>
+            <h1 class="text-2xl font-bold tracking-tight">Integrações, API v1 e Webhooks</h1>
             <p class="text-xs text-muted-foreground">Conecte o Point Of Sale ao seu ERP (Bling, Tiny), loja virtual ou automação com tokens por escopo e webhooks assinados.</p>
         </div>
         <div class="flex gap-2">
@@ -17,26 +17,26 @@
 
     @if(session('new_api_token'))
         <div class="rounded-[16px] border border-success/40 bg-success/10 p-4 text-xs">
-            <div class="font-extrabold text-success">Copie seu novo token agora (não será exibido novamente):</div>
+            <div class="font-bold text-success">Copie seu novo token agora (não será exibido novamente):</div>
             <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_api_token') }}</code>
         </div>
     @endif
 
     @if(session('new_webhook_secret'))
         <div class="rounded-[16px] border border-info/40 bg-info/10 p-4 text-xs">
-            <div class="font-extrabold text-info">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
+            <div class="font-bold text-info">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
             <code class="mt-2 block break-all rounded-[6px] bg-card p-2.5 font-bold text-foreground">{{ session('new_webhook_secret') }}</code>
         </div>
     @endif
 
     {{-- Drivers ativos --}}
-    <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
-        <h2 class="text-sm font-extrabold">Arquitetura de drivers ativos</h2>
+    <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
+        <h2 class="text-sm font-bold">Arquitetura de drivers ativos</h2>
         <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @foreach($drivers as $kind => $name)
                 <div class="rounded-[12px] bg-background p-3">
                     <div class="text-[11px] font-bold text-muted-foreground">{{ $kind }}</div>
-                    <div class="mt-0.5 text-xs font-extrabold">{{ $name }}</div>
+                    <div class="mt-0.5 text-sm font-semibold">{{ ['escpos' => 'Térmica ESC/POS', 'pix_static' => 'Pix BR Code estático', 'whatsapp_link' => 'Link de WhatsApp', 'browser' => 'Impressão do navegador'][$name] ?? (str_starts_with((string) $name, 'none') ? 'Não configurado' : $name) }}</div>
                 </div>
             @endforeach
         </div>
@@ -44,8 +44,8 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
         {{-- Tokens de API --}}
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-extrabold tracking-tight">Tokens de API por escopo</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold tracking-tight">Tokens de API por escopo</h2>
             <form method="POST" action="{{ route('integrations.tokens.create') }}" class="space-y-3">
                 @csrf
                 <div>
@@ -93,8 +93,8 @@
         </section>
 
         {{-- Webhooks assinados --}}
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-extrabold tracking-tight">Webhooks assinados (HMAC-SHA256)</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold tracking-tight">Webhooks assinados (HMAC-SHA256)</h2>
             <form method="POST" action="{{ route('integrations.webhooks.create') }}" class="space-y-3">
                 @csrf
                 <div class="grid grid-cols-2 gap-2">
@@ -142,8 +142,8 @@
     </div>
 
     {{-- Log de entregas de webhook --}}
-    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
-        <h2 class="text-base font-extrabold tracking-tight">Log de entregas de webhook</h2>
+    <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
+        <h2 class="text-base font-bold tracking-tight">Log de entregas de webhook</h2>
         @if($deliveries->isEmpty())
             <p class="mt-2 text-xs text-muted-foreground">Nenhuma entrega registrada ainda. Assim que ocorrer uma venda, fechamento ou estoque baixo, os disparos aparecem aqui.</p>
         @else

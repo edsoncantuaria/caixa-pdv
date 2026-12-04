@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-04
+
+### Changed
+- New visual identity "Papel Térmico e Tinta": terracotta, ink and paper palette, IBM Plex Sans and Mono, dark rail navigation, new logo and favicon set.
+- POS terminal rebuilt around a receipt-style cart, top sellers and a mobile-first horizontal category bar.
+- Cash close screen with live per-method differences, bill and coin counter, and a live receipt tape.
+- Landing page with its own composition (live receipt demo, day-in-a-tape sections, real screenshot, API block).
+- Login, sign-up and password recovery screens redesigned; demo credentials are no longer shown in the UI.
+- Audit log in Settings shows readable action names and amounts instead of raw JSON.
+
+### Added
+- Working password reset: emailed single-use link, rate limiting, audit entry and tests.
+
+### Fixed
+- Primary button contrast and focus states flagged by axe.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

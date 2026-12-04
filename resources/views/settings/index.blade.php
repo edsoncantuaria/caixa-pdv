@@ -5,15 +5,15 @@
 @section('content')
 <div class="space-y-6">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Configurações da loja e conta</h1>
+        <h1 class="text-2xl font-bold tracking-tight">Configurações da loja e conta</h1>
         <p class="text-xs text-muted-foreground">Dados do recibo, chave Pix, equipe com PIN, segurança (TOTP), auditoria, backup e seus dados.</p>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
         {{-- Dados da loja --}}
         @if($canManageStore)
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
-            <h2 class="text-base font-extrabold tracking-tight">Dados da loja e regras do caixa</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
+            <h2 class="text-base font-bold tracking-tight">Dados da loja e regras do caixa</h2>
             <form method="POST" action="{{ route('settings.store') }}" class="mt-4 space-y-3">
                 @csrf
                 @method('PUT')
@@ -69,8 +69,8 @@
         @endif
 
         {{-- Equipe e PINs --}}
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-extrabold tracking-tight">Operadores e PINs</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold tracking-tight">Operadores e PINs</h2>
             <ul class="divide-y divide-border text-xs">
                 @foreach($team as $member)
                     <li class="flex items-center justify-between py-2.5">
@@ -114,8 +114,8 @@
 
     <div class="grid gap-6 lg:grid-cols-2">
         {{-- TOTP (2FA) --}}
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-3">
-            <h2 class="text-base font-extrabold tracking-tight">Segurança: verificação em duas etapas (TOTP)</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-3">
+            <h2 class="text-base font-bold tracking-tight">Segurança: verificação em duas etapas (TOTP)</h2>
             @if($user->totp_enabled_at)
                 <p class="text-xs text-success font-semibold">Ativada em {{ $user->totp_enabled_at->timezone(config('pos.timezone'))->format('d/m/Y H:i') }}.</p>
                 <form method="POST" action="{{ route('settings.totp.disable') }}">
@@ -140,8 +140,8 @@
 
         {{-- Portabilidade, Backup e Exclusão --}}
         @if($canManageStore)
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-extrabold tracking-tight">Seus dados: exportar, backup e exclusão</h2>
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm space-y-4">
+            <h2 class="text-base font-bold tracking-tight">Seus dados: exportar, backup e exclusão</h2>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('settings.export') }}" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Exportar tudo (JSON)</a>
                 <a href="{{ route('settings.backup') }}" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Baixar backup SQLite</a>
@@ -159,8 +159,33 @@
     </div>
 
     {{-- Auditoria recente --}}
-    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
-        <h2 class="text-base font-extrabold tracking-tight">Auditoria recente de ações sensíveis</h2>
+    @php
+        use App\Domain\Support\Money;
+        $auditLabels = [
+            'auth.login' => 'Entrou no sistema', 'auth.registered' => 'Conta criada', 'auth.password_reset' => 'Senha redefinida',
+            'auth.totp_enabled' => 'Verificação em duas etapas ligada', 'auth.totp_disabled' => 'Verificação em duas etapas desligada',
+            'cash.opened' => 'Caixa aberto', 'cash.closed' => 'Caixa fechado', 'cash.supply' => 'Suprimento', 'cash.withdrawal' => 'Sangria',
+            'sale.created' => 'Venda registrada', 'sale.cancelled' => 'Venda cancelada', 'drawer.kicked' => 'Gaveta aberta',
+            'store.updated' => 'Dados da loja alterados', 'team.member_added' => 'Operador adicionado', 'team.member_toggled' => 'Operador ativado ou desativado',
+            'api_token.created' => 'Token de API criado', 'api_token.revoked' => 'Token de API revogado', 'webhook.created' => 'Webhook criado',
+        ];
+        $auditKeys = [
+            'code' => 'Turno', 'receipt_number' => 'Recibo', 'total_cents' => 'Total', 'amount_cents' => 'Valor', 'opening_float_cents' => 'Fundo',
+            'expected_cash_cents' => 'Esperado', 'counted_cash_cents' => 'Contado', 'difference_cents' => 'Diferença', 'reason' => 'Motivo',
+            'difference_reason' => 'Justificativa',
+        ];
+        $auditDetail = function ($meta) use ($auditKeys) {
+            if (! $meta) { return '—'; }
+            $parts = [];
+            foreach ($auditKeys as $key => $label) {
+                if (! array_key_exists($key, $meta) || $meta[$key] === null || $meta[$key] === '') { continue; }
+                $parts[] = $label.': '.(str_ends_with($key, '_cents') ? Money::format((int) $meta[$key]) : $meta[$key]);
+            }
+            return $parts ? implode(' · ', $parts) : '—';
+        };
+    @endphp
+    <section class="rounded-[16px] border border-border bg-card p-6 shadow-soft">
+        <h2 class="text-base font-bold tracking-tight">Histórico de ações sensíveis de ações sensíveis</h2>
         <div class="mt-3 overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
@@ -175,9 +200,9 @@
                     @foreach($audits as $log)
                         <tr>
                             <td class="py-2 pr-3">{{ \Illuminate\Support\Carbon::parse($log->created_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i:s') }}</td>
-                            <td class="py-2 pr-3 font-bold">{{ $log->action }}</td>
+                            <td class="py-2 pr-3 font-bold">{{ $auditLabels[$log->action] ?? $log->action }}</td>
                             <td class="py-2 pr-3">{{ $log->user->name ?? 'Sistema' }}</td>
-                            <td class="py-2 text-muted-foreground">{{ $log->metadata ? json_encode($log->metadata, JSON_UNESCAPED_UNICODE) : '—' }}</td>
+                            <td class="py-2 text-muted-foreground">{{ $auditDetail($log->metadata) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

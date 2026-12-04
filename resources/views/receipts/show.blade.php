@@ -7,7 +7,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <a href="{{ route('sales.index') }}" class="text-xs font-bold text-primary-text hover:underline">← Voltar para vendas</a>
-            <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Recibo {{ $sale->formattedCode() }}</h1>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight">Recibo {{ $sale->formattedCode() }}</h1>
             <p class="text-xs text-muted-foreground">
                 {{ \Illuminate\Support\Carbon::parse($sale->sold_at)->timezone(config('pos.timezone'))->format('d/m/Y \à\s H:i') }} · Operador: {{ $sale->operator->name ?? '-' }}
                 @if($sale->reprint_count > 0) · Reimpresso {{ $sale->reprint_count }}× @endif
@@ -23,10 +23,10 @@
 
     <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
         {{-- Cupom visual --}}
-        <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
+        <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
             <div class="flex items-start justify-between border-b border-border pb-4">
                 <div>
-                    <div class="text-lg font-extrabold">{{ $sale->store->name }}</div>
+                    <div class="text-lg font-bold">{{ $sale->store->name }}</div>
                     @if($sale->store->document)<div class="text-xs text-muted-foreground">{{ $sale->store->document }}</div>@endif
                     <div class="text-xs text-muted-foreground">{{ $sale->store->city }}</div>
                 </div>
@@ -65,7 +65,7 @@
                 @if($sale->discount_cents > 0)
                     <div class="flex justify-between text-destructive"><span>Desconto</span><span class="tabular-nums">-{{ \App\Domain\Support\Money::format($sale->discount_cents) }}</span></div>
                 @endif
-                <div class="flex justify-between text-base font-extrabold"><span>Total</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
+                <div class="flex justify-between text-base font-bold"><span>Total</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
                 <div class="pt-2">
                     @foreach($sale->payments as $p)
                         <div class="flex justify-between text-muted-foreground"><span>{{ $p->methodLabel() }}</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($p->amount_cents) }}</span></div>
@@ -89,8 +89,8 @@
 
         {{-- Ações laterais: link público, reimpressão e cancelamento --}}
         <div class="space-y-4">
-            <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm space-y-3">
-                <h2 class="text-sm font-extrabold">Compartilhar e reimprimir</h2>
+            <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm space-y-3">
+                <h2 class="text-sm font-bold">Compartilhar e reimprimir</h2>
                 <div>
                     <label for="public_link" class="block text-[11px] font-bold text-muted-foreground">Link público do cliente (sem login)</label>
                     <input id="public_link" readonly value="{{ $publicUrl }}" class="mt-1 h-9 w-full rounded-[6px] border border-input bg-background px-2.5 text-xs">
@@ -104,8 +104,8 @@
             </section>
 
             @if($canCancel)
-            <section class="rounded-[24px] border border-destructive/30 bg-card p-5 shadow-sm">
-                <h2 class="text-sm font-extrabold text-destructive">Cancelar venda</h2>
+            <section class="rounded-[16px] border border-destructive/30 bg-card p-5 shadow-sm">
+                <h2 class="text-sm font-bold text-destructive">Cancelar venda</h2>
                 <p class="mt-1 text-xs text-muted-foreground">Os itens voltam automaticamente para o estoque e o caixa é atualizado.</p>
                 <form method="POST" action="{{ route('receipts.cancel', $sale) }}" class="mt-3 space-y-3">
                     @csrf

@@ -6,7 +6,7 @@
 <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight">Vendas e recibos</h1>
+            <h1 class="text-2xl font-bold tracking-tight">Vendas e recibos</h1>
             <p class="text-xs text-muted-foreground">Consulte vendas, imprima segunda via térmica/PDF ou compartilhe por link.</p>
         </div>
         <a href="{{ route('pos.index') }}" class="inline-flex h-10 items-center rounded-[32px] bg-primary px-5 text-xs font-bold text-primary-foreground">Nova venda</a>
@@ -22,10 +22,10 @@
         <button type="submit" class="h-10 rounded-[6px] border border-input bg-card px-4 text-xs font-bold hover:bg-muted">Filtrar</button>
     </form>
 
-    <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+    <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
         @if($sales->isEmpty())
             <div class="py-8 text-center">
-                <div class="text-base font-extrabold">Nenhuma venda registrada</div>
+                <div class="text-base font-bold">Nenhuma venda registrada</div>
                 <p class="mt-1 text-sm text-muted-foreground">Abra o caixa e faça sua primeira venda para emitir recibos.</p>
             </div>
         @else
@@ -45,11 +45,11 @@
                     <tbody class="divide-y divide-border">
                         @foreach($sales as $sale)
                             <tr>
-                                <td class="py-3 pr-3 font-extrabold">{{ $sale->formattedCode() }}</td>
+                                <td class="py-3 pr-3 font-bold">{{ $sale->formattedCode() }}</td>
                                 <td class="py-3 pr-3">{{ \Illuminate\Support\Carbon::parse($sale->sold_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i') }}</td>
                                 <td class="py-3 pr-3">{{ $sale->operator->name ?? '-' }}</td>
                                 <td class="py-3 pr-3">{{ $sale->payments->map(fn($p) => $p->methodLabel())->implode(' + ') }}</td>
-                                <td class="py-3 pr-3 text-right font-extrabold tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td>
+                                <td class="py-3 pr-3 text-right font-bold tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td>
                                 <td class="py-3 pr-3">
                                     @if($sale->isCancelled())
                                         <span class="rounded-[32px] bg-destructive/12 px-2.5 py-0.5 text-[11px] font-bold text-destructive">Cancelada</span>

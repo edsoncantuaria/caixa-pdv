@@ -5,18 +5,18 @@
 @section('content')
 <div class="mx-auto max-w-4xl space-y-6">
     <div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Deixe seu balcão pronto em 3 passos</h1>
+        <h1 class="text-2xl font-bold tracking-tight">Deixe seu balcão pronto em 3 passos</h1>
         <p class="mt-1 text-sm text-muted-foreground">Em menos de 2 minutos você já consegue abrir o caixa e emitir o primeiro recibo.</p>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-3">
         {{-- Passo 1 --}}
-        <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+        <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="rounded-[32px] bg-primary/12 px-3 py-1 text-xs font-bold text-primary-text">Passo 1</span>
                 <span class="text-xs font-bold text-success">{{ $store->city ? 'Pronto' : 'Pendente' }}</span>
             </div>
-            <h2 class="mt-3 text-base font-extrabold">Dados da loja e Pix</h2>
+            <h2 class="mt-3 text-base font-bold">Dados da loja e Pix</h2>
             <form method="POST" action="{{ route('onboarding.store') }}" class="mt-4 space-y-3">
                 @csrf
                 <div>
@@ -38,12 +38,12 @@
         </section>
 
         {{-- Passo 2 --}}
-        <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+        <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="rounded-[32px] bg-primary/12 px-3 py-1 text-xs font-bold text-primary-text">Passo 2</span>
                 <span class="text-xs font-bold {{ $productsCount > 0 ? 'text-success' : 'text-warning' }}">{{ $productsCount }} cadastrado(s)</span>
             </div>
-            <h2 class="mt-3 text-base font-extrabold">Primeiro produto</h2>
+            <h2 class="mt-3 text-base font-bold">Primeiro produto</h2>
             <form method="POST" action="{{ route('onboarding.product') }}" class="mt-4 space-y-3">
                 @csrf
                 <div>
@@ -67,12 +67,12 @@
         </section>
 
         {{-- Passo 3 --}}
-        <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+        <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="rounded-[32px] bg-primary/12 px-3 py-1 text-xs font-bold text-primary-text">Passo 3</span>
                 <span class="text-xs font-bold {{ $activeRegister ? 'text-success' : 'text-muted-foreground' }}">{{ $activeRegister ? 'Aberto' : 'Abrir agora' }}</span>
             </div>
-            <h2 class="mt-3 text-base font-extrabold">Abrir caixa e vender</h2>
+            <h2 class="mt-3 text-base font-bold">Abrir caixa e vender</h2>
             <p class="mt-1 text-xs text-muted-foreground">Informe quanto há de troco na gaveta para começar o turno.</p>
             <form method="POST" action="{{ route('onboarding.finish') }}" class="mt-4 space-y-3">
                 @csrf

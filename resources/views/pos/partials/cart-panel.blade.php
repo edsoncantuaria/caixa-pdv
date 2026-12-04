@@ -79,7 +79,7 @@
         type="button"
         @click="openTender()"
         :disabled="cart.length === 0 || !registerOpen"
-        class="group mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-[12px] bg-primary text-base font-semibold text-primary-foreground transition hover:brightness-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+        class="group mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-[12px] bg-primary text-base font-semibold text-primary-foreground transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
     >
         <span x-text="'Cobrar ' + window.formatBrl(totalCents)"></span>
         <kbd class="rounded-[4px] bg-black/20 group-disabled:bg-transparent group-disabled:ring-1 group-disabled:ring-border px-1.5 py-0.5 font-mono text-[11px] font-medium">F4</kbd>

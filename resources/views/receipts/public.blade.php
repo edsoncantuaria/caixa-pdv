@@ -4,13 +4,13 @@
 
 @section('content')
 <main class="mx-auto max-w-md px-4 py-8">
-    <section class="rounded-[24px] border border-border bg-card p-6 shadow-sm">
+    <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
         <div class="flex items-center justify-between border-b border-border pb-4">
             <div class="flex items-center gap-3">
                 <img src="/brand/mark-light.svg" alt="P.O.S." class="h-9 w-9 dark:hidden">
                 <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-9 w-9 dark:block">
                 <div>
-                    <h1 class="text-base font-extrabold">{{ $sale->store->name }}</h1>
+                    <h1 class="text-base font-bold">{{ $sale->store->name }}</h1>
                     <div class="text-xs text-muted-foreground">{{ $sale->store->city }}</div>
                 </div>
             </div>
@@ -29,7 +29,7 @@
                         <div class="font-bold">{{ $item->qty }}× {{ $item->product_name }}</div>
                         @if($item->product_variant)<div class="text-muted-foreground">{{ $item->product_variant }}</div>@endif
                     </div>
-                    <span class="font-extrabold tabular-nums">{{ \App\Domain\Support\Money::format($item->total_cents) }}</span>
+                    <span class="font-bold tabular-nums">{{ \App\Domain\Support\Money::format($item->total_cents) }}</span>
                 </li>
             @endforeach
         </ul>
@@ -38,7 +38,7 @@
             @if($sale->discount_cents > 0)
                 <div class="flex justify-between text-destructive"><span>Desconto</span><span class="tabular-nums">-{{ \App\Domain\Support\Money::format($sale->discount_cents) }}</span></div>
             @endif
-            <div class="flex justify-between text-lg font-extrabold"><span>Total pago</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
+            <div class="flex justify-between text-lg font-bold"><span>Total pago</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
             <div class="pt-1 text-muted-foreground">
                 Pagamento: {{ $sale->payments->map(fn($p) => $p->methodLabel().' '.\App\Domain\Support\Money::format($p->amount_cents))->implode(' + ') }}
             </div>

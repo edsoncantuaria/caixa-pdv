@@ -16,11 +16,11 @@
     class="grid gap-6 xl:grid-cols-[1fr_400px]"
 >
     {{-- Coluna principal: status do balcão, busca, mais vendidos e catálogo --}}
-    <div class="space-y-5">
+    <div class="min-w-0 space-y-5">
         <h2 class="sr-only">Venda rápida</h2>
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                <h1 class="truncate text-base font-bold text-primary-text">{{ $store->name }}</h1>
+                <h1 class="hidden truncate text-base font-bold text-primary-text sm:block">{{ $store->name }}</h1>
                 @if($activeRegister)
                     <span class="inline-flex items-center gap-2 text-sm font-medium text-foreground">
                         <span class="h-2 w-2 rounded-full bg-success"></span>
@@ -70,7 +70,7 @@
                     x-model="search"
                     @keydown.enter.prevent="handleSearchEnter()"
                     type="search"
-                    placeholder="Buscar por nome, código ou bipar o código de barras"
+                    placeholder="Buscar ou bipar código de barras"
                     class="h-12 w-full rounded-[12px] border border-input bg-card pl-11 pr-14 text-sm shadow-soft"
                 >
                 <kbd class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-[4px] bg-muted px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">F2</kbd>
@@ -104,9 +104,9 @@
         {{-- Mais vendidos (só aparece com histórico de vendas, sem busca e sem filtro) --}}
         <section x-show="!search && selectedCategory === 'all' && products.some((p) => p.top_seller)" style="display:none" aria-label="Mais vendidos">
             <h2 class="mb-2 text-xs font-semibold text-muted-foreground">Mais vendidos nos últimos 30 dias</h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
                 <template x-for="product in products.filter((p) => p.top_seller)" :key="'top-' + product.id">
-                    <button type="button" @click="addProduct(product)" class="group flex items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-left shadow-soft transition hover:border-primary/60 active:scale-[0.99]">
+                    <button type="button" @click="addProduct(product)" class="group flex min-w-[220px] snap-start items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-left shadow-soft sm:min-w-0 transition hover:border-primary/60 active:scale-[0.99]">
                         <span class="min-w-0">
                             <span class="block truncate text-sm font-semibold" x-text="product.name"></span>
                             <span class="block text-lg font-bold tabular-nums" x-text="window.formatBrl(product.price_cents)"></span>
@@ -118,10 +118,10 @@
         </section>
 
         {{-- Categorias --}}
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
-            <button type="button" @click="selectedCategory = 'all'" :class="selectedCategory === 'all' ? 'bg-foreground text-background border-foreground' : 'bg-card text-foreground border-border hover:bg-muted'" class="h-10 rounded-[999px] border px-4 text-sm font-semibold">Todos</button>
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Filtrar por categoria">
+            <button type="button" @click="selectedCategory = 'all'" :class="selectedCategory === 'all' ? 'bg-foreground text-background border-foreground' : 'bg-card text-foreground border-border hover:bg-muted'" class="h-10 shrink-0 rounded-[999px] border px-4 text-sm font-semibold">Todos</button>
             @foreach($categories as $cat)
-                <button type="button" @click="selectedCategory = '{{ $cat->id }}'" :class="selectedCategory === '{{ $cat->id }}' ? 'bg-foreground text-background border-foreground' : 'bg-card text-foreground border-border hover:bg-muted'" class="h-10 rounded-[999px] border px-4 text-sm font-semibold">{{ $cat->name }}</button>
+                <button type="button" @click="selectedCategory = '{{ $cat->id }}'" :class="selectedCategory === '{{ $cat->id }}' ? 'bg-foreground text-background border-foreground' : 'bg-card text-foreground border-border hover:bg-muted'" class="h-10 shrink-0 rounded-[999px] border px-4 text-sm font-semibold">{{ $cat->name }}</button>
             @endforeach
         </div>
 
@@ -178,7 +178,7 @@
 
     {{-- Barra móvel da sacola --}}
     <div class="fixed right-4 bottom-24 left-4 z-30 xl:hidden" x-show="itemCount > 0" style="display:none">
-        <button type="button" @click="mobileCartOpen = true" class="flex h-14 w-full items-center justify-between rounded-[32px] bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow-2xl">
+        <button type="button" @click="mobileCartOpen = true" class="flex h-14 w-full items-center justify-between rounded-[32px] bg-primary px-5 text-sm font-bold text-primary-foreground shadow-2xl">
             <span>Sacola · <span x-text="itemCount"></span> item(ns)</span>
             <span>Cobrar <span x-text="window.formatBrl(totalCents)"></span> →</span>
         </button>
@@ -200,7 +200,7 @@
             {{-- Esquerda: formas de pagamento + valores rápidos + teclado numérico --}}
             <div class="space-y-5 p-6">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-extrabold tracking-tight">Forma de pagamento</h2>
+                    <h2 class="text-lg font-bold tracking-tight">Forma de pagamento</h2>
                     <button type="button" @click="tenderOpen = false" class="rounded-[8px] px-2.5 py-1 text-xs font-bold text-muted-foreground hover:bg-muted">ESC para voltar</button>
                 </div>
 
@@ -220,7 +220,7 @@
                             type="button"
                             @click="activeMethod = '{{ $key }}'"
                             :class="activeMethod === '{{ $key }}' ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-background text-foreground border-border hover:border-primary/60'"
-                            class="flex h-16 flex-col items-center justify-center gap-1 rounded-[14px] border text-xs font-extrabold transition"
+                            class="flex h-16 flex-col items-center justify-center gap-1 rounded-[14px] border text-xs font-bold transition"
                         >
                             <span>{{ $label }}</span>
                         </button>
@@ -256,18 +256,18 @@
                             @keydown.enter.prevent="addPayment()"
                             placeholder="Valor parcial ou recebido"
                             aria-label="Valor parcial ou recebido"
-                            class="h-11 flex-1 rounded-[10px] border border-input bg-background px-3.5 text-base font-extrabold tabular-nums"
+                            class="h-11 flex-1 rounded-[10px] border border-input bg-background px-3.5 text-base font-bold tabular-nums"
                         >
-                        <button type="button" @click="addPayment()" class="h-11 rounded-[10px] border border-primary bg-primary/12 px-4 text-xs font-extrabold text-primary-text hover:bg-primary/20">
+                        <button type="button" @click="addPayment()" class="h-11 rounded-[10px] border border-primary bg-primary/12 px-4 text-xs font-bold text-primary-text hover:bg-primary/20">
                             + Somar
                         </button>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 rounded-[16px] bg-background p-2.5">
                         @foreach(['1','2','3','4','5','6','7','8','9','00','0'] as $k)
-                            <button type="button" @click="keypadPress('{{ $k }}')" class="h-11 rounded-[10px] border border-border bg-card text-sm font-extrabold hover:bg-muted active:scale-95">{{ $k }}</button>
+                            <button type="button" @click="keypadPress('{{ $k }}')" class="h-11 rounded-[10px] border border-border bg-card text-sm font-bold hover:bg-muted active:scale-95">{{ $k }}</button>
                         @endforeach
-                        <button type="button" @click="keypadPress('back')" aria-label="Apagar dígito" class="h-11 rounded-[10px] border border-border bg-card text-sm font-extrabold text-destructive hover:bg-muted">⌫</button>
+                        <button type="button" @click="keypadPress('back')" aria-label="Apagar dígito" class="h-11 rounded-[10px] border border-border bg-card text-sm font-bold text-destructive hover:bg-muted">⌫</button>
                     </div>
                 </div>
             </div>
@@ -277,13 +277,13 @@
                 <div class="space-y-4">
                     <div class="flex items-baseline justify-between border-b border-border pb-3">
                         <span class="text-xs font-bold text-muted-foreground">Total da venda</span>
-                        <span class="text-2xl font-extrabold tracking-tight tabular-nums" x-text="window.formatBrl(totalCents)"></span>
+                        <span class="text-2xl font-bold tracking-tight tabular-nums" x-text="window.formatBrl(totalCents)"></span>
                     </div>
 
                     {{-- Lista de pagamentos lançados --}}
                     <div class="rounded-[16px] border border-border bg-card p-4 space-y-2.5">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-extrabold">Pagamentos lançados</span>
+                            <span class="font-bold">Pagamentos lançados</span>
                             <span class="rounded-[32px] bg-primary/12 px-2.5 py-0.5 text-[11px] font-bold text-primary-text" x-text="payments.length > 1 ? 'Misto' : (payments.length === 1 ? '1 forma' : 'Integral')"></span>
                         </div>
 
@@ -295,13 +295,13 @@
                             <div class="flex items-center justify-between text-xs">
                                 <span class="font-bold" x-text="methodLabel(p.method)"></span>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-extrabold tabular-nums" x-text="window.formatBrl(p.amount_cents)"></span>
+                                    <span class="font-bold tabular-nums" x-text="window.formatBrl(p.amount_cents)"></span>
                                     <button type="button" @click="removePayment(idx)" aria-label="Remover pagamento" class="rounded-[6px] px-1.5 py-0.5 font-bold text-destructive hover:bg-destructive/10">×</button>
                                 </div>
                             </div>
                         </template>
 
-                        <div class="flex justify-between border-t border-border pt-2.5 text-xs font-extrabold">
+                        <div class="flex justify-between border-t border-border pt-2.5 text-xs font-bold">
                             <span>Saldo restante</span>
                             <span class="tabular-nums" :class="remainingCents > 0 ? 'text-warning' : 'text-success'" x-text="window.formatBrl(payments.length === 0 ? 0 : remainingCents)"></span>
                         </div>
@@ -310,7 +310,7 @@
                     {{-- Caixa verde-sucesso de Troco gigante --}}
                     <div x-show="changeCents > 0" class="rounded-[18px] bg-success p-4 text-center text-primary-foreground shadow-sm" style="display:none">
                         <div class="text-xs font-bold">Troco a devolver</div>
-                        <div class="mt-1 text-3xl font-extrabold tracking-tight tabular-nums" x-text="window.formatBrl(changeCents)"></div>
+                        <div class="mt-1 text-3xl font-bold tracking-tight tabular-nums" x-text="window.formatBrl(changeCents)"></div>
                     </div>
                 </div>
 
@@ -321,7 +321,7 @@
                         :disabled="submitting"
                         class="flex h-14 w-full flex-col items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-sm transition hover:brightness-95 disabled:opacity-50"
                     >
-                        <span class="text-sm font-extrabold" x-text="submitting ? 'Finalizando...' : 'Confirmar e emitir recibo'"></span>
+                        <span class="text-sm font-bold" x-text="submitting ? 'Finalizando...' : 'Confirmar e emitir recibo'"></span>
                         <span class="text-[11px]">Atalho F4</span>
                     </button>
                 </div>
@@ -332,9 +332,9 @@
     {{-- Modal Pix QR --}}
     <div x-show="pixModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4" style="display:none" @click.self="pixModal = null">
         <div class="w-full max-w-sm rounded-[32px] border border-border bg-card p-6 text-center shadow-2xl">
-            <h2 class="text-lg font-extrabold">Cobrança Pix (BR Code estático)</h2>
+            <h2 class="text-lg font-bold">Cobrança Pix (BR Code estático)</h2>
             <p class="mt-1 text-xs text-muted-foreground">O cliente lê o QR abaixo e você confirma o recebimento no app do seu banco.</p>
-            <div class="my-4 text-2xl font-extrabold text-primary-text tabular-nums" x-text="window.formatBrl(pixModal?.amount_cents)"></div>
+            <div class="my-4 text-2xl font-bold text-primary-text tabular-nums" x-text="window.formatBrl(pixModal?.amount_cents)"></div>
             <div class="mx-auto flex w-56 items-center justify-center rounded-[16px] border border-border bg-white p-3" x-html="pixModal?.qr_svg"></div>
             <textarea readonly class="mt-3 h-16 w-full rounded-[6px] border border-input bg-background p-2 text-[11px]" x-text="pixModal?.payload"></textarea>
             <div class="mt-4 flex gap-2">
@@ -348,7 +348,7 @@
     <div x-show="cameraOpen" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4" style="display:none">
         <div class="w-full max-w-md rounded-[32px] border border-border bg-card p-5 shadow-2xl">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-extrabold">Aponte para o código de barras</h2>
+                <h2 class="text-base font-bold">Aponte para o código de barras</h2>
                 <button type="button" @click="stopCamera()" class="rounded-[12px] bg-muted px-3 py-1 text-xs font-bold">Fechar</button>
             </div>
             <video x-ref="cameraVideo" playsinline muted class="mt-3 aspect-video w-full rounded-[16px] bg-background object-cover"></video>

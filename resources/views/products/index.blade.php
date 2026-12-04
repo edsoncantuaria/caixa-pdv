@@ -6,7 +6,7 @@
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-extrabold tracking-tight">Produtos e estoque</h1>
+            <h1 class="text-2xl font-bold tracking-tight">Produtos e estoque</h1>
             <p class="text-xs text-muted-foreground">Cadastre itens, ajuste quantidades, importe planilhas CSV e acompanhe alertas de estoque mínimo.</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -31,10 +31,10 @@
                 <button type="submit" class="h-10 rounded-[6px] border border-input bg-card px-4 text-xs font-bold hover:bg-muted">Filtrar</button>
             </form>
 
-            <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
+            <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
                 @if($products->isEmpty())
                     <div class="py-8 text-center">
-                        <div class="text-base font-extrabold">Nenhum produto cadastrado</div>
+                        <div class="text-base font-bold">Nenhum produto cadastrado</div>
                         <p class="mt-1 text-sm text-muted-foreground">Cadastre seu primeiro produto ao lado ou importe uma planilha CSV.</p>
                     </div>
                 @else
@@ -82,8 +82,8 @@
         {{-- Cadastro rápido + Importação CSV --}}
         @if($canManage)
         <div class="space-y-4">
-            <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
-                <h2 class="text-base font-extrabold tracking-tight">Novo produto</h2>
+            <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
+                <h2 class="text-base font-bold tracking-tight">Novo produto</h2>
                 <form method="POST" action="{{ route('products.store') }}" class="mt-4 space-y-3">
                     @csrf
                     <div>
@@ -126,8 +126,8 @@
                 </form>
             </section>
 
-            <section class="rounded-[24px] border border-border bg-card p-5 shadow-sm">
-                <h2 class="text-base font-extrabold tracking-tight">Importar por CSV</h2>
+            <section class="rounded-[16px] border border-border bg-card p-5 shadow-sm">
+                <h2 class="text-base font-bold tracking-tight">Importar por CSV</h2>
                 <p class="mt-1 text-xs text-muted-foreground">Colunas: <code>Nome;Preco;Estoque;Minimo;CodigoBarras;Categoria</code>.</p>
                 <form method="POST" action="{{ route('products.import') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
                     @csrf

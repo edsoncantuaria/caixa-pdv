@@ -95,7 +95,7 @@
             <a href="{{ route('pos.index') }}" class="flex items-center gap-2.5">
                 <img src="/brand/mark-light.svg" alt="P.O.S." class="h-8 w-8 dark:hidden">
                 <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-8 w-8 dark:block">
-                <span class="font-extrabold tracking-tight">{{ auth()->user()->store->name }}</span>
+                <span class="font-bold tracking-tight">{{ auth()->user()->store->name }}</span>
             </a>
             <div class="flex items-center gap-2">
                 <button type="button" @click="pinModal = true" class="rounded-[6px] border border-input px-2.5 py-1.5 text-xs font-bold">{{ $initials }}</button>
@@ -142,7 +142,7 @@
 <div x-show="pinModal" x-transition class="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 sm:items-center" style="display:none" @click.self="pinModal = false">
     <div class="w-full max-w-sm rounded-[32px] border border-border bg-card p-6 shadow-2xl">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold tracking-tight">Trocar operador por PIN</h2>
+            <h2 class="text-lg font-bold tracking-tight">Trocar operador por PIN</h2>
             <button type="button" @click="pinModal = false" class="rounded-[12px] px-2.5 py-1 text-sm font-bold text-muted-foreground hover:bg-muted">Fechar</button>
         </div>
         <p class="mt-1 text-xs text-muted-foreground">Operador atual: <strong>{{ $userName }}</strong> ({{ auth()->user()->roleLabel() }}). Digite outro PIN para assumir o balcão.</p>
@@ -150,7 +150,7 @@
             @csrf
             <div>
                 <label for="operator_pin" class="block text-xs font-bold text-foreground">PIN do operador</label>
-                <input id="operator_pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required autofocus class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-center text-lg font-extrabold tracking-widest">
+                <input id="operator_pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required autofocus class="mt-1 h-11 w-full rounded-[6px] border border-input bg-background px-3 text-center text-lg font-bold tracking-widest">
             </div>
             <button type="submit" class="h-11 w-full rounded-[6px] bg-primary text-sm font-bold text-primary-foreground hover:brightness-95">
                 Assumir balcão
