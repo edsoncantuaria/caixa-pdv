@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0E7478"/>
-  <rect x="13" y="16" width="38" height="14" rx="4" fill="#FFFFFF" opacity="0.28"/>
-  <rect x="13" y="34" width="38" height="16" rx="5" fill="#FFFFFF"/>
-  <rect x="25" y="40" width="14" height="4" rx="2" fill="#0E7478"/>
-  <text x="80" y="42" fill="#102325" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.8">P.O.S.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#C43E1C"/>
+  <path d="M17 11h30v42l-3.75-3.5L39.5 53l-3.75-3.5L32 53l-3.75-3.5L24.5 53l-3.75-3.5L17 53Z" fill="#F7F4EE"/>
+  <rect x="22" y="19" width="20" height="3" rx="1.5" fill="#171614"/>
+  <rect x="22" y="26" width="13" height="3" rx="1.5" fill="#171614" opacity="0.55"/>
+  <rect x="22" y="34" width="20" height="6" rx="3" fill="#C43E1C"/>
+  <text x="80" y="43" fill="#171614" font-family="IBM Plex Sans, system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6">P.O.S.</text>
 </svg>

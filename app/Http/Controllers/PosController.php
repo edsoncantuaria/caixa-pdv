@@ -33,6 +33,18 @@ class PosController extends Controller
         $activeRegister = $this->cash->activeForStore($store);
 
         $categories = $store->categories()->orderBy('sort_order')->orderBy('name')->get();
+        $topIds = \App\Models\SaleItem::query()
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->where('sales.store_id', $store->id)
+            ->where('sales.status', '!=', \App\Models\Sale::STATUS_CANCELLED)
+            ->where('sales.sold_at', '>=', Carbon::now()->subDays(30))
+            ->whereNotNull('sale_items.product_id')
+            ->groupBy('sale_items.product_id')
+            ->orderByRaw('SUM(sale_items.qty) DESC')
+            ->limit(3)
+            ->pluck('sale_items.product_id')
+            ->all();
+
         $products = $store->products()
             ->where('is_active', true)
             ->orderBy('name')
@@ -50,6 +62,7 @@ class PosController extends Controller
                 'min_stock_qty' => $p->min_stock_qty,
                 'track_stock' => $p->track_stock,
                 'low_stock' => $p->isLowStock(),
+                'top_seller' => in_array($p->id, $topIds, true),
             ]);
 
         $recentSales = $activeRegister

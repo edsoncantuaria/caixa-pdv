@@ -57,6 +57,7 @@ const cssLines = [
   ...Object.entries(tokens.radius).map(([k, v]) => `  --radius-${k}: ${v};`),
   ...Object.entries(tokens.shadow).map(([k, v]) => `  --shadow-${k}: ${v};`),
   `  --font-sans: '${tokens.font.family}', system-ui, -apple-system, sans-serif;`,
+  `  --font-mono: '${tokens.font.mono}', ui-monospace, SFMono-Regular, Menlo, monospace;`,
   '}',
   '',
   '.dark {',

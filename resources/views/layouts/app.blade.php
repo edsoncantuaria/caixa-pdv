@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Painel de balcão do Point Of Sale (P.O.S.) para venda rápida, caixa do dia, estoque e recibos.">
-    <meta name="theme-color" content="#0E7478">
+    <meta name="theme-color" content="#C43E1C">
     <title>@yield('title', 'Point Of Sale · P.O.S.')</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
@@ -30,59 +30,58 @@
 
 <div class="flex min-h-screen">
     {{-- Rail lateral compacto com ícones Lucide (desktop) --}}
-    <aside class="sticky top-0 hidden h-screen w-[84px] shrink-0 flex-col items-center justify-between border-r border-border bg-card py-4 lg:flex">
+    <aside class="sticky top-0 hidden h-screen w-[84px] shrink-0 flex-col items-center justify-between border-r border-rail-border bg-rail py-4 lg:flex">
         <div class="flex flex-col items-center gap-5">
             <a href="{{ route('pos.index') }}" title="{{ auth()->user()->store->name }}" class="flex flex-col items-center gap-1">
-                <img src="/brand/mark-light.svg" alt="P.O.S." class="h-10 w-10 dark:hidden">
-                <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-10 w-10 dark:block">
+                <img src="/brand/mark-light.svg" alt="P.O.S." class="h-10 w-10">
             </a>
 
             <nav aria-label="Menu principal" class="flex flex-col items-center gap-1.5">
-                <a href="{{ route('pos.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('pos.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('pos.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('pos.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
                     <span>Vender</span>
                 </a>
-                <a href="{{ route('cash.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('cash.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('cash.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('cash.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
                     <span>Caixa</span>
                 </a>
-                <a href="{{ route('sales.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('sales.*', 'receipts.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('sales.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('sales.*', 'receipts.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
                     <span>Recibos</span>
                 </a>
-                <a href="{{ route('products.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('products.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('products.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('products.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.7 4.73a2 2 0 0 0 2 0L20.7 7"/></svg>
                     <span>Estoque</span>
                 </a>
                 @can('view-reports')
-                <a href="{{ route('reports.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('reports.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('reports.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('reports.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
                     <span>Relat.</span>
                 </a>
                 @endcan
                 @can('manage-integrations')
-                <a href="{{ route('integrations.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('integrations.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('integrations.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('integrations.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
                     <span>API</span>
                 </a>
                 @endcan
-                <a href="{{ route('settings.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[14px] py-2 text-[11px] font-bold {{ request()->routeIs('settings.*') ? 'bg-primary/12 text-primary-text' : 'text-muted-foreground hover:bg-muted hover:text-foreground' }}">
+                <a href="{{ route('settings.index') }}" class="flex w-16 flex-col items-center gap-1 rounded-[10px] py-2 text-[11px] font-bold {{ request()->routeIs('settings.*') ? 'bg-primary text-primary-foreground shadow-sm' : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground' }}">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
                     <span>Config.</span>
                 </a>
             </nav>
         </div>
 
-        <div class="flex flex-col items-center gap-2 border-t border-border pt-3">
-            <button type="button" onclick="window.posTheme.toggle()" aria-label="Alternar tema claro e escuro" title="Claro / Escuro" class="flex h-9 w-9 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground">
+        <div class="flex flex-col items-center gap-2 border-t border-rail-border pt-3">
+            <button type="button" onclick="window.posTheme.toggle()" aria-label="Alternar tema claro e escuro" title="Claro / Escuro" class="flex h-9 w-9 items-center justify-center rounded-[10px] border border-rail-border text-rail-muted hover:bg-white/10 hover:text-rail-foreground">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             </button>
-            <button type="button" @click="pinModal = true" title="Trocar operador por PIN ({{ $userName }})" class="flex h-10 w-10 items-center justify-center rounded-[12px] bg-primary text-xs font-extrabold text-primary-foreground shadow-sm hover:opacity-95">
+            <button type="button" @click="pinModal = true" title="Trocar operador por PIN ({{ $userName }})" class="flex h-10 w-10 items-center justify-center rounded-[12px] bg-rail-foreground text-xs font-bold text-rail hover:opacity-90">
                 {{ $initials ?: 'OP' }}<span class="sr-only"> — Trocar operador por PIN</span>
             </button>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" aria-label="Sair da conta" title="Sair" class="flex h-8 w-8 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                <button type="submit" aria-label="Sair da conta" title="Sair" class="flex h-8 w-8 items-center justify-center rounded-[8px] text-rail-muted hover:bg-white/10 hover:text-rail-foreground">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
                 </button>
             </form>
