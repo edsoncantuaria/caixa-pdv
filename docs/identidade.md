@@ -33,3 +33,7 @@ Fonte única em `design/tokens.json`, gerada para `resources/css/tokens.css` por
 ## Tipografia
 - **Família única:** **Plus Jakarta Sans** (pesos 400, 500, 600, 700, 800, servida localmente via `@fontsource/plus-jakarta-sans` no bundle Vite — zero dependência de CDN externa).
 - Títulos em 700–800 com tracking `-0.025em`; corpo 14 px/400; rótulos 12 px/700 em escrita normal (sem caixa alta com tracking largo); números sempre com `font-variant-numeric: tabular-nums`.
+
+## Landing Page (composição própria do balcão)
+- **Direção escolhida via Stitch:** Composição 1 (*Balcão Vivo*, `docs/rascunhos/stitch-landing-1.png`, projeto Stitch `15262992345300738189`), descartando a Composição 2 (*Fita & Balcão Editorial*, `stitch-landing-2.png`) por excesso de caixas de KPI antes da proposta de valor.
+- **Refinamentos aplicados sobre o rascunho do Stitch:** troca para o nome e logo B6 do P.O.S., remoção de rótulos em caixa alta com tracking largo, correção de copy fiscal honesta (sem prometer emissão de NF-e) e balcão interativo 100% funcional em Alpine.js + fita térmica real de fechamento + capturas reais do sistema rodando.

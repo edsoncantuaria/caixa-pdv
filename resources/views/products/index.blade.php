@@ -131,7 +131,8 @@
                 <p class="mt-1 text-xs text-muted-foreground">Colunas: <code>Nome;Preco;Estoque;Minimo;CodigoBarras;Categoria</code>.</p>
                 <form method="POST" action="{{ route('products.import') }}" enctype="multipart/form-data" class="mt-3 space-y-3">
                     @csrf
-                    <input type="file" name="csv_file" accept=".csv,.txt" required class="block w-full text-xs">
+                    <label for="csv_file" class="block text-xs font-bold">Arquivo CSV</label>
+                    <input id="csv_file" type="file" name="csv_file" accept=".csv,.txt" required class="block w-full text-xs">
                     <button type="submit" class="h-10 w-full rounded-[6px] border border-input bg-background text-xs font-bold hover:bg-muted">
                         Importar planilha CSV
                     </button>

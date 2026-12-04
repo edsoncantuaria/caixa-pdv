@@ -1,0 +1,42 @@
+services:
+  pos:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: pos-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: "0.25"
+    pids_limit: 100
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - pos_data:/data
+    networks:
+      - vitrines-edge
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/health') ? 0 : 1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pos_data:
+
+networks:
+  vitrines-edge:
+    external: true

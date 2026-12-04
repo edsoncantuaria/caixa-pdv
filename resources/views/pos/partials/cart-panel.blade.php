@@ -104,6 +104,6 @@
         class="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-sm font-extrabold text-primary-foreground shadow-sm transition hover:opacity-95 disabled:opacity-50"
     >
         <span x-text="submitting ? 'Finalizando...' : 'Finalizar venda · ' + window.formatBrl(totalCents)"></span>
-        <kbd class="rounded-[6px] bg-primary-foreground/20 px-1.5 py-0.5 text-[11px]">F4</kbd>
+        <kbd class="rounded-[6px] bg-foreground/25 px-1.5 py-0.5 text-[11px]">F4</kbd>
     </button>
 </div>

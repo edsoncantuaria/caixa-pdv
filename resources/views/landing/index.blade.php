@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Point Of Sale (P.O.S.) — Caixa aberto, venda rápida e fechamento sem susto')
+@section('title', 'Point Of Sale (P.O.S.) — Passe a venda. Feche o caixa sem diferença.')
 
 @section('content')
 <div class="min-h-screen bg-background text-foreground">
@@ -13,140 +13,210 @@
                 <span class="text-lg font-extrabold tracking-tight">Point Of Sale</span>
             </a>
             <nav aria-label="Navegação da página" class="hidden items-center gap-6 text-sm font-semibold text-muted-foreground md:flex">
-                <a href="#como-funciona" class="hover:text-foreground">Como funciona</a>
-                <a href="#plugavel" class="hover:text-foreground">Plugável</a>
+                <a href="#balcao" class="hover:text-foreground">Balcão</a>
+                <a href="#fechamento" class="hover:text-foreground">Fechamento</a>
+                <a href="#plugavel" class="hover:text-foreground">API v1</a>
                 <a href="#duvidas" class="hover:text-foreground">Dúvidas</a>
             </nav>
             <div class="flex items-center gap-2.5">
                 <a href="{{ route('login') }}" class="rounded-[6px] px-3 py-2 text-sm font-bold text-foreground hover:bg-muted">Entrar</a>
-                <a href="{{ route('register') }}" class="inline-flex h-10 items-center rounded-[32px] bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-95">
-                    Criar minha loja
+                <a href="{{ route('register') }}" class="inline-flex h-10 items-center rounded-[6px] bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm transition hover:opacity-95">
+                    Criar loja
                 </a>
             </div>
         </div>
     </header>
 
-    {{-- Hero --}}
-    <section class="mx-auto max-w-6xl px-4 pt-12 pb-16 lg:pt-16">
-        <div class="mx-auto max-w-3xl text-center">
-            <span class="inline-flex rounded-[32px] bg-primary/12 px-4 py-1.5 text-xs font-bold text-primary-text">
-                PDV completo para loja pequena, MEI, feira, barbearia e ateliê
-            </span>
-            <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                O caixa rápido de quem vende no balcão — do primeiro troco ao fechamento.
-            </h1>
-            <p class="mx-auto mt-5 max-w-2xl text-base text-muted-foreground sm:text-lg">
-                Você atende sem fila. O sistema baixa o estoque, gera o Pix e o recibo térmico ou PDF, confere o caixa centavo por centavo e ainda se conecta via API e webhooks ao resto do seu negócio.
-            </p>
-            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-                <a href="{{ route('register') }}" class="inline-flex h-12 items-center rounded-[32px] bg-primary px-7 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:opacity-95">
-                    Começar agora em 2 minutos
-                </a>
-                <a href="{{ route('login') }}" class="inline-flex h-12 items-center rounded-[32px] border border-input bg-card px-6 text-sm font-bold hover:bg-muted">
-                    Entrar na loja de exemplo
-                </a>
-            </div>
-            <p class="mt-4 text-xs text-muted-foreground">
-                100% em português · Funciona no computador, tablet e celular (PWA) · Seus dados exportáveis a qualquer hora
-            </p>
-        </div>
-
-        {{-- Moldura escura com prints reais do produto --}}
-        <div class="mt-12 rounded-[32px] bg-foreground p-4 shadow-2xl sm:p-6 dark:border dark:border-border dark:bg-card">
-            <div class="grid gap-4 lg:grid-cols-[1fr_240px]">
-                <div class="overflow-hidden rounded-[20px] border border-border/30 bg-background">
-                    @if(file_exists(public_path('landing/pdv-desktop.webp')))
-                        <img src="/landing/pdv-desktop.webp" alt="Tela real de Venda rápida do Point Of Sale no computador" width="1440" height="900" class="w-full object-cover">
-                    @else
-                        <div class="flex aspect-[16/10] items-center justify-center p-8 text-center text-sm font-bold text-muted-foreground">
-                            Tela real de Venda rápida (desktop) — execute o kit de capturas para atualizar a imagem.
-                        </div>
-                    @endif
+    {{-- Bloco 1: Abertura assimétrica 42/58 — Terminal de venda como protagonista interativo --}}
+    <section id="balcao" class="mx-auto max-w-6xl px-4 pt-10 pb-16 lg:pt-14">
+        <div class="grid items-start gap-10 lg:grid-cols-[420px_1fr] lg:items-center">
+            <div class="space-y-5">
+                <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:leading-[1.06]">
+                    Passe a venda. Feche o caixa sem diferença.
+                </h1>
+                <p class="text-base leading-relaxed text-muted-foreground">
+                    PDV feito para balcão de verdade: abertura com fundo de troco, venda rápida no teclado ou toque, estoque que baixa na hora, recibo térmico ou WhatsApp e conferência centavo por centavo no fim do dia.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="{{ route('register') }}" class="inline-flex h-12 items-center rounded-[6px] bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:opacity-95">
+                        Criar minha loja grátis
+                    </a>
+                    <a href="{{ route('login') }}" class="inline-flex h-12 items-center rounded-[6px] border border-input bg-card px-5 text-sm font-bold hover:bg-muted">
+                        Abrir conta de exemplo
+                    </a>
                 </div>
-                <div class="hidden overflow-hidden rounded-[24px] border border-border/30 bg-background lg:block">
-                    @if(file_exists(public_path('landing/pdv-mobile.webp')))
-                        <img src="/landing/pdv-mobile.webp" alt="Tela real de Venda rápida do Point Of Sale no celular" width="390" height="844" class="h-full w-full object-cover object-top">
-                    @else
-                        <div class="flex h-full items-center justify-center p-4 text-center text-xs font-bold text-muted-foreground">
-                            Celular (390 px)
+                <p class="text-xs text-muted-foreground">
+                    100% em português · Roda no navegador e como PWA offline · Sem cartão, sem prender seus dados
+                </p>
+            </div>
+
+            {{-- Balcão interativo de exemplo (funciona de verdade na página) --}}
+            <div x-data="landingCounter" class="rounded-[24px] border border-border bg-card p-5 shadow-lg sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                    <div>
+                        <div class="text-xs font-bold text-primary-text">Exemplo interativo · nada é enviado</div>
+                        <h2 class="text-base font-extrabold tracking-tight">Toque nos itens para simular uma venda</h2>
+                    </div>
+                    <button type="button" x-show="cart.length > 0" @click="clear()" class="text-xs font-bold text-destructive hover:underline">Limpar sacola</button>
+                </div>
+
+                <div class="mt-4 grid grid-cols-2 gap-2.5">
+                    <template x-for="item in catalog" :key="item.id">
+                        <button type="button" @click="add(item)" class="flex items-center justify-between rounded-[12px] border border-border bg-background px-3.5 py-3 text-left transition hover:border-primary active:scale-[0.99]">
+                            <div class="min-w-0 pr-2">
+                                <div class="truncate text-xs font-bold text-foreground" x-text="item.name"></div>
+                                <div class="mt-0.5 text-xs font-extrabold text-primary-text tabular-nums" x-text="window.formatBrl(item.price)"></div>
+                            </div>
+                            <span class="rounded-[6px] bg-primary/12 px-2 py-0.5 text-xs font-extrabold text-primary-text">+</span>
+                        </button>
+                    </template>
+                </div>
+
+                {{-- Sacola ao vivo --}}
+                <div class="mt-4 rounded-[16px] border border-border bg-background p-3.5">
+                    <div x-show="cart.length === 0" class="py-3 text-center text-xs text-muted-foreground">
+                        Clique em um produto acima para montar a sacola.
+                    </div>
+                    <ul class="space-y-2 text-xs" x-show="cart.length > 0">
+                        <template x-for="(line, idx) in cart" :key="line.id">
+                            <li class="flex items-center justify-between gap-2">
+                                <span class="font-bold"><span x-text="line.qty"></span>× <span x-text="line.name"></span></span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-extrabold tabular-nums" x-text="window.formatBrl(line.price * line.qty)"></span>
+                                    <button type="button" @click="dec(idx)" aria-label="Remover uma unidade" class="rounded-[6px] border border-input bg-card px-2 py-0.5 text-xs font-bold">−</button>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                        <div class="flex gap-1.5">
+                            <button type="button" @click="method = 'cash'" :class="method === 'cash' ? 'border-primary bg-primary/12 text-primary-text' : 'border-border bg-card text-foreground'" class="rounded-[6px] border px-3 py-1.5 text-xs font-bold">Dinheiro</button>
+                            <button type="button" @click="method = 'pix'" :class="method === 'pix' ? 'border-primary bg-primary/12 text-primary-text' : 'border-border bg-card text-foreground'" class="rounded-[6px] border px-3 py-1.5 text-xs font-bold">Pix</button>
+                            <template x-if="method === 'cash'">
+                                <div class="flex gap-1">
+                                    <button type="button" @click="receivedCents = 2000" class="rounded-[6px] border border-border bg-card px-2 py-1.5 text-[11px] font-bold">R$ 20</button>
+                                    <button type="button" @click="receivedCents = 5000" class="rounded-[6px] border border-border bg-card px-2 py-1.5 text-[11px] font-bold">R$ 50</button>
+                                </div>
+                            </template>
                         </div>
-                    @endif
+                        <div class="text-right">
+                            <span class="text-xs text-muted-foreground">Total</span>
+                            <span class="ml-2 text-lg font-extrabold tabular-nums" x-text="window.formatBrl(totalCents)"></span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Faixa de troco em número grande --}}
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-primary px-5 py-4 text-primary-foreground">
+                    <div>
+                        <div class="text-xs font-bold" x-text="method === 'cash' ? 'Troco calculado (recebido ' + window.formatBrl(receivedCents) + ')' : 'Pagamento exato via Pix'"></div>
+                        <div class="text-xs">Baixa automática no estoque e recibo em 1 clique</div>
+                    </div>
+                    <div class="text-3xl font-extrabold tracking-tight tabular-nums" x-text="window.formatBrl(changeCents)"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Capítulos da jornada (verbo com ponto) --}}
-    <section id="como-funciona" class="border-t border-border bg-card py-16">
+    {{-- Bloco 2: Fechamento do dia como fita térmica em escala real + números grandes --}}
+    <section id="fechamento" class="border-t border-border bg-card py-16">
         <div class="mx-auto max-w-6xl px-4">
             <div class="max-w-2xl">
-                <h2 class="text-3xl font-extrabold tracking-tight">Cinco passos que acompanham o seu dia inteiro.</h2>
-                <p class="mt-2 text-sm text-muted-foreground">Sem telas sobrando e sem jargão complicado. Cada parte do sistema tem um papel direto no balcão.</p>
+                <h2 class="text-3xl font-extrabold tracking-tight">Fechamento do dia na ponta do centavo</h2>
+                <p class="mt-2 text-sm text-muted-foreground">
+                    Sem planilha no fim do expediente. O sistema soma vendas, sangrias e suprimentos e compara com o valor contado na gaveta — travando o turno no histórico.
+                </p>
             </div>
 
-            <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
-                @foreach([
-                    ['01', 'Abre.', 'Registre o fundo de troco inicial e defina o operador do turno com PIN rápido.'],
-                    ['02', 'Vende.', 'Bipe o código de barras, dê desconto, receba em Pix + dinheiro e calcule o troco sem tirar a mão do teclado.'],
-                    ['03', 'Emite.', 'Recibo em 58/80 mm, PDF A4 ou link público direto no WhatsApp do cliente — sem instalar app.'],
-                    ['04', 'Fecha.', 'Conferência esperado × contado por forma de pagamento, sangria, suprimento e histórico imutável.'],
-                    ['05', 'Conecta.', 'API REST /api/v1 com OpenAPI, tokens por escopo, webhooks assinados e drivers plugáveis.'],
-                ] as [$num, $title, $desc])
-                    <article class="rounded-[24px] border border-border bg-background p-5">
-                        <span class="text-xs font-extrabold text-primary-text">{{ $num }}</span>
-                        <h3 class="mt-2 text-2xl font-extrabold tracking-tight">{{ $title }}</h3>
-                        <p class="mt-2 text-xs leading-relaxed text-muted-foreground">{{ $desc }}</p>
-                    </article>
-                @endforeach
+            <div class="mt-10 grid items-start gap-8 lg:grid-cols-[340px_1fr]">
+                {{-- Fita térmica em escala real --}}
+                <div class="mx-auto w-full max-w-[340px] rounded-[12px] border border-border bg-background p-5 font-mono text-xs shadow-sm">
+                    <div class="text-center font-bold">CAFÉ HORIZONTE (EXEMPLO)</div>
+                    <div class="text-center text-[11px] text-muted-foreground">Extrato de Fechamento · Turno #14</div>
+                    <div class="my-3 border-t border-dashed border-border"></div>
+                    <div class="space-y-1.5 tabular-nums">
+                        <div class="flex justify-between"><span>Fundo de troco</span><span>R$ 150,00</span></div>
+                        <div class="flex justify-between"><span>Vendas em dinheiro</span><span>R$ 620,00</span></div>
+                        <div class="flex justify-between"><span>Vendas em Pix e cartão</span><span>R$ 800,00</span></div>
+                        <div class="flex justify-between"><span>Suprimento</span><span>R$ 50,00</span></div>
+                        <div class="flex justify-between text-destructive"><span>Sangria (cofre)</span><span>- R$ 200,00</span></div>
+                    </div>
+                    <div class="my-3 border-t border-dashed border-border"></div>
+                    <div class="flex justify-between font-bold tabular-nums">
+                        <span>Esperado na gaveta</span><span>R$ 620,00</span>
+                    </div>
+                    <div class="mt-1 flex justify-between font-bold tabular-nums">
+                        <span>Contado na gaveta</span><span>R$ 620,00</span>
+                    </div>
+                    <div class="mt-2 flex justify-between text-sm font-extrabold text-success tabular-nums">
+                        <span>Diferença</span><span>R$ 0,00</span>
+                    </div>
+                    <div class="my-3 border-t border-dashed border-border"></div>
+                    <div class="text-center text-[11px] text-muted-foreground">Comprovante interno — não é documento fiscal</div>
+                </div>
+
+                {{-- Números grandes + prints reais do sistema --}}
+                <div class="space-y-6">
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="rounded-[20px] border border-border bg-background p-5">
+                            <div class="text-xs font-bold text-muted-foreground">Esperado na gaveta</div>
+                            <div class="mt-2 text-3xl font-extrabold tracking-tight tabular-nums">R$ 620,00</div>
+                            <div class="mt-1 text-xs text-muted-foreground">Fundo + dinheiro − sangrias</div>
+                        </div>
+                        <div class="rounded-[20px] border border-border bg-background p-5">
+                            <div class="text-xs font-bold text-muted-foreground">Contado no fechamento</div>
+                            <div class="mt-2 text-3xl font-extrabold tracking-tight tabular-nums">R$ 620,00</div>
+                            <div class="mt-1 text-xs text-muted-foreground">Com modo cego opcional</div>
+                        </div>
+                        <div class="rounded-[20px] border border-border bg-background p-5">
+                            <div class="text-xs font-bold text-muted-foreground">Diferença apurada</div>
+                            <div class="mt-2 text-3xl font-extrabold tracking-tight text-success tabular-nums">R$ 0,00</div>
+                            <div class="mt-1 text-xs text-muted-foreground">Justificativa obrigatória se divergir</div>
+                        </div>
+                    </div>
+
+                    @if(file_exists(public_path('landing/pdv-desktop.webp')))
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <figure class="overflow-hidden rounded-[20px] border border-border bg-background">
+                            <img src="/landing/pdv-desktop.webp" alt="Captura real da tela de Venda rápida do Point Of Sale" width="1440" height="900" loading="lazy" class="w-full">
+                            <figcaption class="px-4 py-2.5 text-xs font-bold text-muted-foreground">Tela real: Venda rápida com pagamento misto</figcaption>
+                        </figure>
+                        <figure class="overflow-hidden rounded-[20px] border border-border bg-background">
+                            <img src="/landing/relatorios-desktop.webp" alt="Captura real da tela de Relatórios do Point Of Sale" width="1440" height="900" loading="lazy" class="w-full">
+                            <figcaption class="px-4 py-2.5 text-xs font-bold text-muted-foreground">Tela real: Relatórios, estoque baixo e limite MEI</figcaption>
+                        </figure>
+                    </div>
+                    @endif
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- Por dentro: galeria de telas reais --}}
-    @if(file_exists(public_path('landing/caixa-desktop.webp')))
-    <section class="mx-auto max-w-6xl px-4 py-16">
-        <div class="max-w-2xl">
-            <h2 class="text-3xl font-extrabold tracking-tight">Por dentro do balcão</h2>
-            <p class="mt-2 text-sm text-muted-foreground">Capturas reais do sistema rodando, com dados de exemplo.</p>
-        </div>
-        <div class="mt-8 grid gap-6 md:grid-cols-2">
-            <figure class="overflow-hidden rounded-[24px] border border-border bg-card shadow-sm">
-                <img src="/landing/caixa-desktop.webp" alt="Tela real de fechamento de caixa com conferência esperado versus contado" width="1440" height="900" loading="lazy" class="w-full">
-                <figcaption class="p-4 text-xs font-bold text-muted-foreground">Fechamento de caixa com conferência por forma de pagamento</figcaption>
-            </figure>
-            <figure class="overflow-hidden rounded-[24px] border border-border bg-card shadow-sm">
-                <img src="/landing/relatorios-desktop.webp" alt="Tela real de relatórios de faturamento, formas de pagamento e limite MEI" width="1440" height="900" loading="lazy" class="w-full">
-                <figcaption class="p-4 text-xs font-bold text-muted-foreground">Relatórios por período, mais vendidos, diferenças e teto MEI</figcaption>
-            </figure>
-        </div>
-    </section>
-    @endif
-
-    {{-- Plugável em tudo --}}
-    <section id="plugavel" class="border-t border-border bg-card py-16">
-        <div class="mx-auto max-w-6xl px-4">
+    {{-- Bloco 3: Plugável em tudo (bloco técnico único, contraste forte) --}}
+    <section id="plugavel" class="mx-auto max-w-6xl px-4 py-16">
+        <div class="rounded-[28px] bg-foreground p-6 text-background sm:p-10 dark:border dark:border-border dark:bg-card dark:text-foreground">
             <div class="grid gap-8 lg:grid-cols-2 lg:items-center">
                 <div class="space-y-4">
-                    <span class="inline-flex rounded-[32px] bg-primary/12 px-3.5 py-1 text-xs font-bold text-primary-text">Arquitetura aberta</span>
-                    <h2 class="text-3xl font-extrabold tracking-tight">Roda sozinho na sua loja ou embutido em outro sistema.</h2>
-                    <p class="text-sm leading-relaxed text-muted-foreground">
-                        Projetado para ser simples para o lojista e poderoso para desenvolvedores. Use como aplicação independente ou conecte a ERPs (como Bling), lojas virtuais e automações pela API REST versionada.
+                    <div class="text-xs font-bold opacity-80">Plugável em tudo</div>
+                    <h2 class="text-3xl font-extrabold tracking-tight">Use sozinho no balcão ou conecte via API v1 e webhooks.</h2>
+                    <p class="text-sm leading-relaxed opacity-85">
+                        Tokens pessoais por escopo, idempotência por cabeçalho, webhooks assinados com HMAC-SHA256 e drivers desacoplados para impressora ESC/POS com abertura de gaveta, Pix BR Code e pontos de extensão para ERP (Bling) e fiscal.
                     </p>
-                    <ul class="space-y-2 text-sm">
-                        <li class="font-semibold">· API REST <code class="text-primary-text">/api/v1</code> com OpenAPI 3.1 e tokens por escopo</li>
-                        <li class="font-semibold">· Webhooks assinados (HMAC-SHA256) com idempotência e log de reenvio</li>
-                        <li class="font-semibold">· Drivers plugáveis: impressora ESC/POS + gaveta, Pix BR Code, leitor HID/câmera, pontos de extensão fiscal e ERP</li>
-                    </ul>
-                    <div class="pt-2">
-                        <a href="{{ route('api.docs') }}" class="inline-flex h-10 items-center rounded-[32px] border border-input bg-background px-5 text-xs font-bold hover:bg-muted">
-                            Ver documentação da API v1 →
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="{{ route('api.docs') }}" class="inline-flex h-10 items-center rounded-[6px] bg-primary px-5 text-xs font-extrabold text-primary-foreground">
+                            Ler documentação da API v1
+                        </a>
+                        <a href="{{ route('api.v1.openapi') }}" class="inline-flex h-10 items-center rounded-[6px] border border-border/30 px-4 text-xs font-bold">
+                            openapi.json
                         </a>
                     </div>
                 </div>
-                <div class="rounded-[24px] border border-border bg-background p-6 font-mono text-xs">
-                    <div class="font-sans text-xs font-bold text-primary-text">POST /api/v1/sales</div>
-                    <pre class="mt-3 overflow-x-auto leading-relaxed text-muted-foreground">Authorization: Bearer pos_live_...
+                <div class="rounded-[16px] border border-border/20 bg-background/10 p-5 font-mono text-xs leading-relaxed">
+                    <div class="font-bold opacity-90">POST /api/v1/sales</div>
+                    <pre class="mt-2 overflow-x-auto opacity-90">Authorization: Bearer pos_live_...
 Idempotency-Key: 9b4e2f10-3a2c-4f11
+X-POS-Signature: sha256=...
 
 {
   "items": [{ "product_id": 1, "qty": 2 }],
@@ -160,45 +230,42 @@ Idempotency-Key: 9b4e2f10-3a2c-4f11
         </div>
     </section>
 
-    {{-- FAQ --}}
-    <section id="duvidas" class="mx-auto max-w-4xl px-4 py-16">
-        <h2 class="text-center text-3xl font-extrabold tracking-tight">Dúvidas frequentes</h2>
-        <div class="mt-8 space-y-3">
-            @foreach([
-                ['O recibo gerado é nota fiscal (NFC-e)?', 'Não. O Point Of Sale emite comprovante interno de venda (recibo simples em 58/80 mm, PDF A4 e link público). O MEI é dispensado de emitir nota para consumidor final pessoa física pela Resolução CGSN nº 140/2018 (salvo se o cliente pedir ou venda para CNPJ). A emissão fiscal fica fora desta versão, com ponto de extensão documentado.'],
-                ['Funciona se a internet da loja cair?', 'Sim. O app pode ser instalado no celular ou computador (PWA), mantém o catálogo em cache e guarda as vendas na fila local com chave de idempotência para sincronizar automaticamente quando a conexão voltar.'],
-                ['Preciso comprar impressora específica?', 'Não. Você imprime em qualquer impressora térmica 58/80 mm ou comum pelo navegador, além de contar com gerador ESC/POS pronto (com comando de abertura de gaveta RJ12) e envio de recibo por WhatsApp.'],
-                ['Meus dados ficam presos no sistema?', 'Nunca. Você pode importar catálogo por CSV, exportar relatórios em CSV/PDF, baixar todos os dados em JSON, fazer backup do banco SQLite ou apagar sua conta e todos os registros permanentemente.'],
-            ] as [$q, $a])
-                <details class="rounded-[20px] border border-border bg-card p-5 shadow-sm">
-                    <summary class="cursor-pointer text-sm font-extrabold">{{ $q }}</summary>
-                    <p class="mt-2.5 text-sm leading-relaxed text-muted-foreground">{{ $a }}</p>
-                </details>
-            @endforeach
-        </div>
-    </section>
-
-    {{-- CTA final escuro --}}
-    <section class="mx-auto max-w-6xl px-4 pb-16">
-        <div class="rounded-[32px] bg-foreground px-6 py-12 text-center text-background sm:px-12 dark:border dark:border-border dark:bg-card dark:text-foreground">
-            <h2 class="text-3xl font-extrabold tracking-tight">Abra seu caixa hoje com controle real.</h2>
-            <p class="mx-auto mt-3 max-w-xl text-sm opacity-80">Crie sua loja em menos de 2 minutos, cadastre seus primeiros produtos e faça sua primeira venda com recibo.</p>
-            <div class="mt-6 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('register') }}" class="inline-flex h-12 items-center rounded-[32px] bg-primary px-7 text-sm font-extrabold text-primary-foreground">Criar conta grátis</a>
-                <a href="{{ route('login') }}" class="inline-flex h-12 items-center rounded-[32px] border border-border/30 px-6 text-sm font-bold">Entrar</a>
+    {{-- Bloco 4: 3 dúvidas diretas em 3 colunas (sem acordeão nem CTA escuro repetido) --}}
+    <section id="duvidas" class="mx-auto max-w-6xl px-4 pb-16">
+        <div class="rounded-[24px] border border-border bg-card p-6 sm:p-8">
+            <h2 class="text-2xl font-extrabold tracking-tight">Antes de abrir seu caixa</h2>
+            <div class="mt-6 grid gap-6 md:grid-cols-3">
+                <div>
+                    <h3 class="text-sm font-extrabold">O recibo é nota fiscal?</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        Não. Emite comprovante interno de venda (58/80 mm, PDF A4 e link WhatsApp). Pela Resolução CGSN nº 140/2018, o MEI é dispensado de nota para pessoa física salvo se o cliente exigir. A emissão fiscal fica fora desta versão, com interface extensível documentada.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-sm font-extrabold">Funciona sem internet e com leitor?</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        Sim. Instala como PWA no celular ou computador, lê código de barras por leitor USB ou câmera e guarda vendas na fila offline para sincronizar sem duplicar quando a conexão voltar.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-sm font-extrabold">Posso levar meus dados embora?</h3>
+                    <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        Sempre. Importe produtos por CSV, exporte vendas e estoque em CSV/PDF, baixe todos os dados em JSON, faça backup SQLite consistente ou apague sua conta permanentemente.
+                    </p>
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- Rodapé --}}
-    <footer class="border-t border-border bg-card py-8">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row">
+    {{-- Rodapé limpo --}}
+    <footer class="border-t border-border bg-card py-7">
+        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:flex-row">
             <div>
-                <strong class="text-foreground">Point Of Sale (P.O.S.)</strong> · As telas desta página são do próprio sistema, com dados de uma conta de exemplo.
+                <strong class="text-foreground">Point Of Sale (P.O.S.)</strong> · As telas exibidas são capturas reais do sistema rodando com dados de exemplo.
             </div>
             <div class="flex items-center gap-4">
+                <a href="{{ route('register') }}" class="font-bold text-primary-text hover:underline">Criar loja</a>
                 <a href="{{ route('api.docs') }}" class="hover:text-foreground">API v1</a>
-                <a href="{{ route('health') }}" class="hover:text-foreground">/health</a>
                 <span>feito por <a href="https://edsondev.com.br" target="_blank" rel="noopener" class="font-bold text-primary-text underline">edsondev.com.br</a></span>
             </div>
         </div>

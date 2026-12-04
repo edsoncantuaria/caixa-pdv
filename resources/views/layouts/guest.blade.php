@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Point Of Sale (P.O.S.): PDV em Laravel com abertura e fechamento de caixa, estoque simples, recibo térmico e PDF, Pix BR Code e API plugável.">
     <meta name="theme-color" content="#0E7478">
     <title>@yield('title', 'Point Of Sale · P.O.S.')</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

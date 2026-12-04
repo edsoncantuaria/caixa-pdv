@@ -1,0 +1,11 @@
+.git
+.env
+node_modules
+vendor
+test-results
+playwright-report
+storage/logs/*
+bootstrap/cache/*.php
+database/*.sqlite
+database/*.sqlite-*
+docs/rascunhos

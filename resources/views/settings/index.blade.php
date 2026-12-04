@@ -95,16 +95,16 @@
                 @csrf
                 <h3 class="text-xs font-bold text-muted-foreground">Adicionar operador</h3>
                 <div class="grid grid-cols-2 gap-2">
-                    <input name="name" required placeholder="Nome" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
-                    <input name="email" type="email" required placeholder="E-mail" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input name="name" aria-label="Nome do operador" required placeholder="Nome" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input name="email" aria-label="E-mail do operador" type="email" required placeholder="E-mail" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <select name="role" class="h-9 rounded-[6px] border border-input bg-background px-2 text-xs font-semibold">
+                    <select name="role" aria-label="Papel do operador" class="h-9 rounded-[6px] border border-input bg-background px-2 text-xs font-semibold">
                         <option value="cashier">Caixa</option>
                         <option value="manager">Gerente</option>
                     </select>
-                    <input name="password" type="password" required placeholder="Senha (8+)" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
-                    <input name="pin" required maxlength="6" placeholder="PIN 4-6" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs font-bold">
+                    <input name="password" aria-label="Senha do operador" type="password" required placeholder="Senha (8+)" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs">
+                    <input name="pin" aria-label="PIN do operador" required maxlength="6" placeholder="PIN 4-6" class="h-9 rounded-[6px] border border-input bg-background px-2.5 text-xs font-bold">
                 </div>
                 <button type="submit" class="h-9 rounded-[6px] border border-input bg-background px-4 text-xs font-bold hover:bg-muted">Adicionar operador</button>
             </form>
@@ -150,7 +150,7 @@
                 @csrf @method('DELETE')
                 <div class="text-xs font-bold text-destructive">Apagar loja e todos os dados permanentemente</div>
                 <div class="flex gap-2">
-                    <input name="confirm_email" type="email" required placeholder="Digite {{ $user->email }} para confirmar" class="h-9 flex-1 rounded-[6px] border border-input bg-background px-3 text-xs">
+                    <input name="confirm_email" aria-label="Confirmar e-mail para apagar conta" type="email" required placeholder="Digite {{ $user->email }} para confirmar" class="h-9 flex-1 rounded-[6px] border border-input bg-background px-3 text-xs">
                     <button type="submit" class="h-9 rounded-[6px] bg-destructive px-4 text-xs font-bold text-primary-foreground">Apagar conta</button>
                 </div>
             </form>

@@ -83,12 +83,12 @@
         </div>
 
         {{-- Categorias --}}
-        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Categorias">
-            <button type="button" @click="selectedCategory = 'all'" :class="selectedCategory === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border hover:bg-muted'" class="rounded-[32px] border px-4 py-2 text-xs font-bold transition">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+            <button type="button" @click="selectedCategory = 'all'" :class="selectedCategory === 'all' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border hover:bg-muted'" class="rounded-[32px] border px-4 py-2 text-xs font-bold">
                 Todos
             </button>
             @foreach($categories as $cat)
-                <button type="button" @click="selectedCategory = '{{ $cat->id }}'" :class="selectedCategory === '{{ $cat->id }}' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border hover:bg-muted'" class="rounded-[32px] border px-4 py-2 text-xs font-bold transition">
+                <button type="button" @click="selectedCategory = '{{ $cat->id }}'" :class="selectedCategory === '{{ $cat->id }}' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground border-border hover:bg-muted'" class="rounded-[32px] border px-4 py-2 text-xs font-bold">
                     {{ $cat->name }}
                 </button>
             @endforeach
@@ -152,7 +152,7 @@
     </div>
 
     {{-- Coluna direita: Sacola, desconto, pagamento misto e finalizar (desktop) --}}
-    <aside class="hidden flex-col justify-between rounded-[24px] border border-border bg-card p-5 shadow-sm xl:flex">
+    <aside data-testid="pos-cart" class="hidden flex-col justify-between rounded-[24px] border border-border bg-card p-5 shadow-sm xl:flex">
         @include('pos.partials.cart-panel')
     </aside>
 
