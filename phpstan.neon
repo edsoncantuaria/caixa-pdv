@@ -5,5 +5,3 @@ parameters:
     paths:
         - app/
     level: 5
-    ignoreErrors:
-        - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Builder#'
