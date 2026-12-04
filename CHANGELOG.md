@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Store CPF/CNPJ is now validated (check digits) in onboarding and settings, and a "Buscar CNPJ" button fills the store name and city from the public Receita Federal data (BrasilAPI, 24 h cache; manual entry keeps working if the service is down). The endpoint is `GET /consulta/cnpj/{cnpj}` (authenticated, 20 requests/min); `POS_CNPJ_API_URL` overrides the provider.
+
+### Changed
+- Playwright now runs against an isolated `database/e2e.sqlite`, so `migrate:fresh` never touches the development database.
+
 ## [0.2.1] - 2026-12-04
 
 ### Changed

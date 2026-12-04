@@ -3,6 +3,9 @@
 return [
     'version' => '0.2.0',
 
+    // Consulta pública de CNPJ (dados da Receita Federal). Sobrescreva para apontar a um espelho.
+    'cnpj_api_url' => env('POS_CNPJ_API_URL', 'https://brasilapi.com.br/api/cnpj/v1'),
+
     'currency' => 'BRL',
     'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
 

@@ -540,6 +540,39 @@ Alpine.data('landingCounter', () => ({
     },
 }));
 
+Alpine.data('documentField', ({ url, nameId, cityId }) => ({
+    value: '',
+    status: '',
+    loading: false,
+    digits() { return this.value.replace(/\D/g, ''); },
+    isCnpj() { return this.digits().length === 14; },
+    mask() {
+        const d = this.digits().slice(0, 14);
+        this.value = d.length <= 11
+            ? d.replace(/^(\d{3})(\d{0,3})(\d{0,3})(\d{0,2}).*/, (_, a, b, c, e) => a + (b ? '.' + b : '') + (c ? '.' + c : '') + (e ? '-' + e : ''))
+            : d.replace(/^(\d{2})(\d{0,3})(\d{0,3})(\d{0,4})(\d{0,2}).*/, (_, a, b, c, e, f) => a + (b ? '.' + b : '') + (c ? '.' + c : '') + (e ? '/' + e : '') + (f ? '-' + f : ''));
+        this.status = '';
+    },
+    async lookup() {
+        this.loading = true;
+        this.status = '';
+        try {
+            const res = await fetch(url.replace('__CNPJ__', this.digits()), { headers: { Accept: 'application/json' } });
+            const data = await res.json();
+            if (!res.ok) { this.status = data.message || 'Não foi possível consultar o CNPJ.'; return; }
+            const fill = (id, text) => { const el = document.getElementById(id); if (el && text && !el.value.trim()) el.value = text; };
+            fill(nameId, data.nome_fantasia || data.razao_social);
+            fill(cityId, data.municipio ? data.municipio.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : '');
+            const place = [data.municipio, data.uf].filter(Boolean).join('/');
+            this.status = `${data.razao_social} — situação ${data.situacao.toLowerCase()}${place ? ' — ' + place : ''}`;
+        } catch {
+            this.status = 'Sem conexão. Preencha os dados manualmente.';
+        } finally {
+            this.loading = false;
+        }
+    },
+}));
+
 Alpine.start();
 
 // Registra Service Worker PWA

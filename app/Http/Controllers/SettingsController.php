@@ -6,6 +6,7 @@ use App\Domain\Audit\AuditService;
 use App\Domain\Support\Money;
 use App\Domain\Support\Totp;
 use App\Models\User;
+use App\Rules\CpfOrCnpj;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -54,7 +55,7 @@ class SettingsController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'document' => ['nullable', 'string', 'max:32'],
+            'document' => ['nullable', 'string', 'max:18', new CpfOrCnpj],
             'city' => ['required', 'string', 'max:64'],
             'pix_key' => ['nullable', 'string', 'max:140'],
             'pix_merchant_name' => ['nullable', 'string', 'max:60'],

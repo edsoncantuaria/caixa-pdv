@@ -12,9 +12,11 @@ export default defineConfig({
         timezoneId: 'America/Sao_Paulo',
     },
     webServer: {
-        command: 'php artisan migrate:fresh --seed --seeder=DemoStoreSeeder && php artisan serve --host=127.0.0.1 --port=18011',
+        command: 'touch database/e2e.sqlite && php artisan migrate:fresh --seed --seeder=DemoStoreSeeder && php artisan serve --host=127.0.0.1 --port=18011',
         url: 'http://127.0.0.1:18011/health',
         reuseExistingServer: false,
+        // Banco isolado: migrate:fresh nunca encosta no banco de desenvolvimento.
+        env: { APP_ENV: 'testing', DB_CONNECTION: 'sqlite', DB_DATABASE: 'database/e2e.sqlite' },
         timeout: 60_000,
     },
 });

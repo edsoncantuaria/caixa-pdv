@@ -23,6 +23,7 @@
                     <label for="ob_name" class="block text-sm font-semibold">Nome da loja</label>
                     <input id="ob_name" name="name" value="{{ $store->name }}" required class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                 </div>
+                @include('partials.document-field', ['id' => 'ob_doc', 'value' => $store->document, 'label' => 'CNPJ ou CPF da loja (opcional)', 'nameId' => 'ob_name', 'cityId' => 'ob_city'])
                 <div>
                     <label for="ob_city" class="block text-sm font-semibold">Cidade</label>
                     <input id="ob_city" name="city" value="{{ $store->city }}" required class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">

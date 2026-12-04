@@ -8,6 +8,7 @@ use App\Domain\Support\Money;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Rules\CpfOrCnpj;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -38,7 +39,7 @@ class OnboardingController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:64'],
-            'document' => ['nullable', 'string', 'max:32'],
+            'document' => ['nullable', 'string', 'max:18', new CpfOrCnpj],
             'pix_key' => ['nullable', 'string', 'max:140'],
             'mei_enabled' => ['nullable', 'boolean'],
         ]);

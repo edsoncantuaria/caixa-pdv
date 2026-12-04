@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashRegisterController;
+use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\IntegrationController;
 use App\Http\Controllers\OnboardingController;
@@ -75,6 +76,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/integracoes/webhooks/{webhook}', [IntegrationController::class, 'deleteWebhook'])->name('integrations.webhooks.delete');
     Route::post('/integracoes/entregas/{delivery}/reenviar', [IntegrationController::class, 'retryDelivery'])->name('integrations.deliveries.retry');
 
+    Route::get('/consulta/cnpj/{cnpj}', [CnpjController::class, 'show'])->middleware('throttle:20,1')->name('cnpj.show');
     Route::get('/configuracoes', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/configuracoes/loja', [SettingsController::class, 'updateStore'])->name('settings.store');
     Route::post('/configuracoes/equipe', [SettingsController::class, 'addMember'])->name('settings.team.add');

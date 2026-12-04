@@ -22,10 +22,7 @@
                     <input id="st_name" name="name" value="{{ $store->name }}" required class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="st_doc" class="block text-sm font-semibold">CPF/CNPJ no recibo (opcional)</label>
-                        <input id="st_doc" name="document" value="{{ $store->document }}" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
-                    </div>
+                    @include('partials.document-field', ['id' => 'st_doc', 'value' => $store->document, 'label' => 'CPF/CNPJ no recibo (opcional)', 'nameId' => 'st_name', 'cityId' => 'st_city'])
                     <div>
                         <label for="st_city" class="block text-sm font-semibold">Cidade (usada no Pix)</label>
                         <input id="st_city" name="city" value="{{ $store->city }}" required class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">

@@ -173,3 +173,30 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     await page.goto('/');
     await page.screenshot({ path: path.join(outShots, 'mobile.png'), animations: 'disabled' });
 });
+
+test('onboarding: busca de CNPJ preenche nome e cidade da loja', async ({ page }) => {
+    await page.route('**/consulta/cnpj/*', (route) => route.fulfill({
+        json: { cnpj: '11.222.333/0001-81', razao_social: 'PADARIA DO CEDRO LTDA', nome_fantasia: 'Padaria do Cedro', situacao: 'ATIVA', municipio: 'NITEROI', uf: 'RJ', logradouro: 'RUA DAS FLORES' },
+    }));
+
+    await page.goto('/criar-conta');
+    await page.fill('#store_name', 'Loja CNPJ');
+    await page.fill('#name', 'Dono CNPJ');
+    await page.fill('#email', `cnpj.${Date.now()}@teste.local`);
+    await page.fill('#password', 'SenhaForte123!');
+    await page.fill('#password_confirmation', 'SenhaForte123!');
+    await page.fill('#pin', '4321');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/primeiros-passos/);
+
+    await page.fill('#ob_name', '');
+    await page.fill('#ob_city', '');
+    await page.fill('#ob_doc', '11222333000181');
+    await expect(page.locator('#ob_doc')).toHaveValue('11.222.333/0001-81');
+    await page.getByRole('button', { name: 'Buscar CNPJ' }).click();
+
+    await expect(page.locator('#ob_name')).toHaveValue('Padaria do Cedro');
+    await expect(page.locator('#ob_city')).toHaveValue('Niteroi');
+    await expect(page.locator('#ob_doc_status')).toContainText('PADARIA DO CEDRO LTDA — situação ativa — NITEROI/RJ');
+    await checkAxe(page, 'onboarding com consulta de CNPJ');
+});
