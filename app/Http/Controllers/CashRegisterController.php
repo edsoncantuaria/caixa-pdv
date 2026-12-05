@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Domain\Cash\CashRegisterService;
 use App\Domain\Exceptions\DomainException;
 use App\Domain\Support\Money;
+use App\Http\Requests\CashMovementRequest;
+use App\Http\Requests\CloseCashRegisterRequest;
+use App\Http\Requests\OpenCashRegisterRequest;
 use App\Models\CashRegister;
 use App\Models\SalePayment;
 use App\Models\User;
@@ -41,14 +44,11 @@ class CashRegisterController extends Controller
         ]);
     }
 
-    public function open(Request $request): RedirectResponse
+    public function open(OpenCashRegisterRequest $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $data = $request->validate([
-            'opening_float' => ['required', 'string', 'max:24'],
-            'notes' => ['nullable', 'string', 'max:240'],
-        ]);
+        $data = $request->validated();
 
         try {
             $cents = Money::parseToCents($data['opening_float']);
@@ -60,7 +60,7 @@ class CashRegisterController extends Controller
         }
     }
 
-    public function movement(Request $request): RedirectResponse
+    public function movement(CashMovementRequest $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -69,12 +69,7 @@ class CashRegisterController extends Controller
             return back()->withErrors(['movement' => 'Não há caixa aberto no momento.']);
         }
 
-        $data = $request->validate([
-            'type' => ['required', 'in:withdrawal,supply'],
-            'amount' => ['required', 'string', 'max:24'],
-            'reason' => ['required', 'string', 'max:200'],
-            'destination_or_origin' => ['nullable', 'string', 'max:120'],
-        ]);
+        $data = $request->validated();
 
         try {
             $cents = Money::parseToCents($data['amount']);
@@ -96,7 +91,7 @@ class CashRegisterController extends Controller
         }
     }
 
-    public function close(Request $request): RedirectResponse
+    public function close(CloseCashRegisterRequest $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -105,12 +100,7 @@ class CashRegisterController extends Controller
             return back()->withErrors(['close' => 'Não há caixa aberto para fechar.']);
         }
 
-        $data = $request->validate([
-            'counted' => ['required', 'array'],
-            'counted.*' => ['nullable', 'string', 'max:24'],
-            'difference_reason' => ['nullable', 'string', 'max:500'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         try {
             $countedCents = [];
