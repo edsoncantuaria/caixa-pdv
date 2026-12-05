@@ -16,6 +16,20 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductController extends Controller
 {
+    private const STORE_RULES = [
+        'name' => ['required', 'string', 'max:120'],
+        'variant' => ['nullable', 'string', 'max:80'],
+        'category_name' => ['nullable', 'string', 'max:80'],
+        'sku' => ['nullable', 'string', 'max:40'],
+        'barcode' => ['nullable', 'string', 'max:64'],
+        'price' => ['required', 'string', 'max:24'],
+        'cost' => ['nullable', 'string', 'max:24'],
+        'unit' => ['nullable', 'string', 'max:16'],
+        'stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+        'min_stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
+        'track_stock' => ['nullable', 'boolean'],
+    ];
+
     public function __construct(private readonly StockService $stock) {}
 
     public function index(Request $request): View
@@ -63,46 +77,46 @@ class ProductController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'variant' => ['nullable', 'string', 'max:80'],
-            'category_name' => ['nullable', 'string', 'max:80'],
-            'sku' => ['nullable', 'string', 'max:40'],
-            'barcode' => ['nullable', 'string', 'max:64'],
-            'price' => ['required', 'string', 'max:24'],
-            'cost' => ['nullable', 'string', 'max:24'],
-            'unit' => ['nullable', 'string', 'max:16'],
-            'stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'min_stock_qty' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'track_stock' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validate(self::STORE_RULES);
+        $categoryId = $this->categoryId($user, $data['category_name'] ?? null);
 
-        $categoryId = null;
-        if (! empty($data['category_name'])) {
-            $cat = Category::firstOrCreate(
-                ['store_id' => $user->store_id, 'name' => trim($data['category_name'])],
-                ['sort_order' => 10],
-            );
-            $categoryId = $cat->id;
-        }
-
-        Product::create([
-            'store_id' => $user->store_id,
-            'category_id' => $categoryId,
-            'name' => trim($data['name']),
-            'variant' => $data['variant'] ? trim($data['variant']) : null,
-            'sku' => $data['sku'] ? trim($data['sku']) : null,
-            'barcode' => $data['barcode'] ? trim($data['barcode']) : null,
-            'price_cents' => Money::parseToCents($data['price']),
-            'cost_cents' => ! empty($data['cost']) ? Money::parseToCents($data['cost']) : null,
-            'unit' => $data['unit'] ? trim($data['unit']) : 'un',
-            'stock_qty' => (int) $data['stock_qty'],
-            'min_stock_qty' => (int) $data['min_stock_qty'],
-            'track_stock' => $request->boolean('track_stock', true),
-            'is_active' => true,
-        ]);
+        Product::create($this->productPayload($user, $data, $categoryId, $request->boolean('track_stock', true)));
 
         return back()->with('toast', 'Produto cadastrado com sucesso.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function productPayload(User $user, array $data, ?int $categoryId, bool $trackStock): array
+    {
+        return [
+            'store_id' => $user->store_id,
+            'category_id' => $categoryId,
+            'name' => trim((string) $data['name']),
+            'variant' => $data['variant'] ? trim((string) $data['variant']) : null,
+            'sku' => $data['sku'] ? trim((string) $data['sku']) : null,
+            'barcode' => $data['barcode'] ? trim((string) $data['barcode']) : null,
+            'price_cents' => Money::parseToCents((string) $data['price']),
+            'cost_cents' => ! empty($data['cost']) ? Money::parseToCents((string) $data['cost']) : null,
+            'unit' => $data['unit'] ? trim((string) $data['unit']) : 'un',
+            'stock_qty' => (int) $data['stock_qty'],
+            'min_stock_qty' => (int) $data['min_stock_qty'],
+            'track_stock' => $trackStock,
+            'is_active' => true,
+        ];
+    }
+
+    private function categoryId(User $user, ?string $name): ?int
+    {
+        if (empty($name)) {
+            return null;
+        }
+
+        return Category::firstOrCreate(
+            ['store_id' => $user->store_id, 'name' => trim($name)],
+            ['sort_order' => 10],
+        )->id;
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -180,45 +194,62 @@ class ProductController extends Controller
         }
 
         $imported = 0;
-        $header = fgetcsv($handle, 0, ';');
-        if ($header !== false && count($header) === 1 && str_contains((string) $header[0], ',')) {
-            rewind($handle);
-            $delimiter = ',';
-            fgetcsv($handle, 0, $delimiter);
-        } else {
-            $delimiter = ';';
-        }
-
+        $delimiter = $this->csvDelimiter($handle);
         while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
-            if (count($row) < 2 || trim((string) $row[0]) === '') {
-                continue;
+            if ($this->importCsvRow($user, $row)) {
+                $imported++;
             }
-            $name = trim((string) $row[0]);
-            $price = Money::parseToCents((string) ($row[1] ?? '0'));
-            $qty = (int) ($row[2] ?? 0);
-            $min = (int) ($row[3] ?? 2);
-            $barcode = isset($row[4]) && trim((string) $row[4]) !== '' ? trim((string) $row[4]) : null;
-            $catName = isset($row[5]) && trim((string) $row[5]) !== '' ? trim((string) $row[5]) : 'Importados';
-
-            $cat = Category::firstOrCreate(['store_id' => $user->store_id, 'name' => $catName], ['sort_order' => 20]);
-
-            Product::create([
-                'store_id' => $user->store_id,
-                'category_id' => $cat->id,
-                'name' => mb_substr($name, 0, 120),
-                'barcode' => $barcode,
-                'price_cents' => max(0, $price),
-                'stock_qty' => max(0, $qty),
-                'min_stock_qty' => max(0, $min),
-                'track_stock' => true,
-                'is_active' => true,
-            ]);
-            $imported++;
         }
 
         fclose($handle);
 
         return back()->with('toast', "{$imported} produto(s) importado(s) do CSV.");
+    }
+
+    /**
+     * @param  resource  $handle
+     */
+    private function csvDelimiter($handle): string
+    {
+        $header = fgetcsv($handle, 0, ';');
+        if ($header !== false && count($header) === 1 && str_contains((string) $header[0], ',')) {
+            rewind($handle);
+            fgetcsv($handle, 0, ',');
+
+            return ',';
+        }
+
+        return ';';
+    }
+
+    /**
+     * @param  array<int, string|null>  $row
+     */
+    private function importCsvRow(User $user, array $row): bool
+    {
+        if (count($row) < 2 || trim((string) $row[0]) === '') {
+            return false;
+        }
+
+        $categoryName = isset($row[5]) && trim((string) $row[5]) !== '' ? trim((string) $row[5]) : 'Importados';
+        $category = Category::firstOrCreate(
+            ['store_id' => $user->store_id, 'name' => $categoryName],
+            ['sort_order' => 20],
+        );
+
+        Product::create([
+            'store_id' => $user->store_id,
+            'category_id' => $category->id,
+            'name' => mb_substr(trim((string) $row[0]), 0, 120),
+            'barcode' => isset($row[4]) && trim((string) $row[4]) !== '' ? trim((string) $row[4]) : null,
+            'price_cents' => max(0, Money::parseToCents((string) ($row[1] ?? '0'))),
+            'stock_qty' => max(0, (int) ($row[2] ?? 0)),
+            'min_stock_qty' => max(0, (int) ($row[3] ?? 2)),
+            'track_stock' => true,
+            'is_active' => true,
+        ]);
+
+        return true;
     }
 
     public function exportCsv(Request $request): StreamedResponse
