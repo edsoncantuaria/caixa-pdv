@@ -25,6 +25,8 @@ class SaleService
         private readonly CashRegisterService $cashRegisters,
         private readonly StockService $stock,
         private readonly AuditService $audit,
+        private readonly SaleItemResolver $itemResolver,
+        private readonly SalePaymentValidator $paymentValidator,
     ) {}
 
     /**
@@ -54,196 +56,177 @@ class SaleService
             throw new DomainException('O desconto não pode ser negativo.');
         }
 
-        return DB::transaction(function () use (
-            $store,
-            $operator,
-            $items,
-            $payments,
-            $discountCents,
-            $customerName,
-            $notes,
-            $clientUuid,
-            $syncedFromOffline,
-            $soldAt,
-            $ip
-        ) {
-            // Idempotência: se o mesmo client_uuid já foi processado, devolve a venda existente
-            if ($clientUuid !== null && $clientUuid !== '') {
-                $existing = Sale::query()
-                    ->where('store_id', $store->id)
-                    ->where('client_uuid', $clientUuid)
-                    ->with(['items', 'payments'])
-                    ->first();
+        $draft = new SaleDraft(
+            store: $store,
+            operator: $operator,
+            items: $items,
+            payments: $payments,
+            discountCents: $discountCents,
+            customerName: $customerName,
+            notes: $notes,
+            clientUuid: $clientUuid,
+            syncedFromOffline: $syncedFromOffline,
+            soldAt: $soldAt,
+            ip: $ip,
+        );
 
-                if ($existing !== null) {
-                    return $existing;
-                }
-            }
+        return DB::transaction(fn (): Sale => $this->persist($draft));
+    }
 
-            /** @var Store $lockedStore */
-            $lockedStore = Store::query()->whereKey($store->id)->lockForUpdate()->firstOrFail();
+    private function persist(SaleDraft $draft): Sale
+    {
+        $existing = $this->findIdempotentSale($draft);
+        if ($existing !== null) {
+            return $existing;
+        }
 
-            $register = $this->cashRegisters->activeForStore($lockedStore);
-            if ($register === null) {
-                throw new DomainException('Abra o caixa antes de registrar uma venda.');
-            }
+        [$lockedStore, $lockedRegister] = $this->lockStoreAndActiveRegister($draft->store);
+        $resolved = $this->itemResolver->resolve($lockedStore, $draft->items, $draft->syncedFromOffline);
+        if ($draft->discountCents > $resolved->subtotalCents) {
+            throw new DomainException('O desconto não pode ser maior que o subtotal da venda.');
+        }
 
-            /** @var CashRegister $lockedRegister */
-            $lockedRegister = CashRegister::query()->whereKey($register->id)->lockForUpdate()->firstOrFail();
-            if (! $lockedRegister->isOpen()) {
-                throw new DomainException('O caixa foi fechado. Abra um novo turno para vender.');
-            }
+        $totalCents = $resolved->subtotalCents - $draft->discountCents;
+        $summary = $this->paymentValidator->summarize($draft->payments, $totalCents);
 
-            $subtotalCents = 0;
-            $resolvedItems = [];
-            $stockConflict = false;
+        $sale = $this->createSaleRecord($draft, $lockedStore, $lockedRegister, $resolved, $totalCents, $summary);
+        $this->persistItems($sale, $resolved->items, $draft->operator, $draft->syncedFromOffline);
+        $this->persistPayments($sale, $draft->payments);
+        $this->finishCreatedSale($sale, $draft);
 
-            foreach ($items as $line) {
-                $qty = (int) $line['qty'];
-                if ($qty <= 0) {
-                    throw new DomainException('A quantidade de cada item deve ser maior que zero.');
-                }
+        return $sale;
+    }
 
-                $product = Product::query()
-                    ->where('store_id', $lockedStore->id)
-                    ->whereKey((int) $line['product_id'])
-                    ->lockForUpdate()
-                    ->first();
+    private function findIdempotentSale(SaleDraft $draft): ?Sale
+    {
+        if ($draft->clientUuid === null || $draft->clientUuid === '') {
+            return null;
+        }
 
-                if ($product === null) {
-                    throw new DomainException('Um dos produtos informados não foi encontrado.');
-                }
+        return Sale::query()
+            ->where('store_id', $draft->store->id)
+            ->where('client_uuid', $draft->clientUuid)
+            ->with(['items', 'payments'])
+            ->first();
+    }
 
-                if ($product->track_stock && $product->stock_qty < $qty) {
-                    if ($syncedFromOffline) {
-                        $stockConflict = true;
-                    } else {
-                        throw new DomainException("Estoque insuficiente para {$product->displayName()}. Disponível: {$product->stock_qty}.");
-                    }
-                }
+    /**
+     * @return array{0: Store, 1: CashRegister}
+     */
+    private function lockStoreAndActiveRegister(Store $store): array
+    {
+        /** @var Store $lockedStore */
+        $lockedStore = Store::query()->whereKey($store->id)->lockForUpdate()->firstOrFail();
 
-                $unitPrice = isset($line['unit_price_cents']) && $syncedFromOffline
-                    ? (int) $line['unit_price_cents']
-                    : $product->price_cents;
+        $register = $this->cashRegisters->activeForStore($lockedStore);
+        if ($register === null) {
+            throw new DomainException('Abra o caixa antes de registrar uma venda.');
+        }
 
-                $lineTotal = $unitPrice * $qty;
-                $subtotalCents += $lineTotal;
+        /** @var CashRegister $lockedRegister */
+        $lockedRegister = CashRegister::query()->whereKey($register->id)->lockForUpdate()->firstOrFail();
+        if (! $lockedRegister->isOpen()) {
+            throw new DomainException('O caixa foi fechado. Abra um novo turno para vender.');
+        }
 
-                $resolvedItems[] = [
-                    'product' => $product,
-                    'qty' => $qty,
-                    'unit_price_cents' => $unitPrice,
-                    'total_cents' => $lineTotal,
-                ];
-            }
+        return [$lockedStore, $lockedRegister];
+    }
 
-            if ($discountCents > $subtotalCents) {
-                throw new DomainException('O desconto não pode ser maior que o subtotal da venda.');
-            }
+    private function createSaleRecord(
+        SaleDraft $draft,
+        Store $store,
+        CashRegister $register,
+        ResolvedSaleItems $resolved,
+        int $totalCents,
+        SalePaymentSummary $summary,
+    ): Sale {
+        $receiptNumber = $store->next_receipt_number;
+        $store->increment('next_receipt_number');
 
-            $totalCents = $subtotalCents - $discountCents;
-            $paidCents = 0;
-            $cashPaidCents = 0;
+        return Sale::create([
+            'store_id' => $store->id,
+            'cash_register_id' => $register->id,
+            'user_id' => $draft->operator->id,
+            'receipt_number' => $receiptNumber,
+            'public_token' => Str::random(40),
+            'client_uuid' => $draft->clientUuid ?: (string) Str::uuid(),
+            'status' => Sale::STATUS_COMPLETED,
+            'subtotal_cents' => $resolved->subtotalCents,
+            'discount_cents' => $draft->discountCents,
+            'total_cents' => $totalCents,
+            'paid_cents' => $summary->paidCents,
+            'change_cents' => $summary->changeCents,
+            'customer_name' => $draft->customerName ? trim($draft->customerName) : null,
+            'notes' => $draft->notes ? trim($draft->notes) : null,
+            'synced_from_offline' => $draft->syncedFromOffline,
+            'stock_conflict' => $resolved->stockConflict,
+            'sold_at' => $draft->soldAt ?? now(),
+        ]);
+    }
 
-            foreach ($payments as $p) {
-                $method = (string) $p['method'];
-                $amount = (int) $p['amount_cents'];
-                if (! array_key_exists($method, SalePayment::METHODS)) {
-                    throw new DomainException("Forma de pagamento inválida: {$method}.");
-                }
-                if ($amount <= 0) {
-                    throw new DomainException('Todo pagamento informado deve ser maior que zero.');
-                }
-                $paidCents += $amount;
-                if ($method === SalePayment::METHOD_CASH) {
-                    $cashPaidCents += $amount;
-                }
-            }
+    /**
+     * @param  array<int, array{product:Product, qty:int, unit_price_cents:int, total_cents:int}>  $items
+     */
+    private function persistItems(Sale $sale, array $items, User $operator, bool $syncedFromOffline): void
+    {
+        foreach ($items as $resolved) {
+            /** @var Product $product */
+            $product = $resolved['product'];
 
-            if ($paidCents < $totalCents) {
-                throw new DomainException('O valor pago é menor que o total da venda.');
-            }
-
-            $changeCents = $paidCents - $totalCents;
-            if ($changeCents > $cashPaidCents) {
-                throw new DomainException('Troco só pode ser devolvido sobre a parcela paga em dinheiro.');
-            }
-
-            $receiptNumber = $lockedStore->next_receipt_number;
-            $lockedStore->increment('next_receipt_number');
-
-            $sale = Sale::create([
-                'store_id' => $lockedStore->id,
-                'cash_register_id' => $lockedRegister->id,
-                'user_id' => $operator->id,
-                'receipt_number' => $receiptNumber,
-                'public_token' => Str::random(40),
-                'client_uuid' => $clientUuid ?: (string) Str::uuid(),
-                'status' => Sale::STATUS_COMPLETED,
-                'subtotal_cents' => $subtotalCents,
-                'discount_cents' => $discountCents,
-                'total_cents' => $totalCents,
-                'paid_cents' => $paidCents,
-                'change_cents' => $changeCents,
-                'customer_name' => $customerName ? trim($customerName) : null,
-                'notes' => $notes ? trim($notes) : null,
-                'synced_from_offline' => $syncedFromOffline,
-                'stock_conflict' => $stockConflict,
-                'sold_at' => $soldAt ?? now(),
+            SaleItem::create([
+                'sale_id' => $sale->id,
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'product_variant' => $product->variant,
+                'unit_price_cents' => $resolved['unit_price_cents'],
+                'qty' => $resolved['qty'],
+                'total_cents' => $resolved['total_cents'],
             ]);
 
-            foreach ($resolvedItems as $ri) {
-                /** @var Product $product */
-                $product = $ri['product'];
-
-                SaleItem::create([
-                    'sale_id' => $sale->id,
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'product_variant' => $product->variant,
-                    'unit_price_cents' => $ri['unit_price_cents'],
-                    'qty' => $ri['qty'],
-                    'total_cents' => $ri['total_cents'],
-                ]);
-
-                if ($product->track_stock) {
-                    $this->stock->adjust(
-                        $product,
-                        $operator,
-                        'sale',
-                        $ri['qty'],
-                        "Venda {$sale->formattedCode()}",
-                        $sale,
-                        allowNegative: $syncedFromOffline,
-                    );
-                }
+            if ($product->track_stock) {
+                $this->stock->adjust(
+                    $product,
+                    $operator,
+                    'sale',
+                    $resolved['qty'],
+                    "Venda {$sale->formattedCode()}",
+                    $sale,
+                    allowNegative: $syncedFromOffline,
+                );
             }
+        }
+    }
 
-            foreach ($payments as $p) {
-                SalePayment::create([
-                    'sale_id' => $sale->id,
-                    'method' => $p['method'],
-                    'amount_cents' => (int) $p['amount_cents'],
-                    'provider' => $p['provider'] ?? 'manual',
-                    'provider_ref' => $p['provider_ref'] ?? null,
-                ]);
-            }
+    /**
+     * @param  array<int, array{method:string, amount_cents:int, provider?:string, provider_ref?:string}>  $payments
+     */
+    private function persistPayments(Sale $sale, array $payments): void
+    {
+        foreach ($payments as $payment) {
+            SalePayment::create([
+                'sale_id' => $sale->id,
+                'method' => $payment['method'],
+                'amount_cents' => (int) $payment['amount_cents'],
+                'provider' => $payment['provider'] ?? 'manual',
+                'provider_ref' => $payment['provider_ref'] ?? null,
+            ]);
+        }
+    }
 
-            $this->audit->log(
-                $lockedStore,
-                $operator,
-                'sale.created',
-                'sale',
-                $sale->id,
-                ['receipt_number' => $sale->receipt_number, 'total_cents' => $sale->total_cents, 'offline' => $syncedFromOffline],
-                $ip,
-            );
+    private function finishCreatedSale(Sale $sale, SaleDraft $draft): void
+    {
+        $this->audit->log(
+            $draft->store,
+            $draft->operator,
+            'sale.created',
+            'sale',
+            $sale->id,
+            ['receipt_number' => $sale->receipt_number, 'total_cents' => $sale->total_cents, 'offline' => $draft->syncedFromOffline],
+            $draft->ip,
+        );
 
-            $sale->load(['items', 'payments', 'operator']);
-            SaleCreated::dispatch($sale);
-
-            return $sale;
-        });
+        $sale->load(['items', 'payments', 'operator']);
+        SaleCreated::dispatch($sale);
     }
 
     public function cancel(Sale $sale, User $user, string $reason, ?string $ip = null): Sale
@@ -270,22 +253,7 @@ class SaleService
                 'cancel_reason' => trim($reason),
             ]);
 
-            foreach ($locked->items as $item) {
-                if ($item->product_id === null) {
-                    continue;
-                }
-                $product = Product::find($item->product_id);
-                if ($product !== null && $product->track_stock) {
-                    $this->stock->adjust(
-                        $product,
-                        $user,
-                        'cancel_return',
-                        $item->qty,
-                        "Estorno cancelamento {$locked->formattedCode()}",
-                        $locked,
-                    );
-                }
-            }
+            $this->returnItemsToStock($locked, $user);
 
             $this->audit->log(
                 $locked->store_id,
@@ -301,6 +269,27 @@ class SaleService
 
             return $locked->fresh(['items', 'payments']);
         });
+    }
+
+    private function returnItemsToStock(Sale $sale, User $user): void
+    {
+        foreach ($sale->items as $item) {
+            if ($item->product_id === null) {
+                continue;
+            }
+
+            $product = Product::find($item->product_id);
+            if ($product !== null && $product->track_stock) {
+                $this->stock->adjust(
+                    $product,
+                    $user,
+                    'cancel_return',
+                    $item->qty,
+                    "Estorno cancelamento {$sale->formattedCode()}",
+                    $sale,
+                );
+            }
+        }
     }
 
     public function recordReprint(Sale $sale, User $user, ?string $ip = null): Sale
