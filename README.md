@@ -57,6 +57,20 @@ curl -s http://localhost:8000/health
 
 Demo credential (local/seed only, never shown in the UI): `dono@exemplo.test` / `SenhaForte123!`.
 
+## What it validates
+
+| Rule | Covered by |
+| --- | --- |
+| NF-e / NFC-e XML parsing with and without the `nfeProc` envelope; items without GTIN; `DOCTYPE` rejected; truncated XML and files over 1 MB rejected with a clear message | `tests/Unit/NfeParserTest.php` |
+| NF-e access key: check digit, wrong length, sum mismatch and fractional quantity warnings | `tests/Unit/NfeParserTest.php` |
+| NF-e import preview links by EAN, SKU and name; apply creates stock, updates cost and records history; the same key cannot be imported twice; zero quantity is ignored; no cross-store access | `tests/Feature/NfeImportTest.php` |
+| CNPJ and CPF check digits | `tests/Unit/CnpjTest.php` |
+| Cash register lifecycle: mixed payment, cancellation, closing with difference, idempotent sale, low stock, immutable close | `tests/Feature/CashAndSalesTest.php` |
+| Cash close counting: unset method uses the expected value, counted values create a difference, negative counts are rejected | `tests/Unit/CashCloseCounterTest.php` |
+| Pix BR Code CRC16 against the standard vector; BRL money in cents; six-digit TOTP; ESC/POS drawer kick | `tests/Unit/DomainSupportTest.php` |
+| API v1: scopes, idempotent sale, signed webhook delivery, health and OpenAPI | `tests/Feature/ApiAndWebhookTest.php` |
+| A user without permission gets 403 on import; password reset flow | `tests/Feature/NfeImportTest.php`, `tests/Feature/PasswordResetTest.php` |
+
 ## How to test
 
 ```sh
