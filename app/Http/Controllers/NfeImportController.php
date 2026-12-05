@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Audit\AuditService;
 use App\Domain\Exceptions\DomainException;
+use App\Domain\Nfe\NfeImportApplier;
 use App\Domain\Nfe\NfeImportMapper;
 use App\Domain\Nfe\NfeParser;
 use App\Domain\Nfe\NfeValidator;
-use App\Domain\Stock\StockService;
-use App\Domain\Support\Money;
 use App\Http\Requests\PreviewNfeRequest;
 use App\Models\NfeImport;
-use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,9 +23,8 @@ class NfeImportController extends Controller
     public function __construct(
         private readonly NfeParser $parser,
         private readonly NfeValidator $validator,
-        private readonly StockService $stock,
-        private readonly AuditService $audit,
         private readonly NfeImportMapper $mapper,
+        private readonly NfeImportApplier $applier,
     ) {}
 
     public function create(): View
@@ -136,131 +131,15 @@ class NfeImportController extends Controller
             return back()->withErrors(['nfe' => 'Nenhum item foi enviado para importação.'])->withInput();
         }
 
-        $products = $user->store->products()->get()->keyBy('id');
-        $created = 0;
-        $updated = 0;
-        $ignored = 0;
-
         try {
-            DB::transaction(function () use ($nfe, $lines, $user, $products, $request, &$created, &$updated, &$ignored) {
-                $lockedExisting = NfeImport::query()->where('store_id', $user->store_id)->where('access_key', $nfe->accessKey)->lockForUpdate()->first();
-                if ($lockedExisting) {
-                    throw new DomainException("Esta NF-e (chave {$nfe->accessKeyFormatted()}) já foi importada em {$lockedExisting->imported_at->format('d/m/Y H:i')}.");
-                }
-
-                foreach ($nfe->items as $index => $item) {
-                    $line = is_array($lines[$index] ?? null) ? $lines[$index] : [];
-                    $action = (string) ($line['action'] ?? 'ignore');
-                    $qty = max(0, (int) ($line['qty'] ?? $item->quantityAsInt()));
-                    if ($action === 'ignore' || $qty === 0) {
-                        $ignored++;
-
-                        continue;
-                    }
-
-                    $costCents = $this->mapper->resolveCostCents($line, $item);
-                    $reason = $this->mapper->movementReason($nfe);
-
-                    if ($action === 'existing') {
-                        $productId = (int) ($line['product_id'] ?? 0);
-                        /** @var Product|null $product */
-                        $product = $products->get($productId);
-                        if (! $product || (int) $product->store_id !== (int) $user->store_id) {
-                            throw new DomainException("Selecione um produto válido para o item {$item->line}: {$item->name}.");
-                        }
-                        $this->stock->adjust($product, $user, 'in', $qty, $reason);
-                        $product->refresh();
-                        $product->cost_cents = $costCents;
-                        $product->save();
-                        $updated++;
-
-                        continue;
-                    }
-
-                    if ($action === 'create') {
-                        $sellPriceRaw = (string) ($line['sell_price'] ?? '');
-                        if (trim($sellPriceRaw) === '') {
-                            throw new DomainException("Informe o preço de venda do novo produto \"{$item->name}\".");
-                        }
-                        $sellPriceCents = Money::parseToCents($sellPriceRaw);
-                        if ($sellPriceCents <= 0) {
-                            throw new DomainException("O preço de venda do novo produto \"{$item->name}\" deve ser maior que zero.");
-                        }
-
-                        $product = Product::create([
-                            'store_id' => $user->store_id,
-                            'category_id' => $this->mapper->resolveCategoryId($user, $line),
-                            'name' => mb_substr(trim($item->name), 0, 120),
-                            'variant' => null,
-                            'sku' => $item->code !== '' ? mb_substr($item->code, 0, 40) : null,
-                            'barcode' => $item->barcode,
-                            'price_cents' => $sellPriceCents,
-                            'cost_cents' => $costCents,
-                            'unit' => mb_substr($this->mapper->normalizeUnit($item->unit), 0, 16),
-                            'stock_qty' => 0,
-                            'min_stock_qty' => 0,
-                            'track_stock' => true,
-                            'is_active' => true,
-                        ]);
-                        $this->stock->adjust($product, $user, 'in', $qty, $reason);
-                        $product->refresh();
-                        $product->cost_cents = $costCents;
-                        $product->save();
-                        $products->put($product->id, $product);
-                        $created++;
-
-                        continue;
-                    }
-
-                    $ignored++;
-                }
-
-                if (($created + $updated) === 0) {
-                    throw new DomainException('Nenhum item foi selecionado para entrada. Escolha ao menos um item para criar ou somar ao estoque.');
-                }
-
-                $import = NfeImport::create([
-                    'store_id' => $user->store_id,
-                    'user_id' => $user->id,
-                    'access_key' => $nfe->accessKey,
-                    'number' => $nfe->number,
-                    'series' => $nfe->series,
-                    'issuer_name' => mb_substr($nfe->issuer->name, 0, 200),
-                    'issuer_document' => $nfe->issuer->document(),
-                    'total_cents' => $nfe->totals->totalCents,
-                    'items_count' => $created + $updated,
-                    'imported_at' => now(),
-                ]);
-
-                $this->audit->log($user->store, $user, 'nfe.imported', 'nfe_import', $import->id, [
-                    'access_key' => $nfe->accessKey,
-                    'number' => $nfe->number,
-                    'series' => $nfe->series,
-                    'issuer' => $nfe->issuer->name,
-                    'total_cents' => $nfe->totals->totalCents,
-                    'items_created' => $created,
-                    'items_updated' => $updated,
-                    'items_ignored' => $ignored,
-                ], $request->ip());
-            });
+            $outcome = $this->applier->apply($user, $nfe, $lines, $request->ip());
         } catch (DomainException|\InvalidArgumentException $e) {
             return back()->withErrors(['nfe' => $e->getMessage()])->withInput();
         }
 
         $request->session()->forget(self::SESSION_KEY);
 
-        $parts = [];
-        if ($created > 0) {
-            $parts[] = $created.' '.($created === 1 ? 'produto criado' : 'produtos criados');
-        }
-        if ($updated > 0) {
-            $parts[] = $updated.' '.($updated === 1 ? 'produto atualizado' : 'produtos atualizados');
-        }
-        if ($ignored > 0) {
-            $parts[] = $ignored.' '.($ignored === 1 ? 'item ignorado' : 'itens ignorados');
-        }
-
-        return redirect()->route('nfe.history')->with('toast', 'Entrada por NF-e concluída: '.implode(', ', $parts).'.');
+        return redirect()->route('nfe.history')->with('toast', 'Entrada por NF-e concluída: '.$outcome->summary().'.');
     }
 
     public function history(Request $request): View
