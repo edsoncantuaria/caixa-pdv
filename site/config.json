@@ -1,0 +1,9 @@
+{
+  "product": "Point Of Sale (P.O.S.)",
+  "plans": {
+    "status": "pilot",
+    "note": "Preço não publicado nesta vitrine. Projeto em piloto — contratação sob consulta.",
+    "contact_url": "https://edsondev.com.br",
+    "demo_url": "/criar-conta"
+  }
+}
