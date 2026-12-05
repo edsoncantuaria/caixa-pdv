@@ -9,7 +9,14 @@
         "tokens:check": "node scripts/gen-tokens.mjs --check",
         "logo": "node scripts/gen-logo.mjs",
         "copy:check": "node scripts/check-copy.mjs",
-        "check": "npm run tokens:check && npm run copy:check"
+        "lint": "composer lint",
+        "format": "composer format",
+        "format:check": "composer format:check",
+        "typecheck": "composer typecheck",
+        "test": "php artisan test",
+        "test:e2e": "npx playwright test",
+        "screenshots": "npx playwright test e2e/screenshots.spec.ts",
+        "check": "npm run tokens:check && npm run copy:check && npm run build && composer check && npm run test:e2e"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",

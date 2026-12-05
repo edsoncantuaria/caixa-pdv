@@ -1,0 +1,29 @@
+name: Feature request
+description: Sugestão de melhoria
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva o problema de uso real, não só a solução. Português ou inglês.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: O que você gostaria de ver?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Como você contorna isso hoje?
+    validations:
+      required: false

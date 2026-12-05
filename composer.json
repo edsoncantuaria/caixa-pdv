@@ -51,6 +51,24 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "lint": [
+            "vendor/bin/pint --test"
+        ],
+        "format": [
+            "vendor/bin/pint"
+        ],
+        "format:check": [
+            "vendor/bin/pint --test"
+        ],
+        "typecheck": [
+            "vendor/bin/phpstan analyse --memory-limit=512M"
+        ],
+        "check": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "vendor/bin/pint --test",
+            "vendor/bin/phpstan analyse --memory-limit=512M",
+            "@php artisan test"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
