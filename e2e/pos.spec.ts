@@ -186,6 +186,8 @@ test('onboarding: busca de CNPJ preenche nome e cidade da loja', async ({ page }
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL(/\/primeiros-passos/);
 
+    // Espera o Alpine inicializar o campo antes de digitar: sem isso a máscara às vezes não roda a tempo.
+    await page.waitForFunction(() => Boolean(document.querySelector('#ob_doc')?.closest('[x-data]')?.hasOwnProperty('_x_dataStack')));
     await page.fill('#ob_name', '');
     await page.fill('#ob_city', '');
     await page.fill('#ob_doc', '11222333000181');
