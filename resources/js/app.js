@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { createCashCloseForm } from './cash/close-form';
 import { documentField } from './components/document-field';
 import { landingTape } from './components/landing-tape';
 import { confirmAction, registerConfirmSubmitHandler } from './lib/confirm';
@@ -16,6 +17,7 @@ window.posConfirm = confirmAction;
 posTheme.init();
 
 Alpine.data('posTerminal', createPosTerminal);
+Alpine.data('cashCloseForm', createCashCloseForm);
 Alpine.data('landingTape', landingTape);
 Alpine.data('documentField', documentField);
 
