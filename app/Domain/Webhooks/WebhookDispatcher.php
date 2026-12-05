@@ -5,6 +5,7 @@ namespace App\Domain\Webhooks;
 use App\Jobs\DeliverWebhookJob;
 use App\Models\Webhook;
 use App\Models\WebhookDelivery;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -74,39 +75,72 @@ class WebhookDispatcher
         $attempts = $delivery->attempts + 1;
 
         try {
-            $response = Http::timeout((int) config('pos.webhooks.timeout_seconds', 5))
-                ->withHeaders([
-                    'Content-Type' => 'application/json',
-                    'User-Agent' => 'PointOfSale-Webhook/'.config('pos.version', '0.2.0'),
-                    'X-POS-Event' => $delivery->event_name,
-                    'X-POS-Delivery' => $delivery->event_id,
-                    'X-POS-Signature' => $signature,
-                ])
-                ->withBody($rawBody, 'application/json')
-                ->post($webhook->url);
-
-            $ok = $response->successful();
-            $maxAttempts = (int) config('pos.webhooks.max_attempts', 3);
-
-            $delivery->update([
-                'attempts' => $attempts,
-                'http_status' => $response->status(),
-                'response_body' => Str::limit($response->body(), 1000),
-                'status' => $ok ? 'delivered' : ($attempts >= $maxAttempts ? 'failed' : 'pending'),
-                'delivered_at' => $ok ? now() : null,
-                'last_error' => $ok ? null : "HTTP {$response->status()}",
-                'next_retry_at' => (! $ok && $attempts < $maxAttempts) ? now()->addSeconds(15 * (2 ** ($attempts - 1))) : null,
-            ]);
+            $response = $this->send($webhook, $delivery, $rawBody, $signature);
+            $this->recordResponse($delivery, $response->successful(), $response->status(), $response->body(), $attempts);
         } catch (Throwable $e) {
-            $maxAttempts = (int) config('pos.webhooks.max_attempts', 3);
-            $delivery->update([
-                'attempts' => $attempts,
-                'status' => $attempts >= $maxAttempts ? 'failed' : 'pending',
-                'last_error' => Str::limit($e->getMessage(), 500),
-                'next_retry_at' => $attempts < $maxAttempts ? now()->addSeconds(15 * (2 ** ($attempts - 1))) : null,
-            ]);
+            $this->recordTransportFailure($delivery, $attempts, $e);
         }
 
         return $delivery->fresh();
+    }
+
+    private function send(
+        Webhook $webhook,
+        WebhookDelivery $delivery,
+        string $rawBody,
+        string $signature,
+    ): Response {
+        return Http::timeout((int) config('pos.webhooks.timeout_seconds', 5))
+            ->withHeaders([
+                'Content-Type' => 'application/json',
+                'User-Agent' => 'PointOfSale-Webhook/'.config('pos.version', '0.2.0'),
+                'X-POS-Event' => $delivery->event_name,
+                'X-POS-Delivery' => $delivery->event_id,
+                'X-POS-Signature' => $signature,
+            ])
+            ->withBody($rawBody, 'application/json')
+            ->post($webhook->url);
+    }
+
+    private function recordResponse(
+        WebhookDelivery $delivery,
+        bool $ok,
+        int $status,
+        string $body,
+        int $attempts,
+    ): void {
+        $maxAttempts = $this->maxAttempts();
+
+        $delivery->update([
+            'attempts' => $attempts,
+            'http_status' => $status,
+            'response_body' => Str::limit($body, 1000),
+            'status' => $ok ? 'delivered' : ($attempts >= $maxAttempts ? 'failed' : 'pending'),
+            'delivered_at' => $ok ? now() : null,
+            'last_error' => $ok ? null : "HTTP {$status}",
+            'next_retry_at' => (! $ok && $attempts < $maxAttempts) ? now()->addSeconds($this->retryDelaySeconds($attempts)) : null,
+        ]);
+    }
+
+    private function recordTransportFailure(WebhookDelivery $delivery, int $attempts, Throwable $e): void
+    {
+        $maxAttempts = $this->maxAttempts();
+
+        $delivery->update([
+            'attempts' => $attempts,
+            'status' => $attempts >= $maxAttempts ? 'failed' : 'pending',
+            'last_error' => Str::limit($e->getMessage(), 500),
+            'next_retry_at' => $attempts < $maxAttempts ? now()->addSeconds($this->retryDelaySeconds($attempts)) : null,
+        ]);
+    }
+
+    private function maxAttempts(): int
+    {
+        return (int) config('pos.webhooks.max_attempts', 3);
+    }
+
+    private function retryDelaySeconds(int $attempts): int
+    {
+        return 15 * (2 ** ($attempts - 1));
     }
 }
