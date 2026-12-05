@@ -21,48 +21,14 @@ class EscPosDriver implements PrinterDriver
         $sep = str_repeat('-', $cols);
 
         $lines = [
-            $this->center(mb_strtoupper($sale->store->name), $cols),
-            $sale->store->document ? $this->center($sale->store->document, $cols) : null,
-            $this->center($sale->store->city, $cols),
-            $sep,
-            "RECIBO {$sale->formattedCode()}".($sale->reprint_count > 0 ? " (REIMP #{$sale->reprint_count})" : ''),
-            'DATA: '.Carbon::parse($sale->sold_at)->timezone((string) config('pos.timezone'))->format('d/m/Y H:i'),
-            'OPERADOR: '.($sale->operator->name ?? '-'),
-            $sale->customer_name ? 'CLIENTE: '.$sale->customer_name : null,
-            $sep,
+            ...$this->headerLines($sale, $cols, $sep),
+            ...$this->itemLines($sale, $cols, $sep),
+            ...$this->totalLines($sale, $cols, $sep),
+            ...$this->paymentLines($sale, $cols, $sep),
+            ...$this->footerLines($sale, $cols),
         ];
 
-        foreach ($sale->items as $item) {
-            $name = $item->product_variant ? "{$item->product_name} ({$item->product_variant})" : $item->product_name;
-            $lines[] = mb_substr($name, 0, $cols);
-            $left = "  {$item->qty}x ".Money::format($item->unit_price_cents);
-            $right = Money::format($item->total_cents);
-            $lines[] = $this->lr($left, $right, $cols);
-        }
-
-        $lines[] = $sep;
-        $lines[] = $this->lr('SUBTOTAL', Money::format($sale->subtotal_cents), $cols);
-        if ($sale->discount_cents > 0) {
-            $lines[] = $this->lr('DESCONTO', '-'.Money::format($sale->discount_cents), $cols);
-        }
-        $lines[] = $this->lr('TOTAL', Money::format($sale->total_cents), $cols);
-        $lines[] = $sep;
-
-        foreach ($sale->payments as $p) {
-            $lines[] = $this->lr($p->methodLabel(), Money::format($p->amount_cents), $cols);
-        }
-        if ($sale->change_cents > 0) {
-            $lines[] = $this->lr('TROCO', Money::format($sale->change_cents), $cols);
-        }
-
-        $lines[] = $sep;
-        $lines[] = $this->center('COMPROVANTE INTERNO DE VENDA', $cols);
-        $lines[] = $this->center('NAO E DOCUMENTO FISCAL', $cols);
-        if ($sale->store->receipt_footer) {
-            $lines[] = $this->center($sale->store->receipt_footer, $cols);
-        }
-
-        $text = implode("\n", array_values(array_filter($lines, fn ($l) => $l !== null)))."\n\n\n";
+        $text = implode("\n", array_values(array_filter($lines, fn ($line) => $line !== null)))."\n\n\n";
         $ascii = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text) ?: $text;
 
         // ESC @ (init) + text + GS V B 0 (partial cut)
@@ -74,6 +40,99 @@ class EscPosDriver implements PrinterDriver
             'escpos_base64' => base64_encode($bytes),
             'preview_text' => $text,
         ];
+    }
+
+    /**
+     * @return array<int, string|null>
+     */
+    private function headerLines(Sale $sale, int $cols, string $sep): array
+    {
+        $receipt = "RECIBO {$sale->formattedCode()}".($sale->reprint_count > 0 ? " (REIMP #{$sale->reprint_count})" : '');
+
+        return [
+            $this->center(mb_strtoupper($sale->store->name), $cols),
+            $sale->store->document ? $this->center($sale->store->document, $cols) : null,
+            $this->center($sale->store->city, $cols),
+            $sep,
+            $receipt,
+            'DATA: '.Carbon::parse($sale->sold_at)->timezone((string) config('pos.timezone'))->format('d/m/Y H:i'),
+            'OPERADOR: '.($sale->operator->name ?? '-'),
+            $sale->customer_name ? 'CLIENTE: '.$sale->customer_name : null,
+            $sep,
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function itemLines(Sale $sale, int $cols, string $sep): array
+    {
+        $lines = [];
+        foreach ($sale->items as $item) {
+            $name = $item->product_variant ? "{$item->product_name} ({$item->product_variant})" : $item->product_name;
+            $lines[] = mb_substr($name, 0, $cols);
+            $left = "  {$item->qty}x ".Money::format($item->unit_price_cents);
+            $lines[] = $this->lr($left, Money::format($item->total_cents), $cols);
+        }
+
+        $lines[] = $sep;
+
+        return $lines;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function totalLines(Sale $sale, int $cols, string $sep): array
+    {
+        $lines = [
+            $this->lr('SUBTOTAL', Money::format($sale->subtotal_cents), $cols),
+        ];
+
+        if ($sale->discount_cents > 0) {
+            $lines[] = $this->lr('DESCONTO', '-'.Money::format($sale->discount_cents), $cols);
+        }
+
+        $lines[] = $this->lr('TOTAL', Money::format($sale->total_cents), $cols);
+        $lines[] = $sep;
+
+        return $lines;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function paymentLines(Sale $sale, int $cols, string $sep): array
+    {
+        $lines = [];
+        foreach ($sale->payments as $payment) {
+            $lines[] = $this->lr($payment->methodLabel(), Money::format($payment->amount_cents), $cols);
+        }
+
+        if ($sale->change_cents > 0) {
+            $lines[] = $this->lr('TROCO', Money::format($sale->change_cents), $cols);
+        }
+
+        $lines[] = $sep;
+
+        return $lines;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function footerLines(Sale $sale, int $cols): array
+    {
+        $lines = [
+            $this->center('COMPROVANTE INTERNO DE VENDA', $cols),
+            $this->center('NAO E DOCUMENTO FISCAL', $cols),
+        ];
+
+        if ($sale->store->receipt_footer) {
+            $lines[] = $this->center($sale->store->receipt_footer, $cols);
+        }
+
+        return $lines;
     }
 
     public function drawerKickCommand(): string
