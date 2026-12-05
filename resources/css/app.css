@@ -157,3 +157,45 @@
         scroll-behavior: smooth;
     }
 }
+
+/* Revelar ao rolar (assinatura da landing): respeita movimento reduzido */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 500ms ease, transform 500ms ease;
+}
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+/* Assinatura "fita imprimindo": a fita desce ao entrar na tela */
+[data-reveal="tape-print"] {
+    transform: translateY(-12px);
+    clip-path: inset(0 0 100% 0);
+    transition: opacity 600ms ease, transform 600ms ease, clip-path 700ms ease;
+}
+[data-reveal="tape-print"].is-visible {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal="tape-print"] {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+    }
+}
+
+/* Assinatura do hero: "fita imprimindo" (roda uma vez ao carregar) */
+@keyframes tape-print-in {
+    from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-8px); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+.hero-tape-print {
+    animation: tape-print-in 700ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-tape-print { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}

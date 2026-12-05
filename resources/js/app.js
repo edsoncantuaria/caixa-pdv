@@ -580,3 +580,24 @@ document.addEventListener('submit', async (e) => {
         form.submit();
     }
 });
+
+// Revelação ao rolar (landing): respeita prefers-reduced-motion.
+const initRevealOnScroll = () => {
+    const items = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (items.length === 0) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+        items.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+    items.forEach((el) => io.observe(el));
+};
+document.addEventListener('DOMContentLoaded', initRevealOnScroll);

@@ -133,6 +133,14 @@ return [
         'note' => 'The first-steps guide takes you from one step to the next.',
     ],
 
+    'planos' => [
+        'title' => 'How to get it',
+        'text' => 'P.O.S. is in pilot. No public price is made up here: pricing and format (self-hosted use, setup, adjustments) are agreed on request.',
+        'primary' => 'Talk to Edson',
+        'secondary' => 'Try the demo',
+        'note' => 'Plan config in site/config.json (no published price).',
+    ],
+
     'footer' => [
         'text' => 'The screens on this page are real screenshots of the system with sample data.',
         'license' => 'Open source, MIT license.',

@@ -133,6 +133,14 @@ return [
         'note' => 'O guia de primeiros passos leva você de um passo ao outro.',
     ],
 
+    'planos' => [
+        'title' => 'Como contratar',
+        'text' => 'O P.O.S. está em piloto. Não há preço público inventado aqui: o valor e o formato (uso próprio, implantação, ajuste) são combinados por consulta.',
+        'primary' => 'Falar com o Edson',
+        'secondary' => 'Testar a demonstração',
+        'note' => 'Configuração de planos em site/config.json (sem preço publicado).',
+    ],
+
     'footer' => [
         'text' => 'As telas desta página são capturas reais do sistema com dados de exemplo.',
         'license' => 'Código aberto, licença MIT.',
