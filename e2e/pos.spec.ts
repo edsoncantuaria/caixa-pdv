@@ -84,7 +84,6 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
     // Esperado dinheiro = 100 + (20 - 6) - 20 = 94,00; informar 90,00 (-4,00) com justificativa
     await page.locator('input[name="counted[cash]"]').fill('90,00');
     await page.fill('#difference_reason', 'Diferença de R$ 4,00 conferida no teste e2e');
-    console.log('DBG', JSON.stringify(await page.evaluate(() => { const f = document.querySelector('form[action*="fechar"]') as any; const d = (window as any).Alpine.$data(f); return { exp: d.exp, counted: JSON.parse(JSON.stringify(d.counted)), tot: d.totalDiff, input: (document.querySelector('input[name="counted[cash]"]') as HTMLInputElement).value }; })));
     await page.click('button:has-text("Fechar e travar caixa")');
     await expect(page.getByRole('alertdialog')).toContainText('Há diferença de');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Fechar caixa' }).click();
