@@ -25,39 +25,57 @@ class SaleCancellationService
         }
 
         return DB::transaction(function () use ($sale, $user, $reason, $ip) {
-            /** @var Sale $locked */
-            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with(['items', 'cashRegister'])->firstOrFail();
-
-            if ($locked->isCancelled()) {
-                throw new DomainException('Esta venda já está cancelada.');
-            }
-            if (! $locked->cashRegister->isOpen()) {
-                throw new DomainException('Não é possível cancelar uma venda de um caixa já fechado.');
-            }
-
-            $locked->update([
-                'status' => Sale::STATUS_CANCELLED,
-                'cancelled_at' => now(),
-                'cancelled_by' => $user->id,
-                'cancel_reason' => trim($reason),
-            ]);
-
+            $locked = $this->lockSale($sale);
+            $this->guardCancellable($locked);
+            $this->markAsCancelled($locked, $user, $reason);
             $this->returnItemsToStock($locked, $user);
-
-            $this->audit->log(
-                $locked->store_id,
-                $user,
-                'sale.cancelled',
-                'sale',
-                $locked->id,
-                ['receipt_number' => $locked->receipt_number, 'reason' => trim($reason)],
-                $ip,
-            );
+            $this->auditCancellation($locked, $user, $reason, $ip);
 
             SaleCancelled::dispatch($locked->fresh(['items', 'payments']));
 
             return $locked->fresh(['items', 'payments']);
         });
+    }
+
+    private function lockSale(Sale $sale): Sale
+    {
+        /** @var Sale $locked */
+        $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with(['items', 'cashRegister'])->firstOrFail();
+
+        return $locked;
+    }
+
+    private function guardCancellable(Sale $sale): void
+    {
+        if ($sale->isCancelled()) {
+            throw new DomainException('Esta venda já está cancelada.');
+        }
+        if (! $sale->cashRegister->isOpen()) {
+            throw new DomainException('Não é possível cancelar uma venda de um caixa já fechado.');
+        }
+    }
+
+    private function markAsCancelled(Sale $sale, User $user, string $reason): void
+    {
+        $sale->update([
+            'status' => Sale::STATUS_CANCELLED,
+            'cancelled_at' => now(),
+            'cancelled_by' => $user->id,
+            'cancel_reason' => trim($reason),
+        ]);
+    }
+
+    private function auditCancellation(Sale $sale, User $user, string $reason, ?string $ip): void
+    {
+        $this->audit->log(
+            $sale->store_id,
+            $user,
+            'sale.cancelled',
+            'sale',
+            $sale->id,
+            ['receipt_number' => $sale->receipt_number, 'reason' => trim($reason)],
+            $ip,
+        );
     }
 
     private function returnItemsToStock(Sale $sale, User $user): void
