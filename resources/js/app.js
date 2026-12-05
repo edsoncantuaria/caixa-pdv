@@ -493,50 +493,28 @@ Alpine.data('posTerminal', (config) => ({
     },
 }));
 
-// Balcão interativo de exemplo na landing page (100% local, nada é enviado)
-Alpine.data('landingCounter', () => ({
-    catalog: [
-        { id: 1, name: 'Café coado 200 ml', price: 650 },
-        { id: 2, name: 'Pão de queijo grande', price: 700 },
-        { id: 3, name: 'Suco natural laranja', price: 1150 },
-        { id: 4, name: 'Sanduíche natural', price: 1600 },
-    ],
-    cart: [
-        { id: 1, name: 'Café coado 200 ml', price: 650, qty: 2 },
-        { id: 2, name: 'Pão de queijo grande', price: 700, qty: 1 },
-    ],
-    method: 'cash',
-    receivedCents: 3000,
-    receiptIssued: false,
-
-    add(item) {
-        this.receiptIssued = false;
-        const found = this.cart.find((i) => i.id === item.id);
-        if (found) found.qty += 1;
-        else this.cart.push({ ...item, qty: 1 });
-        if (this.receivedCents < this.totalCents) {
-            this.receivedCents = Math.ceil(this.totalCents / 1000) * 1000;
-        }
-    },
-
-    dec(idx) {
-        this.receiptIssued = false;
-        if (this.cart[idx].qty <= 1) this.cart.splice(idx, 1);
-        else this.cart[idx].qty -= 1;
-    },
-
-    clear() {
-        this.cart = [];
-        this.receiptIssued = false;
-    },
-
-    get totalCents() {
-        return this.cart.reduce((s, i) => s + i.price * i.qty, 0);
-    },
-
-    get changeCents() {
-        if (this.method !== 'cash' || this.totalCents === 0) return 0;
-        return Math.max(0, this.receivedCents - this.totalCents);
+// Fita lateral da landing: índice das seções que destaca a seção visível (navegação real, sem efeito decorativo)
+Alpine.data('landingTape', () => ({
+    current: '',
+    init() {
+        const sections = [...document.querySelectorAll('[data-tape-section]')];
+        if (sections.length === 0) return;
+        this.current = sections[0].id;
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const line = window.innerHeight * 0.4;
+            let active = sections[0].id;
+            sections.forEach((s) => {
+                if (s.getBoundingClientRect().top <= line) active = s.id;
+            });
+            this.current = active;
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
+        window.addEventListener('resize', update, { passive: true });
+        update();
     },
 }));
 

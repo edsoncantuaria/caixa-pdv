@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Point Of Sale (P.O.S.): PDV em Laravel com abertura e fechamento de caixa, estoque simples, recibo térmico e PDF, Pix BR Code e API plugável.">
+    <meta name="description" content="@yield('description', 'Point Of Sale (P.O.S.): PDV em Laravel com abertura e fechamento de caixa, estoque simples, recibo térmico e PDF, Pix BR Code e API plugável.')">
     <meta name="theme-color" content="#C43E1C">
     <title>@yield('title', 'Point Of Sale · P.O.S.')</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/manifest.webmanifest">
+    @stack('head')
     <script>
         if (localStorage.getItem('pos_theme') === 'dark' || (!localStorage.getItem('pos_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');

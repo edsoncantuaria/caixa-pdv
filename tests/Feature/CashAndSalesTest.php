@@ -182,4 +182,15 @@ class CashAndSalesTest extends TestCase
         $this->expectException(DomainException::class);
         $cash->recordMovement($closed, $owner, 'supply', 1000, 'Tarde demais');
     }
+
+    public function test_pix_qr_do_pdv_funciona_sem_referencia_no_corpo(): void
+    {
+        [$store, $owner] = $this->createStoreWithUsers();
+        $store->update(['pix_key' => 'loja@exemplo.test', 'pix_merchant_name' => 'LOJA TESTE']);
+
+        $response = $this->actingAs($owner)->postJson(route('pos.pix'), ['amount_cents' => 3250]);
+
+        $response->assertOk()->assertJsonPath('status', 'awaiting_manual_confirmation');
+        $this->assertStringContainsString('540532.50', $response->json('payload'));
+    }
 }

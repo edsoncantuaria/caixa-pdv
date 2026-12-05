@@ -106,3 +106,54 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z'/%3E%3C/svg%3E") repeat-x 0 0 / 12px 8px;
 }
 [x-cloak] { display: none !important; }
+
+/* Landing: borda de fita rasgada entre seções (a cor vem de --tape) */
+.torn {
+    position: relative;
+    z-index: 1;
+}
+
+.torn::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    height: 10px;
+    background-color: var(--tape);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
+}
+
+/* Landing: fita lateral com perfuração à direita (os furos mostram o fundo da página) */
+.tape-rail {
+    background-color: var(--color-card);
+    background-image: radial-gradient(circle at 50% 50%, var(--color-background) 0 3px, transparent 3.5px);
+    background-size: 14px 22px;
+    background-repeat: repeat-y;
+    background-position: calc(100% - 7px) 0;
+}
+
+/* Landing: ícone de tema troca conforme a classe .dark (o tema é por classe, não por media query) */
+.icon-sun {
+    display: none;
+}
+
+.dark .icon-sun {
+    display: block;
+}
+
+.dark .icon-moon {
+    display: none;
+}
+
+/* Landing: capturas claras do produto não ofuscam no tema escuro */
+.dark .shot {
+    filter: brightness(0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}

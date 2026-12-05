@@ -195,7 +195,7 @@ class PosController extends Controller
         $intent = $this->paymentDriver->createIntent(
             $user->store,
             (int) $data['amount_cents'],
-            $data['reference'] ?: 'POS'.now()->format('His'),
+            ($data['reference'] ?? null) ?: 'POS'.now()->format('His'),
         );
 
         return response()->json($intent);

@@ -5,6 +5,7 @@ use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NfeImportController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PosController;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('health');
 
-Route::get('/', fn () => view('landing.index'))->name('landing');
+Route::get('/', LandingController::class)->defaults('locale', 'pt_BR')->name('landing');
+Route::get('/en', LandingController::class)->defaults('locale', 'en')->name('landing.en');
 Route::get('/r/{token}', [ReceiptController::class, 'publicShow'])->name('receipts.public');
 Route::get('/api/docs', [IntegrationController::class, 'docs'])->name('api.docs');
 
