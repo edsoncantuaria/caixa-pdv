@@ -46,7 +46,9 @@ ENV APP_ENV=production \
     APP_STORAGE_PATH=/tmp/storage
 
 USER www-data
-EXPOSE 8000
+EXPOSE 3000
 VOLUME /data
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:3000/health || exit 1
 ENTRYPOINT ["docker/entrypoint.sh"]
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]
+CMD ["php", "-S", "0.0.0.0:3000", "-t", "public", "public/index.php"]

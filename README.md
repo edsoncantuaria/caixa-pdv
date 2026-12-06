@@ -57,6 +57,24 @@ curl -s http://localhost:8000/health
 
 Demo credential (local/seed only, never shown in the UI): `dono@exemplo.test` / `SenhaForte123!`.
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-pos .
+docker run -d --name edsondev-demo-pos -p 3000:3000 \
+  -e POS_SEED_DEMO=true -e APP_URL=https://pos.edsondev.com.br -e TRUSTED_PROXIES='*' \
+  -e DEMO_RESET_HOURS=6 -m 192m -v pos_data:/data edsondev-demo-pos
+```
+
+On the first boot the entrypoint creates the SQLite database, runs the migrations, seeds the fictional store
+(`DemoStoreSeeder`) and generates a random `APP_KEY` persisted in the volume (`/data/app_key.txt`, never committed).
+A background loop re-creates the database from the seed every `DEMO_RESET_HOURS` hours (default 6; `0` disables it),
+logging each reset to stdout. Health check: `GET /health` (also used by the Docker `HEALTHCHECK`).
+
+Demo credential: `dono@exemplo.test` / `SenhaForte123!`.
+
 ## What it validates
 
 | Rule | Covered by |

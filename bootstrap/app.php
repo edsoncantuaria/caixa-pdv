@@ -14,6 +14,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') === '*' ? '*' : array_filter(explode(',', (string) env('TRUSTED_PROXIES', ''))));
         $middleware->append(SecurityHeaders::class);
         $middleware->alias([
             'api.token' => AuthenticateApiToken::class,

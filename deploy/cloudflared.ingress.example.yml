@@ -1,4 +1,4 @@
 ingress:
   - hostname: pos.edsondev.com.br
-    service: http://pos-app:8000
+    service: http://pos-app:3000
   - service: http_status:404
