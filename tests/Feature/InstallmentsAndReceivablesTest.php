@@ -348,4 +348,26 @@ class InstallmentsAndReceivablesTest extends TestCase
         $this->assertStringContainsString('PARCIAL', $text);
         $this->assertStringNotContainsString('Dinheiro', $text);
     }
+
+    public function test_settlement_and_sale_receipts_render_in_thermal_pdf_and_public_views(): void
+    {
+        [$store, $owner, $product] = $this->seedStoreAndProduct(10000);
+
+        $sale = app(SaleService::class)->create(
+            store: $store,
+            operator: $owner,
+            items: [['product_id' => $product->id, 'qty' => 1]],
+            payments: [],
+            customerName: 'Ana Souza',
+            receivables: [['amount_cents' => 10000, 'due_date' => now()->addDays(30)->toDateString()]],
+        );
+        $installment = app(InstallmentService::class)->settle($sale->receivables()->firstOrFail(), $owner, SalePayment::METHOD_PIX);
+
+        $this->actingAs($owner);
+        $this->get(route('receivables.receipt.thermal', $installment))->assertOk()->assertSee('Ana Souza');
+        $this->get(route('receivables.receipt.pdf', $installment))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get(route('receipts.thermal', $sale))->assertOk()->assertSee('PARCELAS A RECEBER');
+        $this->get(route('receipts.pdf', $sale))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->get(route('receipts.public', $sale->public_token))->assertOk()->assertSee('Ana Souza');
+    }
 }

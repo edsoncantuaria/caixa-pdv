@@ -186,7 +186,7 @@ Gate completo (tokens/copy + build + PHP + E2E):
 npm run check
 ```
 
-Saída real medida (`composer check` / PHPUnit): `69 tests, 392 assertions` passando.
+Saída real medida (`composer check` / PHPUnit): `70 tests, 404 assertions` passando.
 
 ## Decisões
 
