@@ -3,123 +3,147 @@
 @section('title', 'Recibo '.$sale->formattedCode().' · Point Of Sale')
 
 @section('content')
-<div class="mx-auto max-w-4xl space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <a href="{{ route('sales.index') }}" class="text-xs font-bold text-primary-text hover:underline">← Voltar para vendas</a>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight">Recibo {{ $sale->formattedCode() }}</h1>
-            <p class="text-xs text-muted-foreground">
-                {{ \Illuminate\Support\Carbon::parse($sale->sold_at)->timezone(config('pos.timezone'))->format('d/m/Y \à\s H:i') }} · Operador: {{ $sale->operator->name ?? '-' }}
-                @if($sale->reprint_count > 0) · Reimpresso {{ $sale->reprint_count }}× @endif
-            </p>
+<div
+    x-data="{
+        sales: @js($siblings),
+        index: @js($initialIndex),
+        get current() { return this.sales[this.index] ?? null; },
+        fmt(c) { return window.formatBrl(c); },
+        prev() { if (this.index > 0) this.index -= 1; },
+        next() { if (this.index < this.sales.length - 1) this.index += 1; },
+        go(i) { this.index = i; },
+    }"
+    class="mx-auto max-w-[720px]"
+>
+    <p class="no-print mb-3.5">
+        <a href="{{ route('sales.index') }}" class="text-[13px] font-bold text-muted-foreground hover:text-foreground">← Voltar para as vendas</a>
+    </p>
+
+    {{-- Navegação entre vendas do turno: troca o cupom sem sair da tela --}}
+    <div class="no-print mb-4 flex items-center justify-center gap-2.5" role="group" aria-label="Navegar entre vendas do turno">
+        <button type="button" @click="prev()" :disabled="index === 0" data-testid="receipt-prev" aria-label="Venda anterior" class="h-12 w-12 shrink-0 rounded-full border border-border bg-card text-xl text-muted-foreground hover:border-accent-line hover:bg-accent hover:text-primary-text disabled:opacity-35 disabled:cursor-default">‹</button>
+        <div class="flex min-w-0 gap-1.5 overflow-x-auto py-0.5">
+            <template x-for="(s, i) in sales" :key="s.id">
+                <button type="button" @click="go(i)" :aria-pressed="i === index ? 'true' : 'false'" :class="i === index ? 'bg-primary border-primary text-primary-foreground' : 'bg-card text-muted-foreground border-border hover:border-accent-line'" class="min-h-12 shrink-0 whitespace-nowrap rounded-[999px] border px-3.5 font-mono text-[13px] font-bold" x-text="s.code" :data-testid="'receipt-code-' + s.code"></button>
+            </template>
         </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 80]) }}" target="_blank" class="h-10 inline-flex items-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-foreground">Térmico 80mm</a>
-            <a href="{{ route('receipts.thermal', ['sale' => $sale, 'w' => 58]) }}" target="_blank" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-xs font-bold hover:bg-muted">58mm</a>
-            <a href="{{ route('receipts.pdf', $sale) }}" target="_blank" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-sm font-semibold hover:bg-muted">PDF A4</a>
-            <a href="{{ $whatsAppUrl }}" target="_blank" rel="noopener" class="h-11 inline-flex items-center rounded-[8px] border border-input bg-card px-3 text-sm font-semibold text-success hover:bg-muted">WhatsApp</a>
-        </div>
+        <button type="button" @click="next()" :disabled="index === sales.length - 1" data-testid="receipt-next" aria-label="Venda seguinte" class="h-12 w-12 shrink-0 rounded-full border border-border bg-card text-xl text-muted-foreground hover:border-accent-line hover:bg-accent hover:text-primary-text disabled:opacity-35 disabled:cursor-default">›</button>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
-        {{-- Cupom visual --}}
-        <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
-            <div class="flex items-start justify-between border-b border-border pb-4">
+    {{-- Cupom na primeira vista (imprime SÓ ele) --}}
+    <div class="flex justify-center">
+        <section class="receipt w-full max-w-[480px] rounded-[16px] border border-border bg-card px-5 pb-7 pt-7 font-mono shadow-soft sm:px-8 sm:pt-8" aria-label="Cupom da venda" data-testid="receipt">
+            <template x-if="current">
                 <div>
-                    <div class="text-lg font-bold">{{ $sale->store->name }}</div>
-                    @if($sale->store->document)<div class="text-xs text-muted-foreground">{{ $sale->store->document }}</div>@endif
-                    <div class="text-xs text-muted-foreground">{{ $sale->store->city }}</div>
+                    <h2 class="text-center font-sans text-[19px] font-extrabold tracking-tight">{{ $sale->store->name }}</h2>
+                    <p class="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
+                        @if($sale->store->document) {{ $sale->store->document }}<br> @endif
+                        {{ $sale->store->city }} · Recibo interno — não é documento fiscal
+                    </p>
+                    <template x-if="current.customer_name">
+                        <p class="mt-2 text-center text-xs"><strong>Cliente:</strong> <span x-text="current.customer_name"></span></p>
+                    </template>
+
+                    <div class="my-4 border-t border-border"></div>
+
+                    <table class="w-full border-collapse text-[13px]">
+                        <thead>
+                            <tr class="text-left">
+                                <th class="pb-2 font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Item</th>
+                                <th class="pb-2 text-right font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Qtd</th>
+                                <th class="pb-2 text-right font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Unitário</th>
+                                <th class="pb-2 text-right font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="(item, i) in current.items" :key="current.id + '-' + i">
+                                <tr>
+                                    <td class="py-2 align-top">
+                                        <span x-text="item.name"></span><template x-if="item.variant"><span class="text-muted-foreground" x-text="' (' + item.variant + ')'"></span></template>
+                                    </td>
+                                    <td class="py-2 text-right align-top tabular-nums" x-text="item.qty"></td>
+                                    <td class="py-2 text-right align-top tabular-nums" x-text="fmt(item.unit_price_cents)"></td>
+                                    <td class="py-2 text-right align-top tabular-nums" x-text="fmt(item.total_cents)"></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+
+                    <div class="my-4 border-t border-border"></div>
+
+                    <table class="w-full border-collapse text-[13px]">
+                        <tbody>
+                            <tr><td>Subtotal</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.subtotal_cents)"></td></tr>
+                            <tr><td>Desconto</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.discount_cents)"></td></tr>
+                            <tr class="border-t border-foreground font-sans text-lg font-extrabold"><td class="pt-2.5">TOTAL</td><td class="pt-2.5 text-right whitespace-nowrap tabular-nums" x-text="fmt(current.total_cents)"></td></tr>
+                            <template x-for="(p, i) in current.payments" :key="current.id + '-p' + i">
+                                <tr><td x-text="p.label"></td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(p.amount_cents)"></td></tr>
+                            </template>
+                            <tr><td>Troco</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.change_cents)"></td></tr>
+                        </tbody>
+                    </table>
+
+                    <p class="mt-4 text-center">
+                        <span class="inline-flex items-center gap-1.5 rounded-[999px] font-sans text-xs font-extrabold tracking-[0.12em]"
+                            :class="current.is_cancelled ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success-text'"
+                            x-text="current.is_cancelled ? 'CANCELADA' : 'PAGO'"></span>
+                    </p>
+
+                    <div class="mx-auto mt-4 w-[118px]" x-html="window.qrSvg(current.code)"></div>
+                    <p class="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">QR ilustrativo — não é um BR Code real. O link público desta venda fica na linha de ações abaixo.</p>
+                    <p class="mt-3.5 text-center text-xs text-muted-foreground">{{ $sale->store->receipt_footer ?? '' }}<br><span x-text="current.code"></span> · <span x-text="current.sold_at"></span></p>
+
+                    <template x-if="current.is_cancelled">
+                        <div class="mt-4 rounded-[10px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                            <strong>Cancelada</strong> por <span x-text="current.cancelled_by || '-'"></span>: <span x-text="current.cancel_reason"></span>
+                        </div>
+                    </template>
                 </div>
-                <span class="rounded-[999px] px-3 py-1 text-xs font-bold {{ $sale->isCancelled() ? 'bg-destructive/12 text-destructive' : 'bg-success/12 text-success' }}">
-                    {{ $sale->isCancelled() ? 'Cancelada' : 'Concluída' }}
-                </span>
-            </div>
-
-            @if($sale->customer_name)
-                <div class="mt-3 text-xs"><strong>Cliente:</strong> {{ $sale->customer_name }}</div>
-            @endif
-
-            <table class="mt-4 w-full text-left text-xs">
-                <thead>
-                    <tr class="border-b border-border text-muted-foreground">
-                        <th class="py-2 font-bold">Item</th>
-                        <th class="py-2 text-right font-bold">Qtd</th>
-                        <th class="py-2 text-right font-bold">Unitário</th>
-                        <th class="py-2 text-right font-bold">Total</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                    @foreach($sale->items as $item)
-                        <tr>
-                            <td class="py-2.5 font-semibold">{{ $item->product_name }} @if($item->product_variant)<span class="text-muted-foreground">({{ $item->product_variant }})</span>@endif</td>
-                            <td class="py-2.5 text-right tabular-nums">{{ $item->qty }}</td>
-                            <td class="py-2.5 text-right tabular-nums">{{ \App\Domain\Support\Money::format($item->unit_price_cents) }}</td>
-                            <td class="py-2.5 text-right font-bold tabular-nums">{{ \App\Domain\Support\Money::format($item->total_cents) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-            <div class="mt-4 space-y-1.5 border-t border-border pt-4 text-xs">
-                <div class="flex justify-between text-muted-foreground"><span>Subtotal</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->subtotal_cents) }}</span></div>
-                @if($sale->discount_cents > 0)
-                    <div class="flex justify-between text-destructive"><span>Desconto</span><span class="tabular-nums">-{{ \App\Domain\Support\Money::format($sale->discount_cents) }}</span></div>
-                @endif
-                <div class="flex justify-between text-base font-bold"><span>Total</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
-                <div class="pt-2">
-                    @foreach($sale->payments as $p)
-                        <div class="flex justify-between text-muted-foreground"><span>{{ $p->methodLabel() }}</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($p->amount_cents) }}</span></div>
-                    @endforeach
-                    @if($sale->change_cents > 0)
-                        <div class="flex justify-between font-bold text-success"><span>Troco</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->change_cents) }}</span></div>
-                    @endif
-                </div>
-            </div>
-
-            <div class="mt-5 rounded-[12px] bg-muted px-3.5 py-2.5 text-center text-[11px] font-semibold text-muted-foreground">
-                Comprovante interno de venda — não é documento fiscal.
-            </div>
-
-            @if($sale->isCancelled())
-                <div class="mt-4 rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-                    <strong>Cancelada</strong> por {{ $sale->cancelledBy->name ?? '-' }}: {{ $sale->cancel_reason }}
-                </div>
-            @endif
+            </template>
         </section>
+    </div>
 
-        {{-- Ações laterais: link público, reimpressão e cancelamento --}}
-        <div class="space-y-4">
-            <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft space-y-3">
-                <h2 class="text-sm font-bold">Compartilhar e reimprimir</h2>
-                <div>
-                    <label for="public_link" class="block text-[11px] font-bold text-muted-foreground">Link público do cliente (sem login)</label>
-                    <input id="public_link" readonly value="{{ $publicUrl }}" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-2.5 text-sm">
-                </div>
-                <form method="POST" action="{{ route('receipts.reprint', $sale) }}">
-                    @csrf
-                    <button type="submit" class="h-11 w-full rounded-[8px] border border-input bg-background text-sm font-semibold hover:bg-muted">
-                        Emitir via de reimpressão
-                    </button>
-                </form>
-            </section>
+    {{-- Uma única linha discreta de ações abaixo do cupom --}}
+    <div class="no-print mx-auto mt-6 flex max-w-[560px] flex-wrap items-center justify-center gap-2">
+        <template x-if="current">
+            <div class="contents">
+                <a :href="current.thermal_80_url" target="_blank" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">Térmico 80 mm</a>
+                <a :href="current.thermal_58_url" target="_blank" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">58 mm</a>
+                <a :href="current.pdf_url" target="_blank" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">PDF A4</a>
+                <a href="{{ $whatsAppUrl }}" target="_blank" rel="noopener" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-card px-3.5 text-[13.5px] font-bold text-success hover:bg-muted">WhatsApp</a>
+                <button type="button" onclick="window.print()" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted" data-testid="reprint-note-btn">Imprimir cupom</button>
+            </div>
+        </template>
 
-            @if($canCancel)
-            <section class="rounded-[16px] border border-destructive/30 bg-card p-5 shadow-soft">
-                <h2 class="text-sm font-bold text-destructive">Cancelar venda</h2>
-                <p class="mt-1 text-xs text-muted-foreground">Os itens voltam automaticamente para o estoque e o caixa é atualizado.</p>
-                <form method="POST" action="{{ route('receipts.cancel', $sale) }}" class="mt-3 space-y-3" data-confirm="Cancelar esta venda?" data-confirm-text="O estoque volta e o valor sai do caixa. O cancelamento fica registrado na auditoria e não pode ser desfeito." data-confirm-label="Cancelar venda" data-confirm-tone="danger">
-                    @csrf
-                    <div>
-                        <label for="cancel_reason" class="block text-sm font-semibold">Motivo obrigatório</label>
-                        <input id="cancel_reason" name="cancel_reason" required placeholder="Ex.: Cliente desistiu / item duplicado" class="mt-1 h-11 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
-                    </div>
-                    <button type="submit" class="h-10 w-full rounded-[8px] bg-destructive text-sm font-semibold text-primary-foreground">
-                        Cancelar venda e estornar estoque
-                    </button>
-                </form>
-            </section>
-            @endif
+        {{-- Reimprimir diz "2ª via" e conta por venda (registro na auditoria) --}}
+        <form method="POST" :action="current?.reprint_url" class="contents">
+            @csrf
+            <button type="submit" class="inline-flex min-h-12 items-center rounded-[12px] border border-input bg-background px-3.5 text-[13.5px] font-bold hover:bg-muted" data-testid="reprint-btn">Reimprimir · 2ª via</button>
+        </form>
+
+        <p class="w-full text-center text-[12.5px] text-muted-foreground" data-testid="reprint-note" x-text="current ? (current.reprint_count === 0 ? 'Ainda não reimpresso.' : 'Reimpresso ' + current.reprint_count + '× nesta venda. Cada reimpressão fica registrada na auditoria.') : ''"></p>
+
+        <div class="w-full">
+            <label for="public_link" class="sr-only">Link público do cliente (sem login)</label>
+            <input id="public_link" readonly value="{{ $publicUrl }}" class="h-11 w-full rounded-[10px] border border-input bg-background px-2.5 text-center text-sm">
         </div>
     </div>
+
+    @if($canCancel)
+    <section class="no-print mx-auto mt-6 max-w-[560px] rounded-[16px] border border-destructive/30 bg-card p-5 shadow-soft">
+        <h2 class="text-sm font-extrabold text-destructive">Cancelar venda</h2>
+        <p class="mt-1 text-xs text-muted-foreground">Os itens voltam automaticamente para o estoque e o caixa é atualizado. O cancelamento fica registrado na auditoria e não pode ser desfeito.</p>
+        <form method="POST" :action="current?.cancel_url" class="mt-3 space-y-3" data-confirm="Cancelar esta venda?" data-confirm-text="O estoque volta e o valor sai do caixa. O cancelamento fica registrado na auditoria e não pode ser desfeito." data-confirm-label="Cancelar venda" data-confirm-tone="danger">
+            @csrf
+            <div>
+                <label for="cancel_reason" class="block text-sm font-bold">Motivo obrigatório</label>
+                <input id="cancel_reason" name="cancel_reason" required placeholder="Ex.: Cliente desistiu / item duplicado" class="mt-1 h-11 w-full rounded-[10px] border border-input bg-background px-3 text-sm">
+            </div>
+            <button type="submit" class="h-11 w-full rounded-[12px] bg-destructive text-sm font-extrabold text-white hover:brightness-95">
+                Cancelar venda e estornar estoque
+            </button>
+        </form>
+    </section>
+    @endif
 </div>
 @endsection

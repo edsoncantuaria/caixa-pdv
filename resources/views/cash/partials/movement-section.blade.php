@@ -3,10 +3,10 @@
     $tz = config('pos.timezone');
 @endphp
 
-{{-- Sangria e suprimento do turno --}}
-<section class="rounded-[12px] border border-border bg-card p-5 shadow-soft">
-    <h2 class="text-base font-bold">Sangria e suprimento</h2>
-    <p class="mt-0.5 text-xs text-muted-foreground">Toda entrada ou retirada de dinheiro da gaveta entra no esperado, com motivo.</p>
+{{-- Sangria e suprimento do turno (corpo do acordeão "Movimentações do turno") --}}
+<div class="px-[22px] pb-5 pt-3">
+    <h3 class="sr-only">Sangria e suprimento</h3>
+    <p class="mt-0.5 text-[12.5px] text-muted-foreground">Toda entrada ou retirada de dinheiro da gaveta entra no esperado, com motivo.</p>
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
             <label for="mov_type" class="block text-xs font-semibold">Tipo</label>
@@ -49,4 +49,5 @@
             </ul>
         @endif
     </div>
-</section>
+</div>
+

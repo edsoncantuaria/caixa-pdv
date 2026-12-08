@@ -1,12 +1,13 @@
 import {
-    calculateChangeCents,
+    buildSalePayments,
+    calculateCashChangeCents,
     calculateDiscountCents,
     calculatePaidCents,
     calculateRemainingCents,
     calculateSubtotalCents,
     calculateTotalCents,
     countCartItems,
-    quickBillOptions,
+    padToCents,
 } from '../lib/money';
 import { filterProducts } from './catalog';
 import { cartActions } from './cart';
@@ -15,6 +16,8 @@ import { checkoutActions } from './checkout';
 import { offlineActions } from './offline';
 import { paymentActions } from './payments';
 import { cacheCatalog, registerConnectivityListeners, registerTerminalShortcuts } from './shortcuts';
+
+const FAVORITES_LIMIT = 6;
 
 export function createPosTerminal(config) {
     return {
@@ -34,9 +37,9 @@ export function createPosTerminal(config) {
         showDiscount: false,
         showCustomer: false,
         tenderOpen: false,
-        payments: [],
-        activeMethod: 'pix',
-        paymentInput: '',
+        payRows: [],
+        cashPad: { int: '', frac: '', inFrac: false, fresh: false },
+        activeResult: 0,
         submitting: false,
         errorMsg: '',
         lastSale: null,
@@ -57,10 +60,23 @@ export function createPosTerminal(config) {
             registerConnectivityListeners(this);
             registerTerminalShortcuts(this);
             cacheCatalog(this.products);
+            this.$nextTick(() => window.measureFixedBars?.());
         },
 
         get filteredProducts() {
             return filterProducts(this.products, this.search, this.selectedCategory);
+        },
+
+        /* Resultados ao vivo da busca: lista suspensa navegável por setas. */
+        get searchResults() {
+            return this.filteredProducts.slice(0, 8);
+        },
+
+        /* Favoritos: mais vendidos quando existem; senão os 6 primeiros do catálogo. */
+        get favorites() {
+            const tops = this.products.filter((product) => product.top_seller);
+            const list = tops.length > 0 ? tops : this.products;
+            return list.slice(0, FAVORITES_LIMIT);
         },
 
         get itemCount() {
@@ -80,19 +96,24 @@ export function createPosTerminal(config) {
         },
 
         get paidCents() {
-            return calculatePaidCents(this.payments);
+            return calculatePaidCents(buildSalePayments(this.payRows, this.receivedCents));
         },
 
         get remainingCents() {
             return calculateRemainingCents(this.totalCents, this.paidCents);
         },
 
-        get changeCents() {
-            return calculateChangeCents(this.totalCents, this.paidCents);
+        get receivedCents() {
+            return padToCents(this.cashPad);
         },
 
-        get quickBills() {
-            return quickBillOptions(this.remainingCents, this.totalCents);
+        get cashRow() {
+            return this.payRows.find((row) => row.method === 'cash') ?? null;
+        },
+
+        get changeCents() {
+            // Troco = recebido − valor da linha de dinheiro (nunca redistribui).
+            return calculateCashChangeCents(this.cashRow, this.receivedCents);
         },
 
         ...cartActions,

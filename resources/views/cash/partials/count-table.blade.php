@@ -1,43 +1,22 @@
-{{-- Conferência esperado x contado por forma de pagamento --}}
-<section class="overflow-hidden rounded-[12px] border border-border bg-card shadow-soft">
-    <div class="flex items-center justify-between border-b border-border px-5 py-4">
-        <div>
-            <h2 class="text-base font-bold">Conferência por forma de pagamento</h2>
-            <p class="text-xs text-muted-foreground">Digite o valor contado. A diferença aparece na hora. Depois de fechar, o turno fica travado no histórico.</p>
+{{-- Acordeão: conferência esperado x contado por forma de pagamento.
+     Estes inputs contam para o herói e vão no POST do fechamento. --}}
+<div class="px-[22px] pb-4 pt-2">
+    <p class="pb-2 text-[12.5px] text-muted-foreground">Digite o valor contado por forma. A diferença aparece na hora. Depois de fechar, o turno fica travado no histórico.</p>
+    @foreach($paymentMethods as $key => $label)
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 border-b border-border py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+            <span class="text-sm font-bold">{{ $label }}</span>
+            <span class="hidden text-right text-sm tabular-nums text-muted-foreground sm:block">
+                @if($hideExpected) — @else <span x-text="fmt(exp['{{ $key }}'])"></span> @endif
+            </span>
+            <input
+                name="counted[{{ $key }}]"
+                x-model="counted['{{ $key }}']"
+                @if($key === 'cash') @input="syncBillsFromCounted()" @endif
+                inputmode="decimal"
+                aria-label="Valor contado em {{ $label }}"
+                class="h-11 w-32 rounded-[10px] border border-input bg-background px-3 text-right font-mono text-sm font-bold tabular-nums"
+            >
+            <span class="min-w-[76px] text-right text-sm font-bold tabular-nums" :class="hide ? '' : diffClass(diff('{{ $key }}'))" x-text="hide ? '—' : fmt(diff('{{ $key }}'))"></span>
         </div>
-    </div>
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead>
-                <tr class="bg-background text-left text-xs text-muted-foreground">
-                    <th class="px-5 py-2.5 font-medium">Forma</th>
-                    <th class="px-3 py-2.5 text-right font-medium">Esperado</th>
-                    <th class="px-3 py-2.5 text-right font-medium">Contado</th>
-                    <th class="px-5 py-2.5 text-right font-medium">Diferença</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-                @foreach($paymentMethods as $key => $label)
-                    <tr>
-                        <td class="px-5 py-3 font-semibold">{{ $label }}</td>
-                        <td class="px-3 py-3 text-right tabular-nums text-muted-foreground">
-                            @if($hideExpected) — @else <span x-text="fmt(exp['{{ $key }}'])"></span> @endif
-                        </td>
-                        <td class="px-3 py-3 text-right">
-                            <input
-                                name="counted[{{ $key }}]"
-                                x-model="counted['{{ $key }}']"
-                                inputmode="decimal"
-                                aria-label="Valor contado em {{ $label }}"
-                                class="h-10 w-32 rounded-[8px] border border-input bg-background px-3 text-right text-sm font-semibold tabular-nums"
-                            >
-                        </td>
-                        <td class="px-5 py-3 text-right font-semibold tabular-nums">
-                            @if($hideExpected) — @else <span :class="diffClass(diff('{{ $key }}'))" x-text="fmt(diff('{{ $key }}'))"></span> @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</section>
+    @endforeach
+</div>

@@ -1,14 +1,17 @@
-{{-- Mais vendidos dos últimos 30 dias, apenas sem busca e sem filtro --}}
-<section x-show="!search && selectedCategory === 'all' && products.some((p) => p.top_seller)" style="display:none" aria-label="Mais vendidos">
-    <h2 class="mb-2 text-xs font-semibold text-muted-foreground">Mais vendidos nos últimos 30 dias</h2>
-    <div class="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
-        <template x-for="product in products.filter((p) => p.top_seller)" :key="'top-' + product.id">
-            <button type="button" @click="addProduct(product)" class="group flex min-w-[250px] snap-start items-center justify-between gap-3 rounded-[12px] border border-border bg-card px-4 py-3 text-left shadow-soft sm:min-w-0 transition hover:border-primary/60 active:scale-[0.99]">
-                <span class="min-w-0">
-                    <span class="block truncate text-sm font-semibold" x-text="product.name"></span>
-                    <span class="block text-lg font-bold tabular-nums" x-text="window.formatBrl(product.price_cents)"></span>
-                </span>
-                <span class="rounded-[8px] bg-secondary px-2.5 py-1.5 text-xs font-semibold text-foreground group-hover:bg-primary group-hover:text-primary-foreground">Adicionar</span>
+{{-- Favoritos: faixa rolável com 6 produtos (mais vendidos ou os primeiros do catálogo);
+     no celular vira grade de 2 colunas --}}
+<section x-show="favorites.length > 0" style="display:none" aria-labelledby="h-favs">
+    <h2 id="h-favs" class="text-xs font-extrabold uppercase tracking-[0.12em] text-muted-foreground">Favoritos</h2>
+    <div class="mt-2.5 grid auto-cols-[158px] grid-flow-col gap-3 overflow-x-auto pb-2.5 max-lg:auto-cols-max max-lg:grid-flow-row max-lg:grid-cols-2 max-lg:overflow-visible">
+        <template x-for="product in favorites" :key="'fav-' + product.id">
+            <button
+                type="button"
+                @click="addProduct(product)"
+                :disabled="product.track_stock && product.stock_qty <= 0"
+                class="flex min-h-[92px] flex-col items-start gap-1.5 rounded-[12px] border border-border bg-card p-4 text-left shadow-soft transition hover:border-accent-line hover:bg-accent active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 max-lg:min-h-[84px] max-lg:p-3"
+            >
+                <strong class="text-sm font-bold leading-snug" x-text="product.display_name"></strong>
+                <span class="mt-auto text-[17px] font-extrabold tabular-nums tracking-tight" x-text="window.formatBrl(product.price_cents)"></span>
             </button>
         </template>
     </div>

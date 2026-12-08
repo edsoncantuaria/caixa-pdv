@@ -163,7 +163,7 @@
                     @foreach($report['low_stock'] as $p)
                         <li class="flex items-center justify-between gap-3 py-2.5">
                             <span class="min-w-0 truncate font-semibold">{{ $p->displayName() }}</span>
-                            <span class="shrink-0 rounded-[999px] bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-warning">{{ $p->stock_qty }} · mín. {{ $p->min_stock_qty }}</span>
+                            <span class="shrink-0 rounded-[999px] bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-warning-text">{{ $p->stock_qty }} · mín. {{ $p->min_stock_qty }}</span>
                         </li>
                     @endforeach
                 </ul>

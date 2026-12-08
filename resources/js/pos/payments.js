@@ -1,4 +1,10 @@
-import { applyKeypadKey, parsePaymentInputCents } from '../lib/money';
+import {
+    applyPadKey,
+    buildSalePayments,
+    centsToPad,
+    createKeypadPad,
+    parsePaymentInputCents,
+} from '../lib/money';
 
 const METHOD_LABELS = {
     cash: 'Dinheiro',
@@ -9,6 +15,14 @@ const METHOD_LABELS = {
     other: 'Outro',
 };
 
+/* Métodos do sheet de pagamento (v4): quatro chips numa linha. */
+export const SHEET_METHODS = [
+    ['cash', 'Dinheiro'],
+    ['pix', 'Pix'],
+    ['debit', 'Débito'],
+    ['credit', 'Crédito'],
+];
+
 export const paymentActions = {
     openTender() {
         if (!this.registerOpen) {
@@ -16,30 +30,69 @@ export const paymentActions = {
             return;
         }
         if (this.cart.length === 0) return;
+
         this.errorMsg = '';
         this.mobileCartOpen = false;
+        this.pixModal = null;
+        this.payRows = [];
+        this.cashPad = createKeypadPad();
         this.tenderOpen = true;
+        this.$nextTick(() => {
+            window.measureFixedBars?.();
+            this.$refs.paySheet?.focus({ preventScroll: true });
+        });
     },
 
-    keypadPress(key) {
-        this.paymentInput = applyKeypadKey(this.paymentInput, key);
+    closeTender() {
+        this.tenderOpen = false;
     },
 
-    addPayment(centsOverride = null) {
-        this.errorMsg = '';
-        let amount = centsOverride;
-        if (amount === null) {
-            const parsed = parsePaymentInputCents(this.paymentInput);
-            amount = parsed === null ? this.remainingCents : parsed;
+    /* Lança o método com o que falta. Venda coberta ou método repetido
+       não faz nada — sem redistribuir silenciosamente. */
+    launchMethod(method) {
+        const falta = this.remainingCents;
+        if (falta <= 0) return;
+        if (this.payRows.some((row) => row.method === method)) return;
+
+        this.payRows.push({ method, label: this.methodLabel(method), amount_cents: falta });
+        if (method === 'cash') {
+            // Sugestão substituível: nasce com o que falta e o primeiro dígito substitui.
+            this.cashPad = centsToPad(falta, true);
         }
-        if (!amount || Number.isNaN(amount) || amount <= 0) return;
-
-        this.payments.push({ method: this.activeMethod, amount_cents: amount });
-        this.paymentInput = '';
     },
 
-    removePayment(index) {
-        this.payments.splice(index, 1);
+    isLaunched(method) {
+        return this.payRows.some((row) => row.method === method);
+    },
+
+    pressPad(key) {
+        this.cashPad = applyPadKey(this.cashPad, key);
+    },
+
+    setReceivedValue(raw) {
+        const parsed = parsePaymentInputCents(raw);
+        this.cashPad = centsToPad(parsed === null ? 0 : parsed, false);
+    },
+
+    /* Chips de troco rápido: preenchem o recebido. */
+    quickChip(kind) {
+        if (!this.cashRow) return;
+        const cents = kind === 'exato' ? this.cashRow.amount_cents : Number(kind) * 100;
+        this.cashPad = centsToPad(cents, false);
+    },
+
+    updateRowAmount(index, raw) {
+        const row = this.payRows[index];
+        if (!row || row.method === 'cash') return;
+        const parsed = parsePaymentInputCents(raw);
+        row.amount_cents = parsed === null ? 0 : Math.max(0, parsed);
+    },
+
+    removeRow(index) {
+        const [removed] = this.payRows.splice(index, 1);
+        if (removed && removed.method === 'cash') {
+            this.cashPad = createKeypadPad();
+        }
     },
 
     methodLabel(method) {
@@ -47,7 +100,8 @@ export const paymentActions = {
     },
 
     async openPixQr() {
-        const amount = this.remainingCents > 0 ? this.remainingCents : this.totalCents;
+        const pixRow = this.payRows.find((row) => row.method === 'pix');
+        const amount = pixRow ? pixRow.amount_cents : (this.remainingCents > 0 ? this.remainingCents : this.totalCents);
         if (amount <= 0) return;
 
         try {
@@ -85,8 +139,11 @@ export const paymentActions = {
     },
 
     resolveFinalPayments() {
-        return this.payments.length > 0
-            ? [...this.payments]
-            : [{ method: this.activeMethod, amount_cents: this.totalCents }];
+        if (this.payRows.length === 0) {
+            return [{ method: 'cash', amount_cents: this.totalCents }];
+        }
+
+        // A linha de dinheiro registra o que foi recebido; o troco sai daí.
+        return buildSalePayments(this.payRows, this.receivedCents);
     },
 };

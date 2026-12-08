@@ -50,8 +50,9 @@ test('gera capturas determinísticas do produto', async ({ page }) => {
     await assertNoBrokenText(page, 'pdv');
 
     // PDV desktop
-    await page.click('button:has-text("Café coado")');
-    await page.click('button:has-text("Pão de queijo")');
+    const catalog = page.getByLabel('Catálogo de produtos');
+    await catalog.locator('button:has-text("Café coado")').click();
+    await catalog.locator('button:has-text("Pão de queijo")').click();
     await shot(page, 'pdv-desktop', 1440, 900, false);
 
     // PDV mobile
@@ -70,23 +71,15 @@ test('gera capturas determinísticas do produto', async ({ page }) => {
     await assertNoBrokenText(page, 'estoque');
     await shot(page, 'estoque-desktop', 1440, 900, false);
 
-    // Vendas/recibo (pega primeira venda do seed via lista)
+    // Vendas e recibo (usa venda do seed para não alterar o banco compartilhado do E2E)
     await page.goto('/vendas');
     await page.waitForLoadState('networkidle');
     await assertNoBrokenText(page, 'vendas');
     await shot(page, 'vendas-desktop', 1440, 900, false);
 
-    // Recibo: cria uma venda rápida para ter recibo determinístico
-    await page.goto('/pdv');
-    await page.click('button:has-text("Café coado")');
-    const cart = page.getByTestId('pos-cart');
-    await cart.locator('button:has-text("Cobrar")').click();
-    const tender = page.getByTestId('tender-modal');
-    await expect(tender).toBeVisible();
-    await tender.locator('button:has-text("Dinheiro")').click();
-    await tender.locator('button:has-text("Confirmar e emitir recibo")').click();
-    await page.click('a:has-text("Ver recibo")');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Recibo');
+    // Recibo determinístico do seed (R-000004: venda em dinheiro com troco)
+    await page.locator('tr', { hasText: 'R-000004' }).locator('a:has-text("Abrir recibo")').click();
+    await expect(page.getByTestId('receipt')).toContainText('R-000004');
     await assertNoBrokenText(page, 'recibo');
     await shot(page, 'recibo-desktop', 1440, 900, false);
 

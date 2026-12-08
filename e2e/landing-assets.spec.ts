@@ -44,29 +44,29 @@ test('gera as capturas reais da landing', async ({ page, context }) => {
     fs.mkdirSync(out, { recursive: true });
     await login(page);
 
+    const catalog = page.getByLabel('Catálogo de produtos');
     // 1. PDV desktop com sacola
-    await page.click('button:has-text("Cappuccino cremoso")');
-    await page.click('button:has-text("Pão de queijo mineiro")');
-    await page.click('button:has-text("Pão de queijo mineiro")');
-    await page.click('button:has-text("Café coado")');
+    await catalog.locator('button:has-text("Cappuccino cremoso")').click();
+    await catalog.locator('button:has-text("Pão de queijo mineiro")').click();
+    await catalog.locator('button:has-text("Pão de queijo mineiro")').click();
+    await catalog.locator('button:has-text("Café coado")').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
     await toWebp(context, await page.screenshot({ animations: 'disabled' }), 'pdv-desktop');
 
-    // 2. Modal de cobrança: Pix + dinheiro na mesma venda
-    await page.getByTestId('pos-cart').locator('button:has-text("Cobrar")').click();
-    const tender = page.getByTestId('tender-modal');
+    // 2. Sheet de pagamento: Pix + dinheiro na mesma venda
+    await page.getByTestId('open-pay').click();
+    const tender = page.getByTestId('pay-sheet');
     await expect(tender).toBeVisible();
-    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('20,00');
-    await tender.locator('button:has-text("+ Somar")').click();
-    await tender.locator('button:has-text("Dinheiro")').click();
-    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('20,00');
-    await tender.locator('button:has-text("+ Somar")').click();
+    await tender.getByRole('button', { name: 'Pix' }).click();
+    await tender.locator('input[aria-label="Valor em Pix"]').fill('20,00');
+    await tender.getByRole('button', { name: 'Dinheiro' }).click();
+    await tender.locator('button:has-text("Exato")').click();
     await page.waitForTimeout(300);
     await toWebp(context, await tender.screenshot({ animations: 'disabled' }), 'cobranca');
 
     // 3. QR Pix
-    await tender.locator('button:has-text("Pix")').first().click();
-    await tender.locator('button:has-text("Mostrar QR Pix")').click();
+    await tender.getByRole('button', { name: 'QR', exact: true }).click();
     const qr = page.locator('h2:has-text("Cobrança Pix")').locator('..');
     await expect(qr.locator('svg')).toBeVisible();
     await page.waitForTimeout(500);
@@ -75,24 +75,22 @@ test('gera as capturas reais da landing', async ({ page, context }) => {
     // 4. Estoque: só o que está acabando + entrada rápida
     await page.goto('/estoque?baixo=1');
     await page.waitForTimeout(300);
-    await toWebp(context, await page.screenshot({ animations: 'disabled', clip: { x: 84, y: 0, width: 1196, height: 420 } }), 'estoque');
-    await page.locator('button:has-text("Ajustar")').first().click();
+    await toWebp(context, await page.screenshot({ animations: 'disabled', clip: { x: 0, y: 0, width: 1280, height: 460 } }), 'estoque');
+    await page.getByLabel('Produtos em estoque').locator('button.stock-name', { hasText: 'Suco natural de laranja' }).click();
     const drawer = page.getByRole('dialog');
-    await expect(drawer).toContainText('Ajustar estoque');
+    await drawer.getByRole('button', { name: 'Ajustar entrada' }).click();
+    await expect(drawer).toContainText('Registrar ajuste');
     await drawer.locator('input[type="number"]').first().fill('12');
     await page.waitForTimeout(500);
     await toWebp(context, await drawer.screenshot({ animations: 'disabled' }), 'estoque-entrada', { x: 2, y: 0, w: 540, h: 540 });
     await page.keyboard.press('Escape');
 
-    // 5. Caixa: conferência por forma de pagamento com diferença e a fita de fechamento
+    // 5. Caixa: contagem da gaveta inline com diferença e o herói ao vivo
     await page.setViewportSize({ width: 1280, height: 1060 });
     await page.goto('/caixa');
-    await page.locator('input[name="counted[cash]"]').fill('275,00');
-    await page.fill('#difference_reason', 'Faltaram R$ 4,00 em moedas no troco da manhã');
+    await page.getByRole('button', { name: 'Mais uma nota de 50' }).click();
     await page.waitForTimeout(400);
-    const shot = await page.screenshot({ animations: 'disabled' });
-    await toWebp(context, shot, 'caixa-conferencia', { x: 135, y: 288, w: 935, h: 740 });
-    await toWebp(context, shot, 'caixa-fita', { x: 1097, y: 290, w: 473, h: 746 });
+    await toWebp(context, await page.screenshot({ animations: 'disabled' }), 'caixa-conferencia', { x: 0, y: 60, w: 1280, h: 800 });
 });
 
 test.describe('assets em 2x', () => {
@@ -109,8 +107,9 @@ test.describe('assets em 2x', () => {
     test('PDV mobile real', async ({ page, context }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await login(page);
-        await page.click('button:has-text("Cappuccino cremoso")');
-        await page.click('button:has-text("Pão de queijo mineiro")');
+        const catalogM = page.getByLabel('Catálogo de produtos');
+        await catalogM.locator('button:has-text("Cappuccino cremoso")').click();
+        await catalogM.locator('button:has-text("Pão de queijo mineiro")').click();
         await page.waitForTimeout(300);
         // Corta antes da barra de navegação flutuante, para mostrar só a venda e o botão de cobrar
         await toWebp(context, await page.screenshot({ animations: 'disabled' }), 'pdv-mobile', { x: 0, y: 0, w: 780, h: 1512 });

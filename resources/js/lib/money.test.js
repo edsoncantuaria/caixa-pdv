@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
     applyKeypadKey,
+    applyPadKey,
+    buildSalePayments,
+    calculateCashChangeCents,
     calculateChangeCents,
     calculateDifferenceCents,
     calculateDiscountCents,
@@ -8,8 +11,12 @@ import {
     calculateRemainingCents,
     calculateSubtotalCents,
     calculateTotalCents,
+    centsToPad,
     countCartItems,
+    createKeypadPad,
     formatBrl,
+    formatPadCents,
+    padToCents,
     parseCashAmountCents,
     parsePaymentInputCents,
     quickBillOptions,
@@ -136,5 +143,89 @@ describe('applyKeypadKey', () => {
     it('removes the last digit on backspace', () => {
         expect(applyKeypadKey('12,34', 'back')).toBe('12,3');
         expect(applyKeypadKey('', 'back')).toBe('');
+    });
+});
+
+describe('teclado reais primeiro (pad)', () => {
+    it('5 e 0 formam R$ 50,00 — nunca R$ 5.000,00', () => {
+        let pad = createKeypadPad();
+        pad = applyPadKey(pad, '5');
+        pad = applyPadKey(pad, '0');
+        expect(padToCents(pad)).toBe(5000);
+        expect(formatPadCents(padToCents(pad))).toBe('50,00');
+    });
+
+    it('vírgula abre os centavos: 5, 5, 0 = R$ 5,50', () => {
+        let pad = createKeypadPad();
+        pad = applyPadKey(pad, '5');
+        pad = applyPadKey(pad, ',');
+        pad = applyPadKey(pad, '5');
+        pad = applyPadKey(pad, '0');
+        expect(padToCents(pad)).toBe(550);
+    });
+
+    it('centavos aceitam no máximo 2 dígitos', () => {
+        let pad = createKeypadPad();
+        pad = applyPadKey(pad, '1');
+        pad = applyPadKey(pad, ',');
+        pad = applyPadKey(pad, '2');
+        pad = applyPadKey(pad, '3');
+        pad = applyPadKey(pad, '4');
+        expect(padToCents(pad)).toBe(123);
+    });
+
+    it('⌫ apaga o último dígito', () => {
+        let pad = centsToPad(1234);
+        pad = applyPadKey(pad, 'back');
+        expect(padToCents(pad)).toBe(1230);
+
+        pad = applyPadKey(pad, 'back'); // zera os centavos
+        pad = applyPadKey(pad, 'back'); // sai do modo centavos
+        expect(padToCents(pad)).toBe(1200);
+
+        pad = applyPadKey(pad, 'back'); // 12 → 1
+        expect(padToCents(pad)).toBe(100);
+
+        pad = applyPadKey(pad, 'back'); // vazio
+        expect(padToCents(pad)).toBe(0);
+    });
+
+    it('C limpa e zeros à esquerda não acumulam', () => {
+        let pad = centsToPad(650, true);
+        pad = applyPadKey(pad, 'C');
+        expect(padToCents(pad)).toBe(0);
+
+        pad = applyPadKey(pad, '0');
+        pad = applyPadKey(pad, '5');
+        expect(padToCents(pad)).toBe(500); // 0 e 5 formam R$ 5,00
+    });
+
+    it('a sugestão é substituível: o primeiro dígito recomeça o valor', () => {
+        let pad = centsToPad(650, true); // linha de dinheiro nasce com o que falta
+        pad = applyPadKey(pad, '5');
+        expect(padToCents(pad)).toBe(500);
+        pad = applyPadKey(pad, '0');
+        expect(padToCents(pad)).toBe(5000);
+    });
+});
+
+describe('pagamentos da venda (linhas + recebido)', () => {
+    it('a linha de dinheiro registra o recebido; as outras registram a parte', () => {
+        const rows = [
+            { method: 'pix', label: 'Pix', amount_cents: 1000 },
+            { method: 'cash', label: 'Dinheiro', amount_cents: 650 },
+        ];
+        expect(buildSalePayments(rows, 5000)).toEqual([
+            { method: 'pix', amount_cents: 1000 },
+            { method: 'cash', amount_cents: 5000 },
+        ]);
+    });
+
+    it('troco = recebido − valor da linha de dinheiro, nunca negativo', () => {
+        const cashRow = { method: 'cash', label: 'Dinheiro', amount_cents: 650 };
+        expect(calculateCashChangeCents(cashRow, 5000)).toBe(4350);
+        expect(calculateCashChangeCents(cashRow, 650)).toBe(0);
+        expect(calculateCashChangeCents(cashRow, 100)).toBe(0);
+        expect(calculateCashChangeCents(null, 5000)).toBe(0);
     });
 });

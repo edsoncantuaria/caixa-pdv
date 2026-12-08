@@ -78,7 +78,7 @@ composer check          # Pint + PHPStan (Larastan lvl 5) + PHPUnit (SQLite :mem
 npm run test:e2e        # Playwright (port 18011, isolated database/e2e.sqlite)
 ```
 
-Measured result: `55 tests, 311 assertions` passing (`composer check`).
+Measured result: `58 tests, 318 assertions` passing (`composer check`).
 
 ## Documentation
 

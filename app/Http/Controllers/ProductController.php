@@ -8,6 +8,7 @@ use App\Domain\Support\Money;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -61,12 +62,18 @@ class ProductController extends Controller
             ->whereColumn('stock_qty', '<=', 'min_stock_qty')
             ->count();
 
+        $activeProducts = $store->products()->where('is_active', true);
+        $totalCount = (clone $activeProducts)->count();
+        $outCount = (clone $activeProducts)->where('track_stock', true)->where('stock_qty', '<=', 0)->count();
+
         return view('products.index', [
             'products' => $query->paginate(24)->withQueryString(),
             'categories' => $store->categories()->orderBy('sort_order')->orderBy('name')->get(),
             'search' => $search,
             'onlyLow' => $onlyLow,
             'lowCount' => $lowCount,
+            'totalCount' => $totalCount,
+            'outCount' => $outCount,
             'canManage' => Gate::allows('manage-catalog'),
         ]);
     }
@@ -149,7 +156,7 @@ class ProductController extends Controller
         return back()->with('toast', 'Produto atualizado.');
     }
 
-    public function adjustStock(Request $request, Product $product): RedirectResponse
+    public function adjustStock(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         Gate::authorize('manage-catalog');
         /** @var User $user */
@@ -168,11 +175,26 @@ class ProductController extends Controller
                 $user,
                 $data['type'],
                 (int) $data['qty'],
-                $data['reason'] ?: 'Movimentação manual',
+                ($data['reason'] ?? null) ?: 'Movimentação manual',
             );
+            $product->refresh();
+
+            // O ajuste rápido − / + da lista de estoque usa a resposta em JSON
+            // para atualizar a linha na hora, sem recarregar a tela.
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok' => true,
+                    'stock_qty' => $product->stock_qty,
+                    'low_stock' => $product->isLowStock(),
+                ]);
+            }
 
             return back()->with('toast', "Estoque de {$product->displayName()} atualizado.");
         } catch (DomainException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['stock' => $e->getMessage()]);
         }
     }

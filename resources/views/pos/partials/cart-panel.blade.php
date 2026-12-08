@@ -1,77 +1,94 @@
-{{-- Comanda: cabeçalho --}}
-<div class="border-b border-dashed border-input px-5 py-4">
-    <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold tracking-tight">Sacola · <span class="tabular-nums" x-text="itemCount"></span> <span x-text="itemCount === 1 ? 'item' : 'itens'"></span></h2>
-        <button type="button" x-show="cart.length > 0" @click="askClear()" class="text-xs font-semibold text-destructive hover:underline">Limpar</button>
-    </div>
-
-    <div class="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" @click="showDiscount = !showDiscount; if (showDiscount) $nextTick(() => $refs.discountField?.focus())" :class="discountCents > 0 ? 'border-primary bg-accent text-primary-text' : 'border-border bg-background text-foreground hover:bg-muted'" class="flex h-10 items-center justify-center gap-2 rounded-[8px] border text-xs font-semibold">
-            <span>Desconto</span><kbd class="rounded-[4px] bg-foreground px-1.5 py-0.5 font-mono text-[10px] font-medium text-background">F6</kbd>
-        </button>
-        <button type="button" @click="showCustomer = !showCustomer" :class="customerName ? 'border-primary bg-accent text-primary-text' : 'border-border bg-background text-foreground hover:bg-muted'" class="flex h-10 items-center justify-center gap-2 rounded-[8px] border text-xs font-semibold">
-            <span>Cliente</span>
-        </button>
-    </div>
-
-    <div x-show="showDiscount" class="mt-2.5 flex gap-1.5" style="display:none">
-        <input x-ref="discountField" x-model="discountInput" aria-label="Valor do desconto" placeholder="Desconto (ex.: 5,00)" class="h-10 flex-1 rounded-[8px] border border-input bg-background px-3 text-sm font-semibold tabular-nums">
-        <button type="button" @click="discountMode = discountMode === 'brl' ? 'pct' : 'brl'" class="h-10 w-12 rounded-[8px] border border-input bg-muted text-sm font-bold" x-text="discountMode === 'brl' ? 'R$' : '%'"></button>
-    </div>
-
-    <div x-show="showCustomer" class="mt-2.5" style="display:none">
-        <input x-model="customerName" aria-label="Nome do cliente no recibo" placeholder="Nome do cliente no recibo" class="h-10 w-full rounded-[8px] border border-input bg-background px-3 text-sm">
-    </div>
-</div>
-
-{{-- Itens --}}
-<div class="flex-1 overflow-y-auto px-5 py-2">
-    <div x-show="errorMsg && !tenderOpen" class="my-3 rounded-[8px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive" role="alert" x-text="errorMsg" style="display:none"></div>
-
-    <div x-show="cart.length === 0" class="flex h-full flex-col items-center justify-center py-10 text-center">
-        <div class="font-mono text-xs text-muted-foreground">- - - - - - - - - - - - - -</div>
-        <div class="mt-3 text-sm font-semibold">Sacola vazia</div>
-        <p class="mt-1 max-w-[230px] text-xs text-muted-foreground">Toque num produto ou bipe o código de barras. O total aparece aqui.</p>
-        <div class="mt-3 font-mono text-xs text-muted-foreground">- - - - - - - - - - - - - -</div>
-    </div>
-
-    <ul x-show="cart.length > 0" class="divide-y divide-dashed divide-input">
-        <template x-for="(item, idx) in cart" :key="item.product_id">
-            <li class="py-3">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="truncate text-sm font-semibold text-foreground" x-text="item.name"></div>
-                        <div class="text-xs text-muted-foreground tabular-nums" x-text="window.formatBrl(item.price_cents) + ' un'"></div>
-                    </div>
-                    <div class="text-base font-bold tabular-nums" x-text="window.formatBrl(item.price_cents * item.qty)"></div>
-                </div>
-                <div class="mt-2 flex items-center justify-between">
-                    <div class="flex items-center gap-1 rounded-[8px] border border-input bg-background p-0.5">
-                        <button type="button" @click="decQty(idx)" aria-label="Diminuir quantidade" class="flex h-9 w-9 items-center justify-center rounded-[6px] text-base font-bold hover:bg-muted">−</button>
-                        <span class="w-8 text-center text-sm font-bold tabular-nums" x-text="item.qty"></span>
-                        <button type="button" @click="incQty(idx)" aria-label="Aumentar quantidade" class="flex h-9 w-9 items-center justify-center rounded-[6px] text-base font-bold hover:bg-muted">+</button>
-                    </div>
-                    <button type="button" @click="removeCartItem(idx)" aria-label="Remover item" class="rounded-[6px] px-2 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-destructive/10 hover:text-destructive">Remover</button>
-                </div>
-            </li>
-        </template>
-    </ul>
-</div>
-
-{{-- Total + cobrar --}}
-<div class="border-t border-dashed border-input px-5 pt-4 pb-5">
-    <div class="space-y-1 text-sm">
-        <div class="flex justify-between text-muted-foreground">
-            <span>Subtotal</span>
-            <span class="tabular-nums" x-text="window.formatBrl(subtotalCents)"></span>
+{{-- Praça do total: número vivo com filete mel, sacola INLINE (colapsa quando
+     vazia), card de venda registrada e o botão Cobrar com o valor dentro --}}
+<div class="flex flex-col gap-4">
+    <div class="rounded-[16px] border border-border bg-card p-[22px] pb-5 shadow-soft">
+        <div class="flex items-baseline justify-between gap-2.5">
+            <span class="total-label">Total a pagar</span>
+            <span class="font-mono text-xs text-muted-foreground" x-text="itemCount > 0 ? itemCount + (itemCount === 1 ? ' item' : ' itens') : ''"></span>
         </div>
-        <div class="flex justify-between text-destructive" x-show="discountCents > 0" style="display:none">
-            <span>Desconto</span>
-            <span class="tabular-nums" x-text="'-' + window.formatBrl(discountCents)"></span>
+        <div class="total-wrap mt-2">
+            <div class="value text-[clamp(52px,4.4vw,68px)]" data-testid="cart-total" x-effect="window.setLiveTotal($el, totalCents)"><small>R$</small>0,00</div>
+            <i class="fillet" aria-hidden="true"></i>
         </div>
-        <div class="flex items-baseline justify-between pt-2">
-            <span class="text-sm font-semibold">Total</span>
-            <span data-testid="cart-total" class="text-4xl font-bold tracking-tight tabular-nums" x-text="window.formatBrl(totalCents)"></span>
+    </div>
+
+    {{-- Sacola inline: visível sem abrir nada; colapsa quando vazia --}}
+    <section class="rounded-[16px] border border-border bg-card px-[22px] pb-4 shadow-soft" aria-label="Sacola da venda" data-testid="pos-bag">
+        <header class="flex items-center gap-2.5 border-b border-border py-3.5">
+            <h2 class="text-[15px] font-extrabold tracking-tight">Sacola</h2>
+            <span class="rounded-[6px] bg-muted px-2 py-0.5 font-mono text-[11.5px] font-bold text-muted-foreground" x-text="cart.length === 0 ? 'vazia' : itemCount + (itemCount === 1 ? ' item' : ' itens')"></span>
+            <button type="button" x-show="cart.length > 0" @click="askClear()" class="ml-auto text-[13px] font-bold text-muted-foreground hover:text-destructive" style="display:none">Limpar</button>
+        </header>
+
+        <div x-show="errorMsg && !tenderOpen" class="mt-3 rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive" role="alert" x-text="errorMsg" style="display:none"></div>
+
+        <p class="py-3.5 text-sm text-muted-foreground" x-show="cart.length === 0">Sacola vazia — toque num favorito para começar.</p>
+
+        <ul class="pt-1" x-show="cart.length > 0" style="display:none">
+            <template x-for="(item, idx) in cart" :key="item.product_id">
+                <li class="bag-item border-b border-border py-3 last:border-b-0">
+                    <div class="flex items-baseline justify-between gap-2.5">
+                        <span class="truncate text-sm font-bold tracking-tight" x-text="item.name"></span>
+                        <span class="whitespace-nowrap text-[15px] font-extrabold tabular-nums" x-text="window.formatBrl(item.price_cents * item.qty)"></span>
+                    </div>
+                    <div class="mt-0.5 font-mono text-xs text-muted-foreground" x-text="window.formatBrl(item.price_cents) + ' un'"></div>
+                    <div class="mt-2 flex items-center justify-between gap-2.5">
+                        <span class="inline-flex items-center overflow-hidden rounded-[10px] bg-muted">
+                            <button type="button" @click="decQty(idx)" class="h-12 w-12 text-xl font-bold hover:bg-secondary" x-bind:aria-label="'Diminuir ' + item.name">−</button>
+                            <output class="min-w-[34px] text-center text-[15px] font-extrabold tabular-nums" x-bind:aria-label="'Quantidade de ' + item.name" x-text="item.qty"></output>
+                            <button type="button" @click="incQty(idx)" class="h-12 w-12 text-xl font-bold hover:bg-secondary" x-bind:aria-label="'Aumentar ' + item.name">+</button>
+                        </span>
+                        <button type="button" @click="removeCartItem(idx)" class="min-h-12 text-[13px] font-bold text-muted-foreground hover:text-destructive">Remover</button>
+                    </div>
+                </li>
+            </template>
+        </ul>
+
+        <div class="flex flex-wrap gap-2 pt-3" x-show="cart.length > 0" style="display:none">
+            <button type="button" @click="setQuickDiscount(5)" :aria-pressed="discountMode === 'pct' && discountInput === '5' ? 'true' : 'false'" :class="discountMode === 'pct' && discountInput === '5' ? 'bg-accent text-primary-text shadow-[inset_0_0_0_1.5px_var(--color-accent-line)]' : 'bg-muted hover:bg-secondary'" class="h-11 rounded-[10px] px-3.5 text-[13px] font-bold">Desconto 5%</button>
+            <button type="button" @click="setQuickDiscount(10)" :aria-pressed="discountMode === 'pct' && discountInput === '10' ? 'true' : 'false'" :class="discountMode === 'pct' && discountInput === '10' ? 'bg-accent text-primary-text shadow-[inset_0_0_0_1.5px_var(--color-accent-line)]' : 'bg-muted hover:bg-secondary'" class="h-11 rounded-[10px] px-3.5 text-[13px] font-bold">Desconto 10%</button>
+            <button type="button" @click="showDiscount = !showDiscount; if (showDiscount) $nextTick(() => $refs.discountField?.focus())" :class="discountInput !== '' && discountMode === 'brl' ? 'bg-accent text-primary-text' : 'bg-muted hover:bg-secondary'" class="h-11 rounded-[10px] px-3.5 text-[13px] font-bold">Outro valor</button>
+            <button type="button" @click="showCustomer = !showCustomer" :class="customerName ? 'bg-accent text-primary-text' : 'bg-muted hover:bg-secondary'" class="h-11 rounded-[10px] px-3.5 text-[13px] font-bold">Cliente</button>
+        </div>
+
+        <div x-show="showDiscount" class="mt-2.5 flex gap-1.5" style="display:none">
+            <input x-ref="discountField" x-model="discountInput" @keydown.enter.prevent="showDiscount = false" aria-label="Valor do desconto" placeholder="Desconto (ex.: 5,00)" class="h-11 flex-1 rounded-[10px] border border-input bg-background px-3 text-sm font-bold tabular-nums">
+            <button type="button" @click="discountMode = discountMode === 'brl' ? 'pct' : 'brl'" class="h-11 w-12 rounded-[10px] border border-input bg-muted text-sm font-extrabold" x-text="discountMode === 'brl' ? 'R$' : '%'"></button>
+        </div>
+
+        <div x-show="showCustomer" class="mt-2.5" style="display:none">
+            <input x-model="customerName" aria-label="Nome do cliente no recibo" placeholder="Nome do cliente no recibo" class="h-11 w-full rounded-[10px] border border-input bg-background px-3 text-sm">
+        </div>
+
+        <div class="pt-3" x-show="cart.length > 0 && (subtotalCents !== totalCents)" style="display:none">
+            <div class="flex justify-between text-sm text-muted-foreground">
+                <span>Subtotal</span>
+                <span class="font-bold tabular-nums" x-text="window.formatBrl(subtotalCents)"></span>
+            </div>
+            <div class="flex justify-between text-sm font-bold text-success" x-show="discountCents > 0" style="display:none">
+                <span>Desconto</span>
+                <span class="tabular-nums" x-text="'− ' + window.formatBrl(discountCents)"></span>
+            </div>
+        </div>
+    </section>
+
+    {{-- Venda registrada: recibo + troco aparecem aqui depois de confirmar --}}
+    <div x-show="lastSale" x-transition class="rounded-[16px] border border-success bg-success/10 p-5" style="display:none" role="status" data-testid="sale-done">
+        <strong class="block text-[15.5px] font-extrabold text-success-text">
+            Venda registrada · Recibo <span x-text="lastSale?.code"></span>
+        </strong>
+        <span class="mt-1 block text-sm font-semibold text-muted-foreground">
+            <template x-if="lastSale && lastSale.change_cents > 0">
+                <span x-text="'Troco de ' + window.formatBrl(lastSale.change_cents) + ' para devolver · sacola limpa para a próxima venda'"></span>
+            </template>
+            <template x-if="lastSale && lastSale.change_cents === 0">
+                <span>Sem troco · sacola limpa para a próxima venda</span>
+            </template>
+        </span>
+        <div class="mt-3.5 flex flex-wrap gap-2">
+            <a :href="lastSale?.receipt_url" class="inline-flex h-11 items-center rounded-[10px] border border-border bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">Ver recibo</a>
+            <a :href="lastSale?.thermal_url" target="_blank" class="inline-flex h-11 items-center rounded-[10px] border border-border bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">Imprimir 80 mm</a>
+            <a :href="lastSale?.pdf_url" target="_blank" class="inline-flex h-11 items-center rounded-[10px] border border-border bg-card px-3.5 text-[13.5px] font-bold hover:bg-muted">PDF</a>
         </div>
     </div>
 
@@ -79,9 +96,10 @@
         type="button"
         @click="openTender()"
         :disabled="cart.length === 0 || !registerOpen"
-        class="group mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-[12px] bg-primary text-base font-semibold text-primary-foreground transition-[filter] hover:brightness-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+        data-testid="open-pay"
+        class="hidden h-16 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-lg font-bold tracking-tight text-primary-foreground transition hover:bg-primary-hover active:translate-y-px disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-[inset_0_0_0_1px_var(--color-border)] xl:flex"
     >
-        <span x-text="'Cobrar ' + window.formatBrl(totalCents)"></span>
-        <kbd class="rounded-[4px] bg-black/20 group-disabled:bg-transparent group-disabled:ring-1 group-disabled:ring-border px-1.5 py-0.5 font-mono text-[11px] font-medium">F4</kbd>
+        <span>Cobrar</span><span aria-hidden="true">·</span><span class="font-extrabold tabular-nums" x-text="window.formatBrl(totalCents)"></span>
+        <kbd class="rounded-[6px] bg-black/20 px-1.5 py-0.5 font-mono text-[11px] font-bold">F4</kbd>
     </button>
 </div>

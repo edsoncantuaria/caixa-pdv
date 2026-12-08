@@ -1,36 +1,37 @@
-{{-- Catálogo filtrado e estado vazio --}}
-<template x-if="filteredProducts.length === 0">
-    <div class="rounded-[12px] border border-border bg-card p-10 text-center">
-        <div class="text-base font-bold">Nenhum produto encontrado</div>
-        <p class="mt-1 text-sm text-muted-foreground">Cadastre seus itens ou limpe o filtro para começar a vender.</p>
-        <a href="{{ route('products.index') }}" class="mt-4 inline-flex h-11 items-center rounded-[8px] bg-primary px-5 text-sm font-semibold text-primary-foreground">Ir para Produtos e estoque</a>
-    </div>
-</template>
-
-<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4" x-show="filteredProducts.length > 0">
+{{-- Catálogo filtrado e estado vazio com "Limpar busca" --}}
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3" x-show="filteredProducts.length > 0" style="display:none" aria-label="Catálogo de produtos" data-testid="product-grid">
     <template x-for="product in filteredProducts" :key="product.id">
         <button
             type="button"
             @click="addProduct(product)"
             :disabled="product.track_stock && product.stock_qty <= 0"
-            :class="qtyInCart(product.id) > 0 ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-primary/60'"
-            class="relative flex min-h-[108px] flex-col justify-between gap-2 rounded-[12px] border bg-card p-3.5 text-left sm:min-h-[132px] sm:gap-3 sm:p-4 shadow-soft transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55"
+            :class="qtyInCart(product.id) > 0 ? 'border-accent-line bg-accent' : 'border-border hover:border-accent-line hover:bg-accent'"
+            class="relative flex min-h-[128px] flex-col items-start justify-between gap-1.5 rounded-[12px] border bg-card p-4 pb-3.5 text-left shadow-soft transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55 max-sm:min-h-[112px] max-sm:p-3"
         >
             <span
                 x-show="qtyInCart(product.id) > 0"
-                class="absolute top-3 right-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-semibold text-primary-foreground"
+                class="badge-in absolute top-3 right-3 flex h-[26px] min-w-[26px] items-center justify-center rounded-full bg-primary px-2 text-[12.5px] font-extrabold text-primary-foreground"
                 x-text="qtyInCart(product.id) + '×'"
                 style="display:none"
             ></span>
             <span class="block pr-9">
-                <span class="block truncate text-xs text-muted-foreground" x-text="product.variant || product.sku || ''"></span>
-                <span class="mt-0.5 line-clamp-2 block text-[15px] font-semibold leading-snug text-foreground" x-text="product.name"></span>
+                <span class="block truncate font-mono text-[10.5px] text-muted-foreground max-sm:hidden" x-text="product.variant ? product.variant + ' · ' + (product.sku || '') : (product.sku || '')"></span>
+                <span class="mt-0.5 line-clamp-2 block text-[15px] font-bold leading-snug tracking-tight text-foreground max-sm:text-[13.5px]" x-text="product.display_name"></span>
             </span>
-            <span class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                <span class="text-lg font-bold tabular-nums tracking-tight text-foreground sm:text-xl" x-text="window.formatBrl(product.price_cents)"></span>
-                <span x-show="product.track_stock && product.stock_qty <= 0" class="rounded-[999px] bg-destructive px-2 py-0.5 text-[11px] font-semibold text-white" style="display:none">Sem estoque</span>
-                <span x-show="product.track_stock && product.stock_qty > 0 && product.low_stock" class="rounded-[999px] bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning" x-text="'Restam ' + product.stock_qty + ' un'" style="display:none"></span>
+            <span class="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <span class="text-[19px] font-extrabold tabular-nums tracking-tight text-foreground max-sm:text-[17px]" x-text="window.formatBrl(product.price_cents)"></span>
+                <span x-show="product.track_stock && product.stock_qty <= 0" class="text-xs font-semibold text-muted-foreground" style="display:none">Sem estoque</span>
+                <span x-show="product.track_stock && product.stock_qty > 0 && product.low_stock" class="text-xs font-bold text-warning" x-text="'Restam ' + product.stock_qty + ' un'" style="display:none"></span>
+                <span x-show="product.track_stock && !(product.stock_qty <= 0) && !product.low_stock" class="text-xs font-semibold text-muted-foreground" x-text="product.stock_qty + ' un'" style="display:none"></span>
             </span>
         </button>
     </template>
 </div>
+
+<template x-if="filteredProducts.length === 0">
+    <div class="rounded-[16px] border border-border bg-card p-10 text-center shadow-soft">
+        <div class="text-[15px] font-bold">Nada encontrado para <span class="text-primary-text" x-text="'“' + search.trim() + '”'"></span>.</div>
+        <p class="mt-1 text-sm text-muted-foreground">Ajuste a busca ou a categoria para começar a vender.</p>
+        <button type="button" @click="search = ''; selectedCategory = 'all'; activeResult = 0; $refs.searchInput.focus()" class="mt-3 inline-flex h-12 rounded-[10px] bg-muted px-[18px] text-sm font-bold hover:bg-secondary">Limpar busca</button>
+    </div>
+</template>

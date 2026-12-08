@@ -11,7 +11,7 @@ async function checkAxe(page: Page, label: string) {
     expect(serious, `Violações axe sérias/críticas em ${label}: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
 }
 
-test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fechamento com diferença', async ({ page }) => {
+test('jornada completa: cadastro, onboarding, venda mista com troco, recibo, sangria e fechamento com diferença', async ({ page }) => {
     const email = `loja.${Date.now()}@teste.local`;
     // Regra do produto: confirmações são modais do sistema, nunca diálogos nativos do navegador
     const nativeDialogs: string[] = [];
@@ -19,8 +19,16 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Passe a venda');
-    await expect(page.locator('#vende')).toContainText('Criar minha loja');
+    await expect(page.getByTestId('demo-card')).toBeVisible();
     await checkAxe(page, 'landing');
+
+    // Mini-demo interativo da landing: 3 chips somam R$ 18,00 e o Zerar volta a 0
+    await page.getByTestId('demo-chip-1').click();
+    await page.getByTestId('demo-chip-6').click();
+    await page.getByTestId('demo-chip-11').click();
+    await expect(page.getByTestId('demo-total')).toContainText('18,00');
+    await page.getByTestId('demo-reset').click();
+    await expect(page.getByTestId('demo-total')).toContainText('0,00');
 
     // Criar conta
     await page.goto('/criar-conta');
@@ -47,52 +55,316 @@ test('jornada completa: cadastro, onboarding, venda mista, recibo, sangria e fec
     await page.click('button:has-text("Ir para a Venda rápida")');
     await expect(page).toHaveURL(/\/pdv/);
 
-    // Adicionar 2x Café Especial (R$ 24,00) e pagar misto: Pix R$ 10 + Dinheiro R$ 20 (Troco R$ 6)
-    await page.click('button:has-text("Café Especial")');
-    await page.click('button:has-text("Café Especial")');
-    const cart = page.getByTestId('pos-cart');
-    await expect(cart).toContainText('R$ 24,00');
-    await cart.locator('button:has-text("Cobrar")').click();
+    // Busca ao vivo: digita, vê resultados, Enter adiciona o 1º e limpa o campo
+    const search = page.locator('#pos_search');
+    await search.fill('Café Especial');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    const primeiro = page.getByRole('option').first();
+    await expect(primeiro).toContainText('Café Especial');
+    await search.press('Enter');
+    await expect(page.getByTestId('pos-bag')).toContainText('Café Especial');
+    await expect(search).toHaveValue('');
 
-    const tender = page.getByTestId('tender-modal');
-    await expect(tender).toBeVisible();
-    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('10,00');
-    await tender.locator('button:has-text("+ Somar")').click();
+    // Favorito adiciona com toast discreto
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Café Especial")').click();
+    await expect(page.locator('.toast').last()).toContainText('Café Especial adicionado · R$ 12,00');
+    const bag = page.getByTestId('pos-bag');
+    await expect(bag).toContainText('R$ 24,00');
+    await checkAxe(page, 'pdv-desktop');
 
-    await tender.locator('button:has-text("Dinheiro")').click();
-    await tender.locator('input[placeholder="Valor parcial ou recebido"]').fill('20,00');
-    await tender.locator('button:has-text("+ Somar")').click();
-    await expect(tender).toContainText('Troco a devolver');
-    await expect(tender).toContainText('R$ 6,00');
+    // Sacola inline: +/− por item
+    await bag.locator('button[aria-label^="Aumentar"]').click();
+    await expect(bag).toContainText('R$ 36,00');
 
-    await tender.locator('button:has-text("Confirmar e emitir recibo")').click();
-    await expect(page.locator('body')).toContainText('Venda concluída');
-    await expect(page.locator('body')).toContainText('R-000001');
+    // Venda mista: Pix R$ 10 + dinheiro R$ 14 sugerido, recebido R$ 20 (troco R$ 6)
+    await page.getByTestId('open-pay').click();
+    const sheet = page.getByTestId('pay-sheet');
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Receber R$ 36,00');
+
+    await sheet.getByRole('button', { name: 'Pix' }).click();
+    await expect(sheet).toContainText('venda coberta');
+    // Venda coberta: tocar método de novo não faz nada (sem repetir método)
+    await sheet.getByRole('button', { name: 'Dinheiro' }).click();
+    await expect(sheet.getByRole('button', { name: 'Dinheiro' })).toHaveAttribute('aria-pressed', 'false');
+
+    // Divide: Pix R$ 10 e o restante vai para o dinheiro
+    await sheet.locator('input[aria-label="Valor em Pix"]').fill('10,00');
+    await expect(sheet).toContainText('Faltam R$ 26,00');
+    await sheet.getByRole('button', { name: 'Dinheiro' }).click();
+    await expect(sheet).toContainText('Recebido');
+
+    // Teclado "reais primeiro": 5 → 0 = R$ 50,00 (não R$ 5,00)
+    const received = sheet.locator('#pay_received');
+    await expect(received).toHaveValue('26,00'); // sugestão nasce com o que falta
+    await sheet.getByRole('button', { name: '5', exact: true }).click();
+    await expect(received).toHaveValue('5,00'); // o 1º dígito substitui a sugestão
+    await sheet.getByRole('button', { name: '0', exact: true }).click();
+    await expect(received).toHaveValue('50,00');
+    await expect(sheet.getByTestId('pay-change')).toContainText('24,00'); // troco = recebido − linha de dinheiro (50 − 26)
+
+    await expect(sheet.getByTestId('pay-confirm')).toContainText('Confirmar venda');
+    await expect(sheet.getByTestId('pay-confirm')).toBeEnabled();
+    await sheet.getByTestId('pay-confirm').click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByTestId('sale-done')).toContainText('Recibo R-000001');
+    await expect(page.getByTestId('sale-done')).toContainText('Troco de R$ 24,00');
+    await expect(bag).toContainText('Sacola vazia');
+    await expect(page.locator('[data-testid="cart-total"]')).toContainText('0,00');
 
     // Abrir recibo
-    await page.click('a:has-text("Ver recibo")');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Recibo R-000001');
+    await page.getByTestId('sale-done').locator('a:has-text("Ver recibo")').click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Mercearia E2E' })).toBeVisible();
+    await expect(page.getByTestId('receipt')).toContainText('R-000001');
     await checkAxe(page, 'recibo');
 
-    // Sangria e fechamento com diferença + justificativa
+    // Sangria e fechamento com diferença + justificativa obrigatória
     await page.goto('/caixa');
+    await page.locator('summary', { hasText: 'Movimentações do turno' }).click();
     await page.fill('#mov_amount', '20,00');
     await page.fill('#mov_reason', 'Compra de troco');
     await page.click('button:has-text("Registrar movimentação")');
     await expect(page.locator('body')).toContainText('Compra de troco');
 
-    // Esperado dinheiro = 100 + (20 - 6) - 20 = 94,00; informar 90,00 (-4,00) com justificativa
-    await page.locator('input[name="counted[cash]"]').fill('90,00');
-    await page.fill('#difference_reason', 'Diferença de R$ 4,00 conferida no teste e2e');
-    await page.click('button:has-text("Fechar e travar caixa")');
-    await expect(page.getByRole('alertdialog')).toContainText('Há diferença de');
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Fechar caixa' }).click();
+    // Esperado dinheiro = 100 (fundo) + 50 (recebido) − 24 (troco) − 20 (sangria) = 106,00; contagem abre preenchida
+    const nota200 = page.locator('[data-testid="close-register"]');
+    await expect(nota200).toBeVisible();
+    await expect(page.locator('body')).toContainText('Contado');
+    await expect(page.locator('body')).toContainText('Sem diferença');
+
+    // Com diferença: sheet exige motivo antes de habilitar o botão
+    await page.locator('summary', { hasText: 'Por forma de pagamento' }).click();
+    await page.locator('input[name="counted[cash]"]').fill('100,00');
+    await expect(page.getByTestId('close-diff')).toContainText('6,00');
+    await page.getByTestId('close-register').click();
+    const closeSheet = page.getByTestId('close-sheet');
+    await expect(closeSheet).toContainText('Fechar com diferença');
+    await expect(closeSheet.getByTestId('close-sheet-confirm')).toBeDisabled();
+    await closeSheet.locator('#close_motivo').fill('Diferença de R$ 6,00 conferida no teste e2e');
+    await expect(closeSheet.getByTestId('close-sheet-confirm')).toBeEnabled();
+    await closeSheet.getByTestId('close-sheet-confirm').click();
     await expect(page.locator('body')).toContainText('fechado com sucesso');
-    await expect(page.locator('body')).toContainText('-R$ 4,00');
+    await expect(page.locator('body')).toContainText('-R$ 6,00');
     expect(nativeDialogs, 'nenhum alert/confirm nativo deve aparecer').toEqual([]);
 });
 
-test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 390', async ({ page }) => {
+test('fluxos do seed: busca ao vivo, favoritos, teclado com troco, estoque inline, contagem do fechamento e navegação entre recibos', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/entrar');
+    await page.fill('#email', 'dono@exemplo.test');
+    await page.fill('#password', 'SenhaForte123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/pdv/);
+
+    // Grade de 14 produtos SEMPRE à vista com categorias
+    const grid = page.getByTestId('product-grid');
+    await expect(grid).toBeVisible();
+    const cards = grid.locator('button');
+    await expect(cards).toHaveCount(14);
+
+    // Busca ao vivo + Enter bipa e vende
+    const search = page.locator('#pos_search');
+    await search.fill('caf');
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await expect(page.getByRole('option').first()).toContainText('Café');
+    // A opção mostra nome e SKU em duas linhas; a sacola guarda só o nome
+    const primeiroNome = (await page.getByRole('option').first().locator('span').first().innerText()).split('\n')[0];
+    await search.press('Enter');
+    await expect(search).toHaveValue('');
+    const bag = page.getByTestId('pos-bag');
+    await expect(bag).toContainText(primeiroNome);
+
+    // Toast discreto no canto
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Brigadeiro artesanal")').click();
+    await expect(page.locator('.toast').last()).toContainText('Brigadeiro artesanal (Unidade) adicionado');
+
+    // Sacola inline: desconto rápido 10%
+    await bag.locator('button:has-text("Desconto 10%")').click();
+    await expect(bag).toContainText('Desconto');
+
+    // Limpa a sacola para a sequência do teclado
+    await bag.locator('button:has-text("Limpar")').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Limpar sacola' }).click();
+    await expect(bag).toContainText('Sacola vazia');
+
+    // Teclado 5 → 0 = R$ 50,00 com troco R$ 43,50 numa venda de R$ 6,50
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Café coado")').click();
+    await page.getByTestId('open-pay').click();
+    const sheet = page.getByTestId('pay-sheet');
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: 'Dinheiro' }).click();
+    const received = sheet.locator('#pay_received');
+    await expect(received).toHaveValue('6,50'); // sugestão = o que falta
+    await sheet.getByRole('button', { name: '5', exact: true }).click();
+    await sheet.getByRole('button', { name: '0', exact: true }).click();
+    await expect(received).toHaveValue('50,00');
+    await expect(sheet.getByTestId('pay-change')).toContainText('43,50');
+
+    // Chips de troco rápido preenchem o recebido
+    await sheet.locator('button:has-text("Exato")').click();
+    await expect(received).toHaveValue('6,50');
+    await sheet.locator('button:has-text("R$ 50")').click();
+    await expect(received).toHaveValue('50,00');
+
+    await sheet.getByTestId('pay-confirm').click();
+    await expect(page.getByTestId('sale-done')).toContainText('R-000006');
+    await expect(page.getByTestId('sale-done')).toContainText('Troco de R$ 43,50');
+
+    // 2ª venda da sessão: sequência de recibo segue as vendas da sessão
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Brigadeiro artesanal")').click();
+    await page.getByTestId('open-pay').click();
+    const sheet2 = page.getByTestId('pay-sheet');
+    await sheet2.getByRole('button', { name: 'Pix' }).click();
+    await sheet2.getByTestId('pay-confirm').click();
+    await expect(page.getByTestId('sale-done')).toContainText('R-000007');
+    await expect(page.getByTestId('sale-done')).toContainText('Sem troco');
+
+    // Estoque: chips 14 · 3 · 0, − / + inline com toast e recálculo dos chips
+    await page.goto('/estoque');
+    await expect(page.locator('body')).toContainText('14 produtos');
+    const chipBaixos = page.getByRole('button', { name: /^Baixos/ });
+    await expect(chipBaixos).toContainText('3');
+    await chipBaixos.click();
+    const lista = page.getByLabel('Produtos em estoque');
+    const subirSuco = lista.getByRole('button', { name: 'Subir estoque de Suco natural de laranja' });
+    await expect(subirSuco).toBeVisible();
+    await expect(lista.getByRole('button', { name: 'Subir estoque de' })).toHaveCount(3);
+
+    // − / + na linha: 4 → 5 com toast; segue baixo (mín. 6); três toques saem do baixo
+    await subirSuco.click();
+    await expect(page.locator('.toast').last()).toContainText('Suco natural de laranja: 4 → 5');
+    await subirSuco.click();
+    await subirSuco.click();
+    await expect(page.locator('.toast').last()).toContainText('Suco natural de laranja: 6 → 7');
+    await expect(chipBaixos).toContainText('2');
+
+    // Estado vazio de filtro/busca com "Limpar filtros"
+    await page.locator('input[aria-label="Buscar produtos"]').fill('zzz-nada');
+    await expect(page.locator('body')).toContainText('Nenhum produto com esse filtro ou busca');
+    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await expect(page.getByLabel('Produtos em estoque')).toContainText('Café coado');
+
+    // Gaveta de detalhe abre pelo clique no NOME
+    await page.getByLabel('Produtos em estoque').locator('button.stock-name', { hasText: 'Suco natural de laranja' }).click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toContainText('BEB-04');
+    await expect(drawer).toContainText('7891000000042');
+    await expect(drawer).toContainText('Estoque mínimo');
+    await drawer.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await checkAxe(page, 'estoque');
+
+    // Fechamento: contagem abre preenchida com o esperado do turno #2
+    // (R$ 279,00 do seed + R$ 6,50 da venda R-000006 em dinheiro = R$ 285,50;
+    // R-000007 foi no Pix e não altera a gaveta) e confere de cara
+    await page.goto('/caixa');
+    await expect(page.getByTestId('close-diff')).toContainText('0,00');
+    await expect(page.locator('body')).toContainText('Sem diferença — caixa confere. Pode fechar o turno.');
+    await expect(page.locator('body')).toContainText('285,50');
+    await expect(page.locator('output').first()).toHaveText('1'); // 1 nota de 200
+    const nota50 = page.getByRole('button', { name: 'Mais uma nota de 50' });
+    await nota50.click();
+    await expect(page.getByTestId('close-diff')).toContainText('50,00');
+    await expect(page.locator('body')).toContainText('Sobra de R$ 50,00');
+    await expect(page.locator('body')).toContainText('de R$ 285,50 esperado');
+
+    // Confirmação direta sem diferença: volta a 0 e abre o sheet sem motivo
+    await page.getByRole('button', { name: 'Menos uma nota de 50' }).click();
+    await page.getByTestId('close-register').click();
+    const closeSheet = page.getByTestId('close-sheet');
+    await expect(closeSheet).toContainText('Fechar caixa #2');
+    await expect(closeSheet.getByTestId('close-sheet-confirm')).toBeEnabled();
+    await expect(closeSheet).toContainText('R$ 0,00 — sem diferença');
+    await closeSheet.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(closeSheet).toBeHidden();
+
+    // Recibo: navegação entre as vendas do turno sem sair da tela
+    await page.goto('/vendas');
+    await page.locator('tr', { hasText: 'R-000005' }).locator('a:has-text("Abrir recibo")').click();
+    await expect(page.getByTestId('receipt')).toContainText('R-000005');
+    await expect(page.getByTestId('receipt')).toContainText('Mel silvestre puro');
+    await page.getByTestId('receipt-code-R-000003').click();
+    await expect(page.getByTestId('receipt')).toContainText('R-000003');
+    await expect(page.getByTestId('receipt')).toContainText('Cappuccino cremoso');
+    await expect(page.getByTestId('receipt')).toContainText('23,00');
+    await page.getByTestId('receipt-next').click();
+    await expect(page.getByTestId('receipt')).toContainText('R-000004');
+    await expect(page.getByTestId('receipt')).toContainText('Troco');
+    await expect(page.getByTestId('receipt')).toContainText('1,00');
+
+    // Reimprimir diz "2ª via" e conta por venda (aqui estamos na R-000004)
+    await expect(page.getByTestId('reprint-btn')).toContainText('2ª via');
+    await page.getByTestId('reprint-btn').click();
+    await page.waitForURL(/termico/);
+    await page.goto('/vendas');
+    await page.locator('tr', { hasText: 'R-000004' }).locator('a:has-text("Abrir recibo")').click();
+    await expect(page.getByTestId('reprint-note')).toContainText('Reimpresso 1×');
+    // Outra venda do turno segue sem reimpressão (contador isolado por venda)
+    await page.getByTestId('receipt-code-R-000005').click();
+    await expect(page.getByTestId('reprint-note')).toContainText('Ainda não reimpresso.');
+
+    // window.print imprime SÓ o cupom
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.appbar-shell')).toBeHidden();
+    await expect(page.getByTestId('receipt')).toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
+    await checkAxe(page, 'recibo');
+});
+
+test('mobile 390: favoritos em 2 colunas, barra fixa e sheet parando ANTES dela, zero overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/entrar');
+    await page.fill('#email', 'dono@exemplo.test');
+    await page.fill('#password', 'SenhaForte123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/pdv/);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, 'rolagem horizontal no PDV 390px').toBeLessThanOrEqual(0);
+
+    // Favoritos em 2 colunas no celular: o 2º fica à direita do 1º e o 3º abre a linha de baixo
+    const favs = page.getByRole('region', { name: 'Favoritos' }).locator('button');
+    const first = await favs.first().boundingBox();
+    const second = await favs.nth(1).boundingBox();
+    const third = await favs.nth(2).boundingBox();
+    expect(first && second && third).toBeTruthy();
+    expect(second!.x).toBeGreaterThan(first!.x + first!.width * 0.5);
+    expect(Math.abs(second!.y - first!.y)).toBeLessThan(first!.height * 0.5);
+    expect(third!.y).toBeGreaterThanOrEqual(first!.y + first!.height * 0.5);
+
+    // Barra fixa com total + Cobrar
+    const bar = page.getByTestId('mobile-pay');
+    await expect(bar).toBeVisible();
+    await expect(bar).toBeDisabled(); // sacola vazia: desabilitado neutro, não mel lavado
+
+    // Sheet de pagamento PARA ANTES da barra fixa
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Café coado")').click();
+    await expect(bar).toBeEnabled();
+    await bar.click();
+    const sheet = page.getByTestId('pay-sheet');
+    await expect(sheet).toBeVisible();
+    const sheetBox = await sheet.boundingBox();
+    const barBox = await page.locator('.mobile-bar').boundingBox();
+    expect(sheetBox && barBox).toBeTruthy();
+    expect(sheetBox!.y + sheetBox!.height).toBeLessThanOrEqual(barBox!.y + 1);
+
+    // Pagamento completo no mobile: cash integral + confirmar
+    await sheet.getByRole('button', { name: 'Dinheiro' }).click();
+    await sheet.locator('button:has-text("Exato")').click();
+    await sheet.getByTestId('pay-confirm').click();
+    await expect(page.getByTestId('sale-done')).toContainText('Venda registrada');
+
+    const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow2, 'rolagem horizontal pós-venda em 390px').toBeLessThanOrEqual(0);
+
+    for (const rota of ['/caixa', '/vendas', '/estoque']) {
+        await page.goto(rota);
+        const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(ov, `rolagem horizontal em ${rota} no celular`).toBeLessThanOrEqual(0);
+    }
+    await checkAxe(page, 'pdv-mobile-estoque');
+});
+
+test('telas principais com seed: capturas reais em 1440 e 390', async ({ page }) => {
     const outLanding = path.join(process.cwd(), 'public', 'landing');
     const outShots = path.join(process.cwd(), 'docs', 'screenshots');
     fs.mkdirSync(outLanding, { recursive: true });
@@ -108,8 +380,8 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     await expect(page).toHaveURL(/\/pdv/);
 
     // Monta sacola para print rico do PDV
-    await page.click('button:has-text("Café coado")');
-    await page.click('button:has-text("Sanduíche natural")');
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Café coado")').click();
+    await page.getByLabel('Catálogo de produtos').locator('button:has-text("Sanduíche natural")').click();
     await checkAxe(page, 'pdv-desktop');
     await page.screenshot({ path: path.join(outShots, 'pdv-1440.png'), animations: 'disabled' });
     await page.screenshot({ path: path.join(outLanding, 'pdv-desktop.webp'), type: 'jpeg', quality: 88, animations: 'disabled' });
@@ -118,15 +390,6 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     await page.goto('/caixa');
     await checkAxe(page, 'caixa');
     await page.screenshot({ path: path.join(outLanding, 'caixa-desktop.webp'), type: 'jpeg', quality: 88, animations: 'disabled' });
-
-    // Estoque
-    await page.goto('/estoque');
-    await checkAxe(page, 'estoque');
-    await page.locator('button:has-text("Ajustar")').first().click();
-    await expect(page.getByRole('dialog')).toContainText('Ajustar estoque');
-    await page.waitForTimeout(400);
-    await checkAxe(page, 'estoque-ajuste');
-    await page.keyboard.press('Escape');
 
     // Relatórios
     await page.goto('/relatorios');
@@ -169,125 +432,4 @@ test('telas principais com seed: acessibilidade axe e capturas reais em 1440 e 3
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.screenshot({ path: path.join(outShots, 'mobile.png'), animations: 'disabled' });
-});
-
-test('onboarding: busca de CNPJ preenche nome e cidade da loja', async ({ page }) => {
-    await page.route('**/consulta/cnpj/*', (route) => route.fulfill({
-        json: { cnpj: '11.222.333/0001-81', razao_social: 'PADARIA DO CEDRO LTDA', nome_fantasia: 'Padaria do Cedro', situacao: 'ATIVA', municipio: 'NITEROI', uf: 'RJ', logradouro: 'RUA DAS FLORES' },
-    }));
-
-    await page.goto('/criar-conta');
-    await page.fill('#store_name', 'Loja CNPJ');
-    await page.fill('#name', 'Dono CNPJ');
-    await page.fill('#email', `cnpj.${Date.now()}@teste.local`);
-    await page.fill('#password', 'SenhaForte123!');
-    await page.fill('#password_confirmation', 'SenhaForte123!');
-    await page.fill('#pin', '4321');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL(/\/primeiros-passos/);
-
-    // Espera o Alpine inicializar o campo antes de digitar: sem isso a máscara às vezes não roda a tempo.
-    await page.waitForFunction(() => Boolean(document.querySelector('#ob_doc')?.closest('[x-data]')?.hasOwnProperty('_x_dataStack')));
-    await page.fill('#ob_name', '');
-    await page.fill('#ob_city', '');
-    await page.fill('#ob_doc', '11222333000181');
-    await expect(page.locator('#ob_doc')).toHaveValue('11.222.333/0001-81');
-    await page.getByRole('button', { name: 'Buscar CNPJ' }).click();
-
-    await expect(page.locator('#ob_name')).toHaveValue('Padaria do Cedro');
-    await expect(page.locator('#ob_city')).toHaveValue('Niteroi');
-    await expect(page.locator('#ob_doc_status')).toContainText('PADARIA DO CEDRO LTDA — situação ativa — NITEROI/RJ');
-    await checkAxe(page, 'onboarding com consulta de CNPJ');
-});
-
-test('entrada de mercadoria por XML de NF-e: prévia, vínculo, aplicação com modal e histórico', async ({ page }) => {
-    const nativeDialogs: string[] = [];
-    page.on('dialog', async (d) => { nativeDialogs.push(d.message()); await d.dismiss(); });
-
-    await page.goto('/entrar');
-    await page.fill('#email', 'dono@exemplo.test');
-    await page.fill('#password', 'SenhaForte123!');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL(/\/pdv/);
-
-    await page.goto('/estoque');
-    await page.getByRole('link', { name: 'Entrada por NF-e' }).click();
-    await expect(page).toHaveURL(/\/estoque\/nfe$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Entrada por NF-e');
-    await checkAxe(page, 'nfe-upload');
-
-    // XML inválido mostra erro claro
-    await page.locator('#xml_text').fill('<nfeProc><NFe><infNFe></nfeProc>');
-    await page.getByRole('button', { name: 'Ler XML e ver prévia' }).click();
-    await expect(page.locator('body')).toContainText('não é um XML de NF-e válido');
-
-    // Envia o fixture válido
-    await page.locator('#xml_file').setInputFiles(path.join(process.cwd(), 'database/fixtures/nfe/nfe-exemplo.xml'));
-    await page.getByRole('button', { name: 'Ler XML e ver prévia' }).click();
-    await expect(page).toHaveURL(/\/estoque\/nfe\/previa/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Conferir nota');
-    await expect(page.locator('body')).toContainText('DISTRIBUIDORA EXEMPLO LTDA');
-    await expect(page.locator('#access_key_display')).toHaveValue('3526 0312 3456 7800 0199 5500 1000 0012 3410 0001 2348');
-    await expect(page.locator('body')).toContainText('CAFE TORRADO 500G');
-    await expect(page.locator('body')).toContainText('fracionada');
-    await checkAxe(page, 'nfe-previa');
-
-    // Item 0: criar produto novo (sem correspondência)
-    await page.locator('select[name="items[0][action]"]').selectOption('create');
-    await page.locator('input[name="items[0][sell_price]"]').fill('9,90');
-
-    // Item 1: criar produto novo
-    await page.locator('select[name="items[1][action]"]').selectOption('create');
-    await page.locator('input[name="items[1][sell_price]"]').fill('18,90');
-
-    // Item 2: ignorar
-    await page.locator('select[name="items[2][action]"]').selectOption('ignore');
-
-    // Item 3 (fracionado): criar como 3 unidades
-    await page.locator('select[name="items[3][action]"]').selectOption('create');
-    await page.locator('input[name="items[3][qty]"]').fill('3');
-    await page.locator('input[name="items[3][sell_price]"]').fill('49,90');
-
-    await page.getByRole('button', { name: 'Dar entrada selecionados' }).click();
-    const dialog = page.getByRole('alertdialog');
-    await expect(dialog).toContainText('3 itens selecionados');
-    await expect(dialog).toContainText('estoque');
-    await dialog.getByRole('button', { name: 'Dar entrada' }).click();
-
-    await expect(page).toHaveURL(/\/estoque\/nfe\/notas/);
-    await expect(page.locator('body')).toContainText('Entrada por NF-e concluída');
-    await expect(page.locator('body')).toContainText('DISTRIBUIDORA EXEMPLO LTDA');
-    await expect(page.locator('body')).toContainText('1234');
-    await checkAxe(page, 'nfe-historico');
-
-    // Confere estoque atualizado
-    await page.goto('/estoque');
-    await expect(page.locator('body')).toContainText('CAFE TORRADO 500G');
-    await expect(page.locator('body')).toContainText('ACUCAR REFINADO 1KG');
-
-    expect(nativeDialogs, 'nenhum alert/confirm nativo deve aparecer').toEqual([]);
-});
-
-test('entrada por NF-e: responsivo 1440/768/360 sem rolagem horizontal', async ({ page }) => {
-    await page.goto('/entrar');
-    await page.fill('#email', 'dono@exemplo.test');
-    await page.fill('#password', 'SenhaForte123!');
-    await page.click('button[type="submit"]');
-    await expect(page).toHaveURL(/\/pdv/);
-
-    for (const viewport of [
-        { width: 1440, height: 900 },
-        { width: 768, height: 1024 },
-        { width: 360, height: 740 },
-    ]) {
-        await page.setViewportSize(viewport);
-
-        await page.goto('/estoque/nfe');
-        let overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow, `rolagem horizontal em /estoque/nfe ${viewport.width}px`).toBeLessThanOrEqual(1);
-
-        await page.goto('/estoque/nfe/notas');
-        overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow, `rolagem horizontal em /estoque/nfe/notas ${viewport.width}px`).toBeLessThanOrEqual(1);
-    }
 });

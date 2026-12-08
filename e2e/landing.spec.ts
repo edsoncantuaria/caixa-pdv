@@ -64,12 +64,9 @@ test('landing: troca de idioma, índice da fita e alternância de tema', async (
     await page.getByRole('link', { name: 'versão em português' }).first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
 
-    // O índice marca a seção visível
-    const nav = page.getByRole('navigation', { name: 'Seções da página' });
-    await expect(nav.locator('a[aria-current="location"]')).toContainText('Vende');
-    await page.locator('#fecha').scrollIntoViewIfNeeded();
-    await page.evaluate(() => document.querySelector('#fecha')!.scrollIntoView());
-    await expect(nav.locator('a[aria-current="location"]')).toContainText('Fecha');
+    // A faixa de links aponta para as telas reais e para as seções
+    await expect(page.getByRole('navigation', { name: 'Conheça o sistema' }).locator('a')).toHaveCount(4);
+    await expect(page.getByRole('link', { name: 'Como funciona O que ele faz — em 4 linhas' })).toBeVisible();
 
     // Tema: alterna a classe .dark na raiz
     const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));
@@ -91,27 +88,33 @@ test('landing: foco visível no teclado e atalho para o conteúdo', async ({ pag
 });
 
 test('landing: assinatura anima sem reduced-motion e fica estática com reduced-motion', async ({ browser }) => {
-    // Sem reduced-motion: a assinatura (fita imprimindo) tem animação
+    // Sem reduced-motion: o total vivo conta e o filete mel cresce a cada mudança
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     await page.goto('/');
-    const sig = page.locator('.hero-tape-print').first();
-    await expect(sig).toBeVisible();
-    const animName = await sig.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animName).not.toBe('none');
+    const fillet = page.locator('[data-testid="demo-card"] .fillet');
+    await expect(fillet).toBeVisible();
+    await page.getByTestId('demo-chip-1').click();
+    await expect(page.getByTestId('demo-total')).toContainText('6,50');
+    await expect(fillet).toHaveClass(/run/);
     await ctx.close();
 
-    // Com reduced-motion: nada anima
+    // Com reduced-motion: contagem estática, sem filete animado
     const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page2 = await ctx2.newPage();
     await page2.goto('/');
-    const sig2 = page2.locator('.hero-tape-print').first();
-    await expect(sig2).toBeVisible();
-    const animName2 = await sig2.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animName2 === 'none' || animName2 === '').toBeTruthy();
-    const transform = await sig2.evaluate((el) => getComputedStyle(el).transform);
-    // sem deslocamento forçado pela animação (matrix identidade ou none)
-    expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform);
+    const fillet2 = page2.locator('[data-testid="demo-card"] .fillet');
+    await expect(fillet2).toBeVisible();
+    await page2.getByTestId('demo-chip-1').click();
+    await expect(page2.getByTestId('demo-total')).toContainText('6,50');
+    const filletClass = await fillet2.getAttribute('class');
+    expect(filletClass).not.toContain('run');
+    const reveal = await page2.locator('[data-reveal="tape-print"]').first().evaluate((el) => ({
+        opacity: getComputedStyle(el).opacity,
+        transition: getComputedStyle(el).transitionDuration,
+    }));
+    expect(reveal.opacity).toBe('1');
+    expect(parseFloat(reveal.transition)).toBeLessThanOrEqual(0.01);
     await ctx2.close();
 });
 
@@ -159,11 +162,18 @@ test('landing: contraste calculado de links e botões visíveis (WCAG AA)', asyn
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const failures = await page.evaluate(() => {
+        // O Tailwind 4 devolve oklab()/color-mix() no estilo computado; o
+        // canvas pinta a cor e o pixel lido dá o rgba final, em qualquer forma.
         function parseColor(c: string): [number, number, number, number] {
-            const m = c.match(/rgba?\(([^)]+)\)/);
-            if (!m) return [0, 0, 0, 1];
-            const parts = m[1].split(',').map((x) => parseFloat(x.trim()));
-            return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+            const cv = document.createElement('canvas');
+            cv.width = 1;
+            cv.height = 1;
+            const ctx = cv.getContext('2d')!;
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = c;
+            ctx.fillRect(0, 0, 1, 1);
+            const d = ctx.getImageData(0, 0, 1, 1).data;
+            return [d[0], d[1], d[2], d[3] / 255];
         }
         function srgbToLin(v: number) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
         function luminance([r, g, b]: number[]) { return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b); }

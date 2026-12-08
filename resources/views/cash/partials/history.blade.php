@@ -1,8 +1,9 @@
 @php use App\Domain\Support\Money; @endphp
 
 {{-- Histórico imutável de caixas fechados --}}
-<section class="rounded-[12px] border border-border bg-card p-5 shadow-soft">
-    <h2 class="text-base font-bold">Histórico de caixas fechados</h2>
+{{-- Histórico imutável de caixas fechados (corpo do acordeão "Histórico de turnos") --}}
+<div class="px-[22px] pb-5 pt-3">
+    <h3 class="sr-only">Histórico de caixas fechados</h3>
     @if($history->isEmpty())
         <p class="mt-2 text-sm text-muted-foreground">Nenhum caixa fechado ainda.</p>
     @else
@@ -36,6 +37,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-4">{{ $history->links() }}</div>
+        <div class="mt-4 no-print">{{ $history->links() }}</div>
+        <p class="mt-3 text-[12.5px] text-muted-foreground">O fechamento é imutável: depois de fechar, o turno não reabre. Diferença pede motivo.</p>
     @endif
-</section>
+</div>

@@ -35,6 +35,7 @@ return [
         'kicker' => 'A POS for corner shops, sole traders (MEI), market stalls, barbers and studios in Brazil',
         'title_1' => 'Ring up the sale.',
         'title_2' => 'Check the till on the spot.',
+        'cta_cash' => 'Open the register',
         'lead' => 'Open the shift with the change float, sell by keyboard or touch, take Pix, cash and card in the same sale, and close the day seeing the difference on screen.',
         'cta_secondary' => 'See how charging works',
         'note' => 'Open source (MIT license). Runs in the browser, installs as an app and keeps sales when the internet drops.',
@@ -118,7 +119,39 @@ return [
             ['k' => 'App language', 'v' => 'After sign-in, the system interface is in Brazilian Portuguese, in Brazilian reais.'],
         ],
         'own_title' => 'Your data is yours',
-        'own_text' => 'Import products from CSV, export sales and stock as CSV or PDF, download everything as JSON, back up the database and delete the account whenever you want.',
+        'own_text' => 'Import products by CSV, export sales and stock as CSV or PDF, download everything as JSON, back up the database and delete the account whenever you want.',
+    ],
+
+    'demo' => [
+        'title' => 'Sample sale · tap and watch the total rise',
+        'foot' => 'That is how selling feels: one tap, the total answers.',
+        'reset' => 'Reset',
+        'chips' => [
+            ['id' => 1, 'name' => 'Filtered coffee', 'price' => 'R$ 6,50'],
+            ['id' => 6, 'name' => 'Cheese bread', 'price' => 'R$ 7,00'],
+            ['id' => 11, 'name' => 'Brigadeiro', 'price' => 'R$ 4,50'],
+        ],
+    ],
+
+    'quick' => [
+        'como' => 'How it works',
+        'como_sub' => 'What it does — in 4 lines',
+        'fechar' => 'Close the till',
+        'fechar_sub' => 'Counting with the difference on screen',
+        'estoque' => 'Stock',
+        'estoque_sub' => 'Deducts itself at every sale',
+        'planos' => 'Pricing',
+        'planos_sub' => 'No invented price',
+    ],
+
+    'como' => [
+        'title' => 'How it works',
+        'lines' => [
+            ['key' => 'Charge', 'text' => 'Pix, cash and card in the same sale, with change on screen.', 'label' => 'See the sale'],
+            ['key' => 'Receipt', 'text' => '58/80 mm thermal receipt, A4 PDF and a WhatsApp link.', 'label' => 'See a receipt'],
+            ['key' => 'Close', 'text' => 'Count the drawer and the difference shows up at once.', 'label' => 'See the closing'],
+            ['key' => 'Stock', 'text' => 'Sales deduct stock by themselves and warn what is running out.', 'label' => 'See the stock'],
+        ],
     ],
 
     'cta' => [

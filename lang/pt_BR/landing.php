@@ -35,6 +35,7 @@ return [
         'kicker' => 'PDV para loja de bairro, MEI, feira, barbearia e ateliê',
         'title_1' => 'Passe a venda.',
         'title_2' => 'Confira o caixa na hora.',
+        'cta_cash' => 'Abrir o caixa',
         'lead' => 'Abra o turno com o fundo de troco, venda pelo teclado ou pelo toque, cobre em Pix, dinheiro e cartão na mesma venda e feche o dia vendo a diferença na tela.',
         'cta_secondary' => 'Ver como é a cobrança',
         'note' => 'Código aberto (licença MIT). Roda no navegador, instala como app e guarda vendas quando a internet cai.',
@@ -119,6 +120,38 @@ return [
         ],
         'own_title' => 'Seus dados são seus',
         'own_text' => 'Importe produtos por CSV, exporte vendas e estoque em CSV ou PDF, baixe tudo em JSON, faça backup do banco e apague a conta quando quiser.',
+    ],
+
+    'demo' => [
+        'title' => 'Venda de exemplo · toque e veja o total subir',
+        'foot' => 'É assim que vender fica: um toque, o total responde.',
+        'reset' => 'Zerar',
+        'chips' => [
+            ['id' => 1, 'name' => 'Café coado', 'price' => 'R$ 6,50'],
+            ['id' => 6, 'name' => 'Pão de queijo', 'price' => 'R$ 7,00'],
+            ['id' => 11, 'name' => 'Brigadeiro', 'price' => 'R$ 4,50'],
+        ],
+    ],
+
+    'quick' => [
+        'como' => 'Como funciona',
+        'como_sub' => 'O que ele faz — em 4 linhas',
+        'fechar' => 'Fechar o caixa',
+        'fechar_sub' => 'Contagem com a diferença na tela',
+        'estoque' => 'Estoque',
+        'estoque_sub' => 'Baixa sozinho a cada venda',
+        'planos' => 'Planos',
+        'planos_sub' => 'Sem preço inventado',
+    ],
+
+    'como' => [
+        'title' => 'Como funciona',
+        'lines' => [
+            ['key' => 'Cobra', 'text' => 'Pix, dinheiro e cartão na mesma venda, com troco na tela.', 'label' => 'Ver a venda'],
+            ['key' => 'Emite', 'text' => 'Recibo térmico 58/80 mm, PDF A4 e link para o WhatsApp.', 'label' => 'Ver um recibo'],
+            ['key' => 'Fecha', 'text' => 'Conta a gaveta e a diferença aparece na hora.', 'label' => 'Ver o fechamento'],
+            ['key' => 'Estoque', 'text' => 'A venda baixa sozinha e ele avisa o que está acabando.', 'label' => 'Ver o estoque'],
+        ],
     ],
 
     'cta' => [

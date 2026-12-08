@@ -1,11 +1,11 @@
 @import 'tailwindcss';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-sans/700.css';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
-@import '@fontsource/ibm-plex-mono/600.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
 @import './tokens.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -27,16 +27,24 @@
     --color-muted: var(--color-muted);
     --color-muted-foreground: var(--color-muted-foreground);
     --color-accent: var(--color-accent);
+    --color-accent-line: var(--color-accent-line);
     --color-border: var(--color-border);
     --color-input: var(--color-input);
     --color-ring: var(--color-ring);
     --color-primary: var(--color-primary);
+    --color-primary-hover: var(--color-primary-hover);
     --color-primary-foreground: var(--color-primary-foreground);
     --color-primary-text: var(--color-primary-text);
     --color-success: var(--color-success);
+    --color-success-text: var(--color-success-text);
     --color-warning: var(--color-warning);
+    --color-warning-text: var(--color-warning-text);
     --color-destructive: var(--color-destructive);
     --color-info: var(--color-info);
+    --color-pay-cash: var(--color-pay-cash);
+    --color-pay-pix: var(--color-pay-pix);
+    --color-pay-debit: var(--color-pay-debit);
+    --color-pay-credit: var(--color-pay-credit);
 }
 
 @layer base {
@@ -107,34 +115,7 @@
 }
 [x-cloak] { display: none !important; }
 
-/* Landing: borda de fita rasgada entre seções (a cor vem de --tape) */
-.torn {
-    position: relative;
-    z-index: 1;
-}
-
-.torn::after {
-    content: '';
-    position: absolute;
-    top: calc(100% - 1px);
-    right: 0;
-    left: 0;
-    height: 10px;
-    background-color: var(--tape);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 0h16L8 10z'/%3E%3C/svg%3E") repeat-x 0 0 / 16px 10px;
-}
-
-/* Landing: fita lateral com perfuração à direita (os furos mostram o fundo da página) */
-.tape-rail {
-    background-color: var(--color-card);
-    background-image: radial-gradient(circle at 50% 50%, var(--color-background) 0 3px, transparent 3.5px);
-    background-size: 14px 22px;
-    background-repeat: repeat-y;
-    background-position: calc(100% - 7px) 0;
-}
-
-/* Landing: ícone de tema troca conforme a classe .dark (o tema é por classe, não por media query) */
+/* Ícone de tema troca conforme a classe .dark (o tema é por classe, não por media query) */
 .icon-sun {
     display: none;
 }
@@ -199,3 +180,269 @@
 @media (prefers-reduced-motion: reduce) {
     .hero-tape-print { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+
+/* =====================================================================
+   Tema v4 "Balcão de mel" — assinaturas (total vivo, toast, sheet).
+   O total é "vivo mas calmo": contagem ~140 ms (JS, ease-out) + filete
+   mel de 3 px que cresce da esquerda a cada mudança. Micro-interações
+   ≤ 160 ms; prefers-reduced-motion desliga tudo (regra global acima).
+   ===================================================================== */
+
+/* Barras fixas do mobile: alturas medidas em JS para sheets/gavetas pararem antes */
+:root {
+    --bar-h: 84px;
+    --nav-h: 76px;
+}
+
+/* Total vivo: valor display 800 + filete mel */
+.total-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.total-wrap .value {
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.total-wrap .value small {
+    font-size: 0.42em;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+    margin-right: 6px;
+    letter-spacing: 0;
+}
+
+.fillet {
+    display: block;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-primary);
+    transform-origin: left center;
+    transform: scaleX(1);
+}
+
+.fillet.run {
+    animation: fillet-grow 0.16s ease-out both;
+}
+
+@keyframes fillet-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.total-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+
+/* Badge de quantidade nos cartões do catálogo e chips do demo */
+/* Entradas só com transform: o texto nunca fica translúcido no meio
+   da animação (contraste estável do primeiro ao último frame) */
+@keyframes badge-in {
+    from { transform: scale(0.7); }
+    to { transform: none; }
+}
+
+.badge-in {
+    animation: badge-in 0.18s ease;
+}
+
+/* Item entrando na sacola */
+@keyframes item-in {
+    from { transform: translateY(6px); }
+    to { transform: none; }
+}
+
+.bag-item {
+    animation: item-in 0.2s ease;
+}
+
+/* Toast discreto no canto: o caixa fala baixo (2,5 s, máx. 3 na pilha) */
+.toast-stack {
+    position: fixed;
+    z-index: 80;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow-float);
+    animation: toast-in 0.18s ease-out;
+    max-width: min(420px, calc(100vw - 40px));
+}
+
+.toast::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background: #e8b653;
+    flex: none;
+}
+
+.toast b {
+    font-weight: 800;
+}
+
+.toast.leaving {
+    animation: toast-out 0.2s ease-in both;
+}
+
+@keyframes toast-in {
+    from { transform: translateY(8px); }
+    to { transform: none; }
+}
+
+@keyframes toast-out {
+    to { transform: translateY(6px); }
+}
+
+@media (max-width: 1023px) {
+    .toast-stack {
+        left: 16px;
+        right: 16px;
+        bottom: calc(var(--nav-h) + var(--bar-h) + 12px);
+        align-items: stretch;
+    }
+}
+
+/* Barra fina de progresso (pagamento e contagem): mel, verde ao conferir */
+.progress-track {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--color-border);
+    overflow: hidden;
+}
+
+.progress-track > i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--color-primary);
+    border-radius: 6px;
+    transition: width 0.2s ease, background 0.2s ease;
+}
+
+.progress-track > i.full {
+    background: var(--color-success);
+}
+
+/* Bottom sheet: sobe da borda inferior (pagamento e motivo de diferença) */
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(28 25 23 / 0.46);
+    display: none;
+}
+
+.sheet-backdrop.open {
+    display: block;
+}
+
+.sheet {
+    position: fixed;
+    z-index: 62;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 105%);
+    width: min(640px, 100vw);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--shadow-float);
+    visibility: hidden;
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s linear 0.16s;
+}
+
+.sheet.open {
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@media (max-width: 1279px) {
+    /* No mobile/tablet o sheet de pagamento PARA ANTES da barra fixa (total + Cobrar)
+       e sobe da borda superior dela via clip-path, sem cruzar por cima da barra. */
+    .sheet-pay {
+        bottom: calc(var(--nav-h) + var(--bar-h) + env(safe-area-inset-bottom, 0px));
+        max-height: min(76vh, calc(100dvh - var(--nav-h) - var(--bar-h) - env(safe-area-inset-bottom, 0px) - 16px));
+        transform: translate(-50%, 0);
+        clip-path: inset(100% 0 0 0);
+        pointer-events: none;
+        transition: clip-path 0.16s cubic-bezier(0.2, 0.8, 0.3, 1), visibility 0s linear 0.16s;
+    }
+
+    .sheet-pay.open {
+        transform: translate(-50%, 0);
+        clip-path: inset(0 0 0 0);
+        pointer-events: auto;
+        transition: clip-path 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+}
+
+@media (max-width: 1023px) {
+    .sheet {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transform: translate(0, 105%);
+        width: 100%;
+        max-width: none;
+        max-height: 86vh;
+        padding-bottom: 8px;
+    }
+
+    .sheet.open {
+        transform: translate(0, 0);
+    }
+
+    .sheet-pay,
+    .sheet-pay.open {
+        bottom: calc(var(--nav-h) + var(--bar-h) + env(safe-area-inset-bottom, 0px));
+        transform: none;
+    }
+}
+
+/* Impressão do recibo: sai SÓ o cupom */
+@media print {
+    .no-print,
+    .appbar-shell,
+    .bottomnav-shell,
+    .mobile-bar,
+    .sheet-backdrop,
+    .sheet,
+    .toast-stack {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+}
+

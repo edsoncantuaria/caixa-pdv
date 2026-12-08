@@ -17,14 +17,14 @@
 
     @if(session('new_api_token'))
         <div class="rounded-[16px] border border-success/40 bg-success/10 p-4 text-xs">
-            <div class="font-bold text-success">Copie seu novo token agora (não será exibido novamente):</div>
+            <div class="font-bold text-success-text">Copie seu novo token agora (não será exibido novamente):</div>
             <code class="mt-2 block break-all rounded-[8px] bg-card p-2.5 font-bold text-foreground">{{ session('new_api_token') }}</code>
         </div>
     @endif
 
     @if(session('new_webhook_secret'))
         <div class="rounded-[16px] border border-info/40 bg-info/10 p-4 text-xs">
-            <div class="font-bold text-info">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
+            <div class="font-bold text-foreground">Segredo HMAC-SHA256 do webhook (cabeçalho X-POS-Signature):</div>
             <code class="mt-2 block break-all rounded-[8px] bg-card p-2.5 font-bold text-foreground">{{ session('new_webhook_secret') }}</code>
         </div>
     @endif
@@ -164,7 +164,7 @@
                                 <td class="py-2.5 pr-3 font-bold">{{ $d->event_name }}</td>
                                 <td class="py-2.5 pr-3 text-muted-foreground">{{ $d->webhook->name ?? '-' }}</td>
                                 <td class="py-2.5 pr-3">
-                                    <span class="rounded-[999px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning') }}">
+                                    <span class="rounded-[999px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success-text' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning-text') }}">
                                         {{ $d->status }}
                                     </span>
                                 </td>

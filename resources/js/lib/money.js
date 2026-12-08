@@ -105,3 +105,89 @@ export function applyKeypadKey(currentInput, key) {
 
     return (cents / 100).toFixed(2).replace('.', ',');
 }
+
+/* ------------------------------------------------------------------
+   Teclado "reais primeiro" (v4): os dígitos formam os REAIS e a
+   vírgula abre os centavos — 5, 0 = R$ 50,00 (nunca R$ 5.000,00);
+   5, 5, 0 = R$ 5,50; ⌫ apaga o último dígito. O estado do teclado é
+   estruturado para a sugestão de troco ser substituível: com
+   `fresh`, o primeiro dígito digitado recomeça o valor.
+   ------------------------------------------------------------------ */
+export function createKeypadPad() {
+    return { int: '', frac: '', inFrac: false, fresh: false };
+}
+
+export function padToCents(pad) {
+    const int = pad.int === '' ? 0 : parseInt(pad.int, 10);
+    const frac = pad.inFrac ? parseInt((pad.frac + '00').slice(0, 2), 10) : 0;
+
+    return int * 100 + frac;
+}
+
+export function centsToPad(cents, fresh = false) {
+    const safe = Math.max(0, Math.round(Number(cents) || 0));
+    const int = String(Math.floor(safe / 100));
+    const frac = String(safe % 100).padStart(2, '0');
+
+    return { int, frac, inFrac: safe % 100 !== 0, fresh };
+}
+
+export function applyPadKey(pad, key) {
+    const next = { ...pad };
+
+    // Primeiro toque depois de uma sugestão começa um valor novo (reais).
+    if (key !== 'C' && key !== 'back' && next.fresh) {
+        next.int = '';
+        next.frac = '';
+        next.inFrac = false;
+        next.fresh = false;
+    }
+
+    if (key === 'C') {
+        next.int = '';
+        next.frac = '';
+        next.inFrac = false;
+        next.fresh = false;
+    } else if (key === 'back') {
+        if (next.inFrac && next.frac !== '') {
+            next.frac = next.frac.slice(0, -1);
+        } else if (next.inFrac) {
+            next.inFrac = false;
+        } else {
+            next.int = next.int.slice(0, -1);
+        }
+        next.fresh = false;
+    } else if (key === ',') {
+        next.inFrac = true;
+        next.fresh = false;
+    } else if (next.inFrac) {
+        if (next.frac.length < 2) next.frac += key;
+    } else if (next.int.length < 7) {
+        next.int = (next.int + key).replace(/^0+(?=\d)/, '');
+    }
+
+    return next;
+}
+
+export function formatPadCents(cents) {
+    return (Math.max(0, Math.round(Number(cents) || 0)) / 100).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+}
+
+/* Pagamentos finais da venda: a linha de dinheiro registra o que foi
+   RECEBIDO (o troco vira paid − total no servidor); as outras linhas
+   registram a parte que cada método cobre. Nunca redistribui. */
+export function buildSalePayments(rows, receivedCents) {
+    return rows.map((row) => ({
+        method: row.method,
+        amount_cents: row.method === 'cash' ? Math.max(0, Math.round(Number(receivedCents) || 0)) : row.amount_cents,
+    }));
+}
+
+export function calculateCashChangeCents(cashRow, receivedCents) {
+    if (!cashRow) return 0;
+
+    return Math.max(0, Math.round(Number(receivedCents) || 0) - cashRow.amount_cents);
+}

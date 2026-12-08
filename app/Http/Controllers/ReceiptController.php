@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -70,13 +71,66 @@ class ReceiptController extends Controller
             ? $this->paymentDriver->createIntent($sale->store, $sale->total_cents, 'REC'.$sale->receipt_number)
             : null;
 
+        // Navegação entre recibos (v4): as vendas do mesmo turno viram uma
+        // lista acima do cupom, que troca o recibo exibido sem sair da tela.
+        $siblings = $sale->cashRegister->sales()
+            ->with(['items', 'payments', 'operator'])
+            ->orderBy('receipt_number')
+            ->limit(12)
+            ->get()
+            ->map(fn (Sale $s) => $this->salePayload($s))
+            ->values();
+
         return view('receipts.show', [
             'sale' => $sale,
+            'siblings' => $siblings,
+            'initialIndex' => $siblings->search(fn (array $s) => $s['id'] === $sale->id),
             'publicUrl' => $publicUrl,
             'whatsAppUrl' => $whatsAppUrl,
             'pixIntent' => $pixIntent,
             'canCancel' => Gate::allows('cancel-sale') && ! $sale->isCancelled() && $sale->cashRegister->isOpen(),
         ]);
+    }
+
+    /**
+     * Dados de uma venda para o cupom navegável do recibo (v4).
+     *
+     * @return array<string, mixed>
+     */
+    private function salePayload(Sale $sale): array
+    {
+        return [
+            'id' => $sale->id,
+            'code' => $sale->formattedCode(),
+            'sold_at' => Carbon::parse($sale->sold_at)->timezone(config('pos.timezone'))->format('d/m/Y \à\s H:i'),
+            'operator' => $sale->operator->name ?? '-',
+            'customer_name' => $sale->customer_name,
+            'items' => $sale->items->map(fn ($item) => [
+                'name' => $item->product_name,
+                'variant' => $item->product_variant,
+                'qty' => (int) $item->qty,
+                'unit_price_cents' => (int) $item->unit_price_cents,
+                'total_cents' => (int) $item->total_cents,
+            ])->values(),
+            'subtotal_cents' => (int) $sale->subtotal_cents,
+            'discount_cents' => (int) $sale->discount_cents,
+            'total_cents' => (int) $sale->total_cents,
+            'change_cents' => (int) $sale->change_cents,
+            'payments' => $sale->payments->map(fn ($p) => [
+                'label' => $p->methodLabel(),
+                'amount_cents' => (int) $p->amount_cents,
+            ])->values(),
+            'reprint_count' => (int) $sale->reprint_count,
+            'is_cancelled' => $sale->isCancelled(),
+            'cancelled_by' => $sale->cancelledBy?->name,
+            'cancel_reason' => $sale->cancel_reason,
+            'receipt_url' => route('receipts.show', $sale),
+            'thermal_80_url' => route('receipts.thermal', ['sale' => $sale, 'w' => 80]),
+            'thermal_58_url' => route('receipts.thermal', ['sale' => $sale, 'w' => 58]),
+            'pdf_url' => route('receipts.pdf', $sale),
+            'reprint_url' => route('receipts.reprint', $sale),
+            'cancel_url' => route('receipts.cancel', $sale),
+        ];
     }
 
     public function thermal(Request $request, Sale $sale): View

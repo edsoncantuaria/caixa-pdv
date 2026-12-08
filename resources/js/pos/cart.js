@@ -7,15 +7,18 @@ export const cartActions = {
         const existing = this.cart.find((item) => item.product_id === product.id);
         if (existing) {
             existing.qty += 1;
-            return;
+        } else {
+            this.cart.push({
+                product_id: product.id,
+                name: product.display_name,
+                price_cents: product.price_cents,
+                qty: 1,
+            });
         }
 
-        this.cart.push({
-            product_id: product.id,
-            name: product.display_name,
-            price_cents: product.price_cents,
-            qty: 1,
-        });
+        window.dispatchEvent(new CustomEvent('pos-toast', {
+            detail: `${product.display_name} adicionado · R$ ${(product.price_cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        }));
     },
 
     scanCode(code) {
@@ -32,19 +35,36 @@ export const cartActions = {
         this.errorMsg = `Código "${clean}" não encontrado no catálogo.`;
     },
 
+    /* Enter na busca bipa e vende: adiciona o 1º resultado (a lista ao vivo
+       já mostrou as opções; setas navegam) e limpa o campo. */
     handleSearchEnter() {
         const term = this.search.trim();
+        if (!term) return;
+
         const exact = findProductByCode(this.products, term);
-        if (exact) {
-            this.addProduct(exact);
-            this.search = '';
+        const target = exact || this.filteredProducts[0];
+        if (!target) return;
+
+        this.addProduct(target);
+        this.search = '';
+        this.activeResult = 0;
+    },
+
+    moveActiveResult(delta) {
+        const total = this.searchResults.length;
+        if (total === 0) return;
+        this.activeResult = Math.min(total - 1, Math.max(0, this.activeResult + delta));
+    },
+
+    pickActiveResult() {
+        const target = this.searchResults[this.activeResult];
+        if (!target) {
+            this.handleSearchEnter();
             return;
         }
-
-        if (this.filteredProducts.length === 1) {
-            this.addProduct(this.filteredProducts[0]);
-            this.search = '';
-        }
+        this.addProduct(target);
+        this.search = '';
+        this.activeResult = 0;
     },
 
     incQty(index) {
@@ -69,6 +89,16 @@ export const cartActions = {
         this.cart.splice(index, 1);
     },
 
+    /* Desconto rápido 5%/10%: toca de novo para tirar. */
+    setQuickDiscount(pct) {
+        if (this.discountMode === 'pct' && this.discountInput === String(pct)) {
+            this.discountInput = '';
+            return;
+        }
+        this.discountMode = 'pct';
+        this.discountInput = String(pct);
+    },
+
     async askClear() {
         const confirmed = await confirmAction({
             title: 'Limpar a sacola?',
@@ -81,12 +111,14 @@ export const cartActions = {
 
     clearCart() {
         this.cart = [];
-        this.payments = [];
+        this.payRows = [];
+        this.cashPad = { int: '', frac: '', inFrac: false, fresh: false };
         this.discountInput = '';
         this.customerName = '';
         this.showDiscount = false;
         this.showCustomer = false;
         this.tenderOpen = false;
+        this.activeResult = 0;
         this.errorMsg = '';
     },
 };
