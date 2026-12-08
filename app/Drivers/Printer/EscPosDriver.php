@@ -142,6 +142,9 @@ class EscPosDriver implements PrinterDriver
             $this->lr('RESTO A PAGAR', Money::format($sale->balance_cents), $cols),
             'PARCELAS A RECEBER',
         ];
+        if ($sale->isWrittenOff()) {
+            array_splice($lines, 2, 0, [$this->lr('PERDA', Money::format($sale->written_off_cents), $cols)]);
+        }
         foreach ($receivables as $installment) {
             $due = Carbon::parse($installment->due_date)->format('d/m/Y');
             $lines[] = $this->lr("{$installment->label()} {$due}", Money::format($installment->amount_cents), $cols);

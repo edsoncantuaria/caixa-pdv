@@ -20,7 +20,7 @@ class CashSummaryCalculator
     public function summarize(CashRegister $register): array
     {
         $activeSales = $register->sales()
-            ->whereIn('status', [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL])
+            ->whereIn('status', Sale::SOLD_STATUSES)
             ->with('payments')
             ->get();
 

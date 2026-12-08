@@ -11,6 +11,7 @@
         'overdue' => 'Vencidas',
         'upcoming' => 'A vencer',
         'paid' => 'Pagas',
+        'lost' => 'Perdas',
         'all' => 'Todas',
     ];
 @endphp
@@ -20,6 +21,7 @@
         settleItem: null,
         method: 'cash',
         creditInstallments: 1,
+        lossItem: null,
         openSettle(item) {
             this.settleItem = item;
             this.method = 'cash';
@@ -95,10 +97,10 @@
                         $isOverdue = $inst->isOverdue();
                         $badgeClass = $inst->isPaid()
                             ? 'bg-success/10 text-success-text'
-                            : ($isOverdue ? 'bg-destructive/10 text-destructive' : 'bg-warning/15 text-warning-text');
+                            : ($isOverdue || $inst->isWrittenOff() ? 'bg-destructive/10 text-destructive' : 'bg-warning/15 text-warning-text');
                     @endphp
                     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5" data-testid="receivable-row-{{ $inst->id }}">
-                        <div class="min-w-0 flex-1">
+                        <div class="w-full min-w-0 sm:w-auto sm:flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-bold text-foreground">{{ $sale->customer_name ?: 'Cliente não informado' }}</span>
                                 <a href="{{ route('receipts.show', $sale) }}" class="font-mono text-xs font-bold text-primary-text hover:underline">{{ $sale->formattedCode() }}</a>
@@ -109,15 +111,30 @@
                                 Vencimento <strong class="font-mono text-foreground">{{ $dueBr }}</strong>
                                 @if($inst->isPaid())
                                     · Paga em {{ Carbon::parse($inst->paid_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i') }} ({{ $inst->paidMethodLabel() }})
+                                @elseif($inst->isWrittenOff())
+                                    · Perda: {{ $sale->write_off_reason }}
                                 @else
                                     · Saldo da venda: <span class="font-mono font-bold text-foreground">{{ Money::format($sale->balance_cents) }}</span>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3">
-                            <span class="font-mono text-lg font-extrabold tabular-nums">{{ Money::format($inst->amount_cents) }}</span>
+                        <div class="flex w-full items-center justify-end gap-3 sm:w-auto">
+                            <span class="mr-auto font-mono text-lg font-extrabold tabular-nums">{{ Money::format($inst->amount_cents) }}</span>
                             @if($inst->isPending())
+                                @if($sale->canBeWrittenOff() && Gate::allows('write-off-sale'))
+                                    <button
+                                        type="button"
+                                        @click="lossItem = {
+                                            action: @js(route('receivables.write-off', $sale)),
+                                            customer: @js($sale->customer_name ?: 'Cliente'),
+                                            code: @js($sale->formattedCode()),
+                                            amount: @js(Money::format($sale->balance_cents)),
+                                        }"
+                                        data-testid="write-off-btn-{{ $inst->id }}"
+                                        class="inline-flex min-h-11 items-center rounded-[12px] px-2 text-sm font-bold text-muted-foreground hover:text-destructive"
+                                    >Perda</button>
+                                @endif
                                 <button
                                     type="button"
                                     @click="openSettle({
@@ -132,7 +149,7 @@
                                     data-testid="settle-btn-{{ $inst->id }}"
                                     class="inline-flex min-h-11 items-center rounded-[12px] bg-primary px-4 text-sm font-extrabold text-primary-foreground transition hover:bg-primary-hover"
                                 >Dar baixa</button>
-                            @else
+                            @elseif($inst->isPaid())
                                 <a
                                     href="{{ route('receivables.receipt.show', $inst) }}"
                                     data-testid="installment-receipt-link-{{ $inst->id }}"
@@ -149,12 +166,14 @@
         @endif
     </section>
 
+    @include('receivables.partials.write-off-dialog')
+
     {{-- Modal/Sheet de baixa de parcela --}}
     <div
         x-show="settleItem !== null"
         x-transition
         style="display:none"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 sm:items-center"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 pb-24 sm:items-center sm:pb-4"
         @click.self="closeSettle()"
         @keydown.escape.window="closeSettle()"
     >

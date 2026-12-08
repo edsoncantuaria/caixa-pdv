@@ -18,6 +18,7 @@
             <option value="">Todos os status</option>
             <option value="completed" @selected($status === 'completed')>Quitadas</option>
             <option value="partial" @selected($status === 'partial')>Parciais</option>
+            <option value="written_off" @selected($status === 'written_off')>Encerradas por perda</option>
             <option value="cancelled" @selected($status === 'cancelled')>Canceladas</option>
         </select>
         <button type="submit" class="h-12 rounded-[12px] border border-input bg-card px-4 text-sm font-bold hover:bg-muted">Filtrar</button>
@@ -54,6 +55,8 @@
                                 <td class="px-3 py-3">
                                     @if($sale->isCancelled())
                                         <span class="rounded-[999px] bg-destructive/10 px-2.5 py-1 text-[11px] font-bold text-destructive">Cancelada</span>
+                                    @elseif($sale->isWrittenOff())
+                                        <span class="rounded-[999px] bg-destructive/10 px-2.5 py-1 text-[11px] font-bold text-destructive">Perda · {{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</span>
                                     @elseif($sale->isPartial())
                                         <span class="rounded-[999px] bg-warning/15 px-2.5 py-1 text-[11px] font-bold text-warning-text">Parcial · resta {{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span>
                                     @else

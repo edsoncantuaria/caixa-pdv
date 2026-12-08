@@ -46,6 +46,9 @@
         <div class="hr"></div>
         <div class="row"><span>TOTAL PAGO</span><span>{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</span></div>
         <div class="row bold"><span>RESTO A PAGAR</span><span>{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span></div>
+        @if($sale->isWrittenOff())
+        <div class="row bold"><span>BAIXADO COMO PERDA</span><span>{{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</span></div>
+    @endif
         <div class="hr"></div>
         <div class="bold">PARCELAS A RECEBER</div>
         @foreach($receivables as $inst)

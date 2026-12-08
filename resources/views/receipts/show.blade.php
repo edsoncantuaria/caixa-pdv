@@ -88,6 +88,9 @@
                             </template>
                             <template x-if="current.receivables.length > 0">
                                 <tr class="font-bold"><td :class="current.balance_cents > 0 ? 'text-warning-text' : 'text-success-text'">Resto a pagar</td><td class="text-right whitespace-nowrap tabular-nums" :class="current.balance_cents > 0 ? 'text-warning-text' : 'text-success-text'" x-text="fmt(current.balance_cents)"></td></tr>
+                                <template x-if="current.is_written_off">
+                                    <tr class="font-bold text-destructive"><td>Baixado como perda</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.written_off_cents)"></td></tr>
+                                </template>
                             </template>
                             <template x-if="current.change_cents > 0 || current.receivables.length === 0">
                                 <tr><td>Troco</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.change_cents)"></td></tr>
@@ -127,13 +130,19 @@
 
                     <p class="mt-4 text-center">
                         <span class="inline-flex items-center gap-1.5 rounded-[999px] px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em]"
-                            :class="current.is_cancelled ? 'bg-destructive/10 text-destructive' : (current.is_partial ? 'bg-warning/15 text-warning-text' : 'bg-success/10 text-success-text')"
-                            x-text="current.is_cancelled ? 'CANCELADA' : (current.is_partial ? 'PARCIAL' : (current.receivables.length > 0 ? 'QUITADA' : 'PAGO'))"></span>
+                            :class="current.is_cancelled || current.is_written_off ? 'bg-destructive/10 text-destructive' : (current.is_partial ? 'bg-warning/15 text-warning-text' : 'bg-success/10 text-success-text')"
+                            x-text="current.is_cancelled ? 'CANCELADA' : current.is_written_off ? 'ENCERRADA POR PERDA' : (current.is_partial ? 'PARCIAL' : (current.receivables.length > 0 ? 'QUITADA' : 'PAGO'))"></span>
                     </p>
 
                     <div class="mx-auto mt-4 w-[118px]" x-html="window.qrSvg(current.code)"></div>
                     <p class="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">QR ilustrativo — não é um BR Code real. O link público desta venda fica na linha de ações abaixo.</p>
                     <p class="mt-3.5 text-center text-xs text-muted-foreground">{{ $sale->store->receipt_footer ?? '' }}<br><span x-text="current.code"></span> · <span x-text="current.sold_at"></span></p>
+
+                    <template x-if="current.is_written_off">
+                        <div class="no-print mt-4 rounded-[10px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive" data-testid="write-off-note">
+                            <strong>Encerrada por perda</strong> por <span x-text="current.written_off_by || '-'"></span>: <span x-text="current.write_off_reason"></span>
+                        </div>
+                    </template>
 
                     <template x-if="current.is_cancelled">
                         <div class="mt-4 rounded-[10px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
@@ -188,7 +197,7 @@
     </section>
     @elseif($hasPaidInstallment && ! $sale->isCancelled())
     <section class="no-print mx-auto mt-6 max-w-[560px] rounded-[16px] border border-border bg-card p-4 text-xs text-muted-foreground shadow-soft">
-        <strong class="text-foreground">Cancelamento bloqueado:</strong> esta venda já possui parcela baixada. Para devolução ao cliente sem corromper o caixa, registre uma sangria no turno atual com justificativa e ajuste a entrada no estoque.
+        <strong class="text-foreground">Cancelamento bloqueado:</strong> esta venda já possui parcela baixada. Para devolução ao cliente sem corromper o caixa, registre uma sangria no turno atual com justificativa e ajuste a entrada no estoque. Saldo que não será recebido pode ser baixado como perda em A receber.
     </section>
     @endif
 </div>

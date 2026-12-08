@@ -34,7 +34,7 @@
     <div class="row"><span>TOTAL PAGO</span><span>{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</span></div>
     <div class="row bold"><span>RESTO A PAGAR</span><span>{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span></div>
     <div class="hr"></div>
-    <div class="c bold">{{ $sale->isCompleted() ? 'VENDA QUITADA' : 'SALDO RESTANTE EM ABERTO' }}</div>
+    <div class="c bold">{{ $sale->isCompleted() ? 'VENDA QUITADA' : ($sale->isWrittenOff() ? 'VENDA ENCERRADA POR PERDA' : 'SALDO RESTANTE EM ABERTO') }}</div>
     <div class="c">NÃO É DOCUMENTO FISCAL</div>
     <div class="no-print">
         <button onclick="window.print()" style="padding:8px 16px;font-weight:700;cursor:pointer">Imprimir agora</button>

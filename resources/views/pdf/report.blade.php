@@ -21,6 +21,9 @@
         <div class="kpi"><strong>Vendido no período</strong><br>{{ \App\Domain\Support\Money::format($report['revenue_cents']) }} ({{ $report['sales_count'] }} vendas)</div>
         <div class="kpi"><strong>Recebido no período</strong><br>{{ \App\Domain\Support\Money::format($report['received_cents']) }}</div>
         <div class="kpi"><strong>A receber (aberto)</strong><br>{{ \App\Domain\Support\Money::format($report['receivable_open_cents']) }}</div>
+        @if($report['written_off_cents'] > 0)
+            <div class="kpi"><strong>Perdas no período</strong><br>{{ \App\Domain\Support\Money::format($report['written_off_cents']) }}</div>
+        @endif
     </div>
 
     <h3>Por forma de pagamento</h3>

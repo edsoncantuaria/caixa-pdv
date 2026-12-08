@@ -65,6 +65,9 @@
         @if($receivables->isNotEmpty())
             <tr><td><strong>Total pago</strong></td><td class="r"><strong>{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</strong></td></tr>
             <tr><td><strong>Resto a pagar</strong></td><td class="r"><strong>{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</strong></td></tr>
+            @if($sale->isWrittenOff())
+                <tr><td>Baixado como perda</td><td class="r">{{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</td></tr>
+            @endif
         @endif
         <tr><td>Situação</td><td class="r"><strong>{{ $sale->statusLabel() }}</strong></td></tr>
     </table>

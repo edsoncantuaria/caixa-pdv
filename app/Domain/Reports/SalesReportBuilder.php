@@ -32,6 +32,10 @@ class SalesReportBuilder
             'daily' => $this->dailySeries($activeSales, $from, $to),
             'revenue_cents' => $revenueCents,
             'received_cents' => $receivedCents,
+            'written_off_cents' => (int) $store->sales()
+                ->where('status', Sale::STATUS_WRITTEN_OFF)
+                ->whereBetween('written_off_at', [$from, $to])
+                ->sum('written_off_cents'),
             'receivable_open_cents' => $receivables['open_cents'],
             'receivable_overdue_cents' => $receivables['overdue_cents'],
             'receivable_open_count' => $receivables['open_count'],
@@ -55,7 +59,7 @@ class SalesReportBuilder
     private function activeSales(Store $store, Carbon $from, Carbon $to): Collection
     {
         return $store->sales()
-            ->whereIn('status', [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL])
+            ->whereIn('status', Sale::SOLD_STATUSES)
             ->whereBetween('sold_at', [$from, $to])
             ->with('payments')
             ->get();
@@ -78,7 +82,7 @@ class SalesReportBuilder
 
         $payments = SalePayment::query()
             ->whereHas('sale', fn ($q) => $q->where('store_id', $store->id)
-                ->whereIn('status', [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL]))
+                ->whereIn('status', Sale::SOLD_STATUSES))
             ->where(function ($q) use ($from, $to) {
                 $q->whereBetween('paid_at', [$from, $to])
                     ->orWhere(function ($legacy) use ($from, $to) {
@@ -143,7 +147,7 @@ class SalesReportBuilder
         return SaleItem::query()
             ->select('product_name', DB::raw('SUM(qty) as total_qty'), DB::raw('SUM(total_cents) as total_cents'))
             ->whereHas('sale', fn ($query) => $query->where('store_id', $store->id)
-                ->whereIn('status', [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL])
+                ->whereIn('status', Sale::SOLD_STATUSES)
                 ->whereBetween('sold_at', [$from, $to]))
             ->groupBy('product_name')
             ->orderByDesc('total_cents')
@@ -180,7 +184,7 @@ class SalesReportBuilder
     private function yearRevenueCents(Store $store): int
     {
         return (int) $store->sales()
-            ->whereIn('status', [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL])
+            ->whereIn('status', Sale::SOLD_STATUSES)
             ->whereYear('sold_at', now()->year)
             ->sum('total_cents');
     }

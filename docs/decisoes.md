@@ -33,4 +33,8 @@
 ## ADR-07: Venda parcial e cancelamento
 - **Decisão:** o resto é uma venda com status `partial` e parcelas em `sale_installments`; cada recebimento é um `sale_payment` ligado ao turno em que entrou. Com qualquer parcela baixada, o cancelamento é bloqueado.
 - **Motivo:** cancelar apagaria dinheiro já contado em um turno, possivelmente fechado. A devolução fica explícita (sangria justificada + entrada no estoque).
-- **Limite conhecido:** não há baixa como perda nem estorno das parcelas restantes dessa venda.
+
+## ADR-08: Baixa como perda
+- **Decisão:** a perda vale para todo o saldo pendente da venda, que passa a `written_off`. O valor, o autor, a data e o motivo ficam na venda e na auditoria. Não há movimento de caixa.
+- **Motivo:** nada saiu nem entrou na gaveta; apagar ou cancelar a venda distorceria o histórico e o estoque.
+- **Limite conhecido:** venda sem nenhuma parcela recebida e com o caixa original fechado não pode ser cancelada nem baixada como perda.

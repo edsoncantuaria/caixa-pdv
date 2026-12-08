@@ -50,7 +50,7 @@ class ReceiptController extends Controller
             });
         }
 
-        if (in_array($status, [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL, Sale::STATUS_CANCELLED], true)) {
+        if (in_array($status, [...Sale::SOLD_STATUSES, Sale::STATUS_CANCELLED], true)) {
             $query->where('status', $status);
         }
 
@@ -64,7 +64,7 @@ class ReceiptController extends Controller
     public function show(Request $request, Sale $sale): View
     {
         $this->authorizeSale($request, $sale);
-        $sale->load(['store', 'items', 'payments', 'installments.paidBy', 'operator', 'cancelledBy', 'cashRegister']);
+        $sale->load(['store', 'items', 'payments', 'installments.paidBy', 'operator', 'cancelledBy', 'writtenOffBy', 'cashRegister']);
 
         $publicUrl = route('receipts.public', $sale->public_token);
         $whatsAppUrl = $this->notifier->buildSaleShareUrl($sale, $publicUrl);
@@ -128,6 +128,10 @@ class ReceiptController extends Controller
             'status' => $sale->status,
             'status_label' => $sale->statusLabel(),
             'is_partial' => $sale->isPartial(),
+            'is_written_off' => $sale->isWrittenOff(),
+            'written_off_cents' => (int) $sale->written_off_cents,
+            'written_off_by' => $sale->writtenOffBy?->name,
+            'write_off_reason' => $sale->write_off_reason,
             'payments' => $sale->payments->whereNull('sale_installment_id')->map(fn ($p) => [
                 'label' => $p->displayLabel(),
                 'amount_cents' => (int) $p->amount_cents,

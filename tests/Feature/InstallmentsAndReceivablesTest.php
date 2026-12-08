@@ -7,6 +7,7 @@ use App\Domain\Exceptions\DomainException;
 use App\Domain\Reports\SalesReportBuilder;
 use App\Domain\Sales\InstallmentService;
 use App\Domain\Sales\SaleService;
+use App\Domain\Sales\SaleWriteOffService;
 use App\Drivers\Contracts\PrinterDriver;
 use App\Models\Product;
 use App\Models\Sale;
@@ -369,5 +370,78 @@ class InstallmentsAndReceivablesTest extends TestCase
         $this->get(route('receipts.thermal', $sale))->assertOk()->assertSee('PARCELAS A RECEBER');
         $this->get(route('receipts.pdf', $sale))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->get(route('receipts.public', $sale->public_token))->assertOk()->assertSee('Ana Souza');
+    }
+
+    public function test_write_off_closes_remaining_balance_with_audit_and_keeps_history(): void
+    {
+        [$store, $owner, $product] = $this->seedStoreAndProduct(9000);
+        $due = now()->addDays(30)->toDateString();
+        $sale = app(SaleService::class)->create(
+            store: $store,
+            operator: $owner,
+            items: [['product_id' => $product->id, 'qty' => 1]],
+            payments: [],
+            customerName: 'Ana Souza',
+            receivables: array_fill(0, 3, ['amount_cents' => 3000, 'due_date' => $due]),
+        );
+        $writeOffs = app(SaleWriteOffService::class);
+        $cash = app(CashRegisterService::class);
+
+        // Sem nenhuma baixa ainda dá para cancelar: perda não se aplica.
+        $this->actingAs($owner)
+            ->post(route('receivables.write-off', $sale), ['write_off_reason' => 'Sumiu'])
+            ->assertSessionHasErrors('write_off');
+
+        [$first, $second] = $sale->receivables()->get()->all();
+        app(InstallmentService::class)->settle($first, $owner, SalePayment::METHOD_CASH);
+        $before = $cash->summarize($cash->activeForStore($store));
+
+        $this->post(route('receivables.write-off', $sale), ['write_off_reason' => '  '])
+            ->assertSessionHasErrors('write_off_reason');
+
+        $cashier = User::create([
+            'store_id' => $store->id, 'name' => 'Caixa', 'email' => 'caixa@teste.local',
+            'role' => User::ROLE_CASHIER, 'password' => bcrypt('Senha123!'), 'is_active' => true,
+        ]);
+        $this->actingAs($cashier)
+            ->post(route('receivables.write-off', $sale), ['write_off_reason' => 'Sumiu'])
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('receivables.write-off', $sale), ['write_off_reason' => 'Cliente mudou de cidade'])
+            ->assertRedirect(route('receivables.index', ['status' => 'lost']));
+
+        $sale->refresh();
+        $this->assertSame(Sale::STATUS_WRITTEN_OFF, $sale->status);
+        $this->assertSame(0, $sale->balance_cents);
+        $this->assertSame(6000, $sale->written_off_cents);
+        $this->assertSame($owner->id, $sale->written_off_by);
+        $this->assertSame(
+            [SaleInstallment::STATUS_PAID, SaleInstallment::STATUS_WRITTEN_OFF, SaleInstallment::STATUS_WRITTEN_OFF],
+            $sale->receivables()->pluck('status')->all(),
+        );
+        $this->assertDatabaseHas('audit_logs', ['action' => 'sale.written_off', 'subject_id' => $sale->id]);
+
+        $after = $cash->summarize($cash->activeForStore($store));
+        $this->assertSame($before['sales_by_method'], $after['sales_by_method']);
+        $this->assertSame(1, $after['sales_count']);
+
+        $report = app(SalesReportBuilder::class)->build($store, now()->startOfDay(), now()->endOfDay());
+        $this->assertSame(9000, $report['revenue_cents']);
+        $this->assertSame(3000, $report['received_cents']);
+        $this->assertSame(6000, $report['written_off_cents']);
+        $this->assertSame(0, $report['receivable_open_cents']);
+
+        $this->get(route('sales.index', ['status' => 'written_off']))->assertOk()->assertSee($sale->formattedCode());
+        $this->get(route('receipts.thermal', $sale))->assertOk()->assertSee('BAIXADO COMO PERDA');
+        $this->get(route('receipts.public', $sale->public_token))->assertOk()->assertDontSee('Cliente mudou de cidade');
+        $this->assertStringContainsString('PERDA', app(PrinterDriver::class)->formatReceipt($sale->fresh())['preview_text']);
+
+        $this->assertThrows(
+            fn () => app(InstallmentService::class)->settle($second->fresh(), $owner, SalePayment::METHOD_PIX),
+            DomainException::class,
+        );
+        $this->assertThrows(fn () => app(SaleService::class)->cancel($sale, $owner, 'Teste'), DomainException::class);
+        $this->assertThrows(fn () => $writeOffs->writeOff($sale, $owner, 'De novo'), DomainException::class);
     }
 }

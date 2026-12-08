@@ -52,6 +52,10 @@ class SaleCancellationService
             throw new DomainException('Esta venda já está cancelada.');
         }
 
+        if ($sale->isWrittenOff()) {
+            throw new DomainException('Esta venda foi encerrada por perda e não pode ser cancelada.');
+        }
+
         $hasPaidInstallment = $sale->installments
             ->where('kind', SaleInstallment::KIND_RECEIVABLE)
             ->where('status', SaleInstallment::STATUS_PAID)

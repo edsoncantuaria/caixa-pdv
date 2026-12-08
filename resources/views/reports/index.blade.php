@@ -53,6 +53,9 @@
                     <dt class="text-muted-foreground"><a href="{{ route('receivables.index') }}" class="hover:underline">A receber (aberto)</a></dt>
                     <dd class="text-xl font-bold tabular-nums {{ $report['receivable_overdue_cents'] > 0 ? 'text-destructive' : '' }}">{{ Money::format($report['receivable_open_cents']) }}</dd>
                 </div>
+                @if($report['written_off_cents'] > 0)
+                    <div><dt class="text-muted-foreground">Perdas no período</dt><dd class="text-xl font-bold text-destructive tabular-nums" data-testid="report-written-off">{{ Money::format($report['written_off_cents']) }}</dd></div>
+                @endif
                 <div><dt class="text-muted-foreground">Vendas</dt><dd class="text-xl font-bold tabular-nums">{{ $report['sales_count'] }}@if($report['partial_sales_count'] > 0)<span class="ml-1 text-xs font-semibold text-warning-text">({{ $report['partial_sales_count'] }} parcial)</span>@endif</dd></div>
                 <div><dt class="text-muted-foreground">Ticket médio</dt><dd class="text-xl font-bold tabular-nums">{{ Money::format($report['avg_ticket_cents']) }}</dd></div>
                 <div><dt class="text-muted-foreground">Canceladas</dt><dd class="text-xl font-bold tabular-nums {{ $report['cancelled_count'] > 0 ? 'text-destructive' : '' }}">{{ $report['cancelled_count'] }}</dd></div>

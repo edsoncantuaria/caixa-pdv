@@ -46,6 +46,9 @@
             @if($receivables->isNotEmpty())
                 <div class="flex justify-between pt-2 font-semibold"><span>Total pago</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</span></div>
                 <div class="flex justify-between font-bold"><span>Resto a pagar</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span></div>
+                @if($sale->isWrittenOff())
+                    <div class="flex justify-between"><span>Baixado como perda</span><span class="tabular-nums">{{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</span></div>
+                @endif
                 <ul class="mt-2 divide-y divide-border border-t border-border pt-2">
                     @foreach($receivables as $inst)
                         <li class="flex justify-between py-1">

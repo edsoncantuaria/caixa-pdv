@@ -37,7 +37,7 @@ async function assertNoHorizontalOverflow(page: Page, label: string) {
     expect(overflow, `Overflow horizontal detectado em ${label}`).toBe(false);
 }
 
-test('ciclo completo: à vista, crédito 3x, parcial sem cliente, entrada+2x, fiado, baixas, recibos e fechamento', async ({ page }) => {
+test('ciclo completo: à vista, crédito 3x, parcial sem cliente, entrada+2x, fiado, baixas, perda, recibos e fechamento', async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on('console', (msg) => {
         if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -154,7 +154,50 @@ test('ciclo completo: à vista, crédito 3x, parcial sem cliente, entrada+2x, fi
     await page.getByRole('link', { name: /Abrir recibo da venda/ }).click();
     await expect(page.getByTestId('receipt')).toContainText('QUITADA');
 
-    // 8. Fechamento de caixa com venda parcial (Eduardo Ramos ainda está parcial)
+    // 8. Perda: venda com 1 parcela baixada, saldo restante encerrado com motivo
+    await page.goto('/pdv');
+    await addItem(page, 'Mel silvestre puro'); // R$ 28,00
+    await page.getByTestId('open-pay').click();
+    await sheet.getByTestId('toggle-receivable').click();
+    await sheet.getByTestId('receivable-count').selectOption('2');
+    await sheet.getByTestId('pay-customer-name').fill('Carlos Prado');
+    await sheet.getByTestId('pay-confirm').click();
+    await expect(page.getByTestId('sale-done')).toBeVisible();
+
+    await page.goto('/a-receber');
+    const lossRows = page.locator('[data-testid^="receivable-row-"]', { hasText: 'Carlos Prado' });
+    await expect(lossRows.first().getByRole('button', { name: 'Perda' })).toHaveCount(0);
+    await lossRows.first().getByRole('button', { name: 'Dar baixa' }).click();
+    await settleDialog.getByTestId('confirm-settle').click();
+    await expect(page.getByTestId('installment-receipt')).toBeVisible();
+
+    await page.goto('/a-receber');
+    await lossRows.first().getByRole('button', { name: 'Perda' }).click();
+    const lossDialog = page.getByTestId('write-off-dialog');
+    await expect(lossDialog).toContainText('R$ 14,00');
+    await lossDialog.getByTestId('confirm-write-off').click(); // sem motivo: não envia
+    await expect(lossDialog).toBeVisible();
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(250);
+        await assertNoHorizontalOverflow(page, `perda ${width}`);
+        const lossAxe = await new AxeBuilder({ page }).analyze();
+        expect(lossAxe.violations, JSON.stringify(lossAxe.violations)).toEqual([]);
+        // O botão de confirmar não pode ficar atrás da barra inferior do celular.
+        await lossDialog.getByTestId('confirm-write-off').click({ trial: true, timeout: 2000 });
+    }
+    await lossDialog.getByLabel('Motivo obrigatório').fill('Cliente não localizado');
+    await lossDialog.getByTestId('confirm-write-off').click();
+    await expect(page).toHaveURL(/status=lost/);
+    await expect(page.getByTestId('receivables-list')).toContainText('Cliente não localizado');
+
+    await page.getByTestId('receivables-list').getByRole('link', { name: /^R-/ }).first().click();
+    await expect(page.getByTestId('receipt')).toContainText('ENCERRADA POR PERDA');
+    await expect(page.getByTestId('write-off-note')).toContainText('Cliente não localizado');
+    await page.goto('/relatorios');
+    await expect(page.getByTestId('report-written-off')).toContainText('14,00');
+
+    // 9. Fechamento de caixa com venda parcial (Eduardo Ramos ainda está parcial)
     await page.goto('/caixa');
     await page.waitForLoadState('networkidle');
     await page.locator('summary', { hasText: 'Resumo do turno' }).click();

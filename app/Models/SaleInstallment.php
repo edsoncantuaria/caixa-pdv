@@ -20,6 +20,8 @@ class SaleInstallment extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const STATUS_WRITTEN_OFF = 'written_off';
+
     protected $fillable = [
         'store_id',
         'sale_id',
@@ -93,6 +95,11 @@ class SaleInstallment extends Model
         return $this->status === self::STATUS_CANCELLED;
     }
 
+    public function isWrittenOff(): bool
+    {
+        return $this->status === self::STATUS_WRITTEN_OFF;
+    }
+
     public function isOverdue(?Carbon $today = null): bool
     {
         if (! $this->isPending()) {
@@ -116,6 +123,9 @@ class SaleInstallment extends Model
         }
         if ($this->isPaid()) {
             return 'Paga';
+        }
+        if ($this->isWrittenOff()) {
+            return 'Perda';
         }
         if ($this->status === self::STATUS_SCHEDULED) {
             return 'Cartão';

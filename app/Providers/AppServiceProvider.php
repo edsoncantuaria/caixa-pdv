@@ -52,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-store', fn (User $user): bool => $user->isOwner());
         Gate::define('manage-catalog', fn (User $user): bool => $user->isManagerOrAbove());
         Gate::define('cancel-sale', fn (User $user): bool => $user->isManagerOrAbove());
+        Gate::define('write-off-sale', fn (User $user): bool => $user->isManagerOrAbove());
         Gate::define('view-reports', fn (User $user): bool => $user->isManagerOrAbove());
         Gate::define('manage-integrations', fn (User $user): bool => $user->isOwner());
         Gate::define('manage-team', fn (User $user): bool => $user->isOwner());

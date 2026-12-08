@@ -17,6 +17,11 @@ class Sale extends Model
 
     public const STATUS_CANCELLED = 'cancelled';
 
+    public const STATUS_WRITTEN_OFF = 'written_off';
+
+    /** Status que contam como venda realizada (histórico, caixa e relatórios). */
+    public const SOLD_STATUSES = [self::STATUS_COMPLETED, self::STATUS_PARTIAL, self::STATUS_WRITTEN_OFF];
+
     protected $fillable = [
         'store_id',
         'cash_register_id',
@@ -30,6 +35,10 @@ class Sale extends Model
         'total_cents',
         'paid_cents',
         'balance_cents',
+        'written_off_cents',
+        'written_off_at',
+        'written_off_by',
+        'write_off_reason',
         'change_cents',
         'customer_name',
         'notes',
@@ -51,6 +60,8 @@ class Sale extends Model
             'total_cents' => 'integer',
             'paid_cents' => 'integer',
             'balance_cents' => 'integer',
+            'written_off_cents' => 'integer',
+            'written_off_at' => 'datetime',
             'change_cents' => 'integer',
             'reprint_count' => 'integer',
             'synced_from_offline' => 'boolean',
@@ -130,6 +141,24 @@ class Sale extends Model
         return $this->status === self::STATUS_COMPLETED;
     }
 
+    public function isWrittenOff(): bool
+    {
+        return $this->status === self::STATUS_WRITTEN_OFF;
+    }
+
+    public function canBeWrittenOff(): bool
+    {
+        return $this->isPartial()
+            && $this->receivables->contains('status', SaleInstallment::STATUS_PAID)
+            && $this->receivables->contains('status', SaleInstallment::STATUS_PENDING);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function writtenOffBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'written_off_by');
+    }
+
     public function netPaidCents(): int
     {
         return max(0, $this->paid_cents - $this->change_cents);
@@ -140,6 +169,7 @@ class Sale extends Model
         return match ($this->status) {
             self::STATUS_CANCELLED => 'Cancelada',
             self::STATUS_PARTIAL => 'Parcial',
+            self::STATUS_WRITTEN_OFF => 'Encerrada por perda',
             default => 'Quitada',
         };
     }

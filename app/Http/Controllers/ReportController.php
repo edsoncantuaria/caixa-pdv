@@ -57,7 +57,7 @@ class ReportController extends Controller
                 return;
             }
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Recibo', 'DataHora', 'Status', 'Operador', 'Cliente', 'Subtotal', 'Desconto', 'Total', 'Recebido', 'Resto', 'Formas'], ';');
+            fputcsv($out, ['Recibo', 'DataHora', 'Status', 'Operador', 'Cliente', 'Subtotal', 'Desconto', 'Total', 'Recebido', 'Resto', 'Perda', 'Formas'], ';');
             foreach ($sales as $s) {
                 $methods = $s->payments->map(fn ($p) => $p->displayLabel())->implode(' + ');
                 fputcsv($out, [
@@ -71,6 +71,7 @@ class ReportController extends Controller
                     number_format($s->total_cents / 100, 2, ',', ''),
                     number_format($s->netPaidCents() / 100, 2, ',', ''),
                     number_format($s->balance_cents / 100, 2, ',', ''),
+                    number_format($s->written_off_cents / 100, 2, ',', ''),
                     $methods,
                 ], ';');
             }

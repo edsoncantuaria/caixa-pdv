@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Domain\Cash\CashRegisterService;
 use App\Domain\Exceptions\DomainException;
 use App\Domain\Sales\InstallmentService;
+use App\Domain\Sales\SaleWriteOffService;
 use App\Domain\Support\Money;
+use App\Models\Sale;
 use App\Models\SaleInstallment;
 use App\Models\SalePayment;
 use App\Models\User;
@@ -14,6 +16,7 @@ use Dompdf\Options;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ReceivableController extends Controller
@@ -21,6 +24,7 @@ class ReceivableController extends Controller
     public function __construct(
         private readonly InstallmentService $installments,
         private readonly CashRegisterService $cash,
+        private readonly SaleWriteOffService $writeOffs,
     ) {}
 
     public function index(Request $request): View
@@ -36,7 +40,7 @@ class ReceivableController extends Controller
             ->where('store_id', $store->id)
             ->where('kind', SaleInstallment::KIND_RECEIVABLE)
             ->where('status', '!=', SaleInstallment::STATUS_CANCELLED)
-            ->with(['sale', 'paidBy']);
+            ->with(['sale.receivables', 'paidBy']);
 
         if ($search !== '') {
             $digits = preg_replace('/\D/', '', $search);
@@ -54,6 +58,7 @@ class ReceivableController extends Controller
             'upcoming' => $baseQuery->where('status', SaleInstallment::STATUS_PENDING)
                 ->whereDate('due_date', '>=', $today->format('Y-m-d')),
             'paid' => $baseQuery->where('status', SaleInstallment::STATUS_PAID),
+            'lost' => $baseQuery->where('status', SaleInstallment::STATUS_WRITTEN_OFF),
             'all' => null,
             default => $baseQuery->where('status', SaleInstallment::STATUS_PENDING),
         };
@@ -126,6 +131,29 @@ class ReceivableController extends Controller
         } catch (DomainException $e) {
             return back()->withErrors(['settle' => $e->getMessage()]);
         }
+    }
+
+    public function writeOff(Request $request, Sale $sale): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($sale->store_id === $user->store_id, 404);
+        Gate::authorize('write-off-sale');
+
+        $data = $request->validate(
+            ['write_off_reason' => ['required', 'string', 'max:240']],
+            ['write_off_reason.required' => 'Informe o motivo da perda.'],
+        );
+
+        try {
+            $closed = $this->writeOffs->writeOff($sale, $user, $data['write_off_reason'], $request->ip());
+        } catch (DomainException $e) {
+            return back()->withErrors(['write_off' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('receivables.index', ['status' => 'lost'])
+            ->with('toast', "Venda {$closed->formattedCode()} encerrada por perda (".Money::format($closed->written_off_cents).').');
     }
 
     public function receiptShow(Request $request, SaleInstallment $installment): View

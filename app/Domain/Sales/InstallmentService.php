@@ -57,6 +57,9 @@ class InstallmentService
             if ($locked->isPaid()) {
                 throw new DomainException('Esta parcela já foi paga.');
             }
+            if ($locked->isWrittenOff()) {
+                throw new DomainException('Esta parcela foi baixada como perda.');
+            }
             if ($locked->isCancelled()) {
                 throw new DomainException('Esta parcela pertence a uma venda cancelada.');
             }

@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/vendas', [ReceiptController::class, 'index'])->name('sales.index');
     Route::get('/a-receber', [ReceivableController::class, 'index'])->name('receivables.index');
     Route::post('/a-receber/{installment}/baixar', [ReceivableController::class, 'settle'])->name('receivables.settle');
+    Route::post('/a-receber/venda/{sale}/perda', [ReceivableController::class, 'writeOff'])->name('receivables.write-off');
     Route::get('/a-receber/{installment}/recibo', [ReceivableController::class, 'receiptShow'])->name('receivables.receipt.show');
     Route::get('/a-receber/{installment}/recibo/termico', [ReceivableController::class, 'receiptThermal'])->name('receivables.receipt.thermal');
     Route::get('/a-receber/{installment}/recibo/pdf', [ReceivableController::class, 'receiptPdf'])->name('receivables.receipt.pdf');
