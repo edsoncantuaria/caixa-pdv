@@ -180,10 +180,16 @@ export function formatPadCents(cents) {
    RECEBIDO (o troco vira paid − total no servidor); as outras linhas
    registram a parte que cada método cobre. Nunca redistribui. */
 export function buildSalePayments(rows, receivedCents) {
-    return rows.map((row) => ({
-        method: row.method,
-        amount_cents: row.method === 'cash' ? Math.max(0, Math.round(Number(receivedCents) || 0)) : row.amount_cents,
-    }));
+    return rows.map((row) => {
+        const entry = {
+            method: row.method,
+            amount_cents: row.method === 'cash' ? Math.max(0, Math.round(Number(receivedCents) || 0)) : row.amount_cents,
+        };
+        if (row.method === 'credit') {
+            entry.installments = Math.min(12, Math.max(1, Number(row.installments) || 1));
+        }
+        return entry;
+    });
 }
 
 export function calculateCashChangeCents(cashRow, receivedCents) {

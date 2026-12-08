@@ -18,9 +18,9 @@
     <div class="sub">Período: {{ $from->format('d/m/Y') }} a {{ $to->format('d/m/Y') }}</div>
 
     <div>
-        <div class="kpi"><strong>Faturamento</strong><br>{{ \App\Domain\Support\Money::format($report['revenue_cents']) }}</div>
-        <div class="kpi"><strong>Vendas concluídas</strong><br>{{ $report['sales_count'] }} ({{ $report['cancelled_count'] }} cancel.)</div>
-        <div class="kpi"><strong>Ticket médio</strong><br>{{ \App\Domain\Support\Money::format($report['avg_ticket_cents']) }}</div>
+        <div class="kpi"><strong>Vendido no período</strong><br>{{ \App\Domain\Support\Money::format($report['revenue_cents']) }} ({{ $report['sales_count'] }} vendas)</div>
+        <div class="kpi"><strong>Recebido no período</strong><br>{{ \App\Domain\Support\Money::format($report['received_cents']) }}</div>
+        <div class="kpi"><strong>A receber (aberto)</strong><br>{{ \App\Domain\Support\Money::format($report['receivable_open_cents']) }}</div>
     </div>
 
     <h3>Por forma de pagamento</h3>

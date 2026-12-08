@@ -15,6 +15,7 @@
     }"
     class="mx-auto max-w-[720px]"
 >
+    <h1 class="sr-only">Recibo da venda</h1>
     <p class="no-print mb-3.5">
         <a href="{{ route('sales.index') }}" class="text-[13px] font-bold text-muted-foreground hover:text-foreground">← Voltar para as vendas</a>
     </p>
@@ -79,14 +80,55 @@
                             <template x-for="(p, i) in current.payments" :key="current.id + '-p' + i">
                                 <tr><td x-text="p.label"></td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(p.amount_cents)"></td></tr>
                             </template>
-                            <tr><td>Troco</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.change_cents)"></td></tr>
+                            <template x-if="current.payments.length === 0 && current.receivables.length > 0">
+                                <tr><td class="text-muted-foreground">Entrada</td><td class="text-right whitespace-nowrap tabular-nums">R$ 0,00</td></tr>
+                            </template>
+                            <template x-if="current.receivables.length > 0">
+                                <tr><td class="font-bold">Total pago</td><td class="text-right whitespace-nowrap font-bold tabular-nums" x-text="fmt(current.paid_cents)"></td></tr>
+                            </template>
+                            <template x-if="current.receivables.length > 0">
+                                <tr class="font-bold"><td :class="current.balance_cents > 0 ? 'text-warning-text' : 'text-success-text'">Resto a pagar</td><td class="text-right whitespace-nowrap tabular-nums" :class="current.balance_cents > 0 ? 'text-warning-text' : 'text-success-text'" x-text="fmt(current.balance_cents)"></td></tr>
+                            </template>
+                            <template x-if="current.change_cents > 0 || current.receivables.length === 0">
+                                <tr><td>Troco</td><td class="text-right whitespace-nowrap tabular-nums" x-text="fmt(current.change_cents)"></td></tr>
+                            </template>
                         </tbody>
                     </table>
 
+                    <template x-if="current.receivables.length > 0">
+                        <div class="mt-4 border-t border-border pt-3.5" data-testid="receipt-installments">
+                            <div class="font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-foreground">Parcelas a receber</div>
+                            <table class="mt-2 w-full border-collapse text-[12px]">
+                                <tbody>
+                                    <template x-for="inst in current.receivables" :key="current.id + '-r' + inst.id">
+                                        <tr class="border-b border-border/60 last:border-b-0">
+                                            <td class="py-1.5 font-bold" x-text="inst.label"></td>
+                                            <td class="py-1.5 tabular-nums text-muted-foreground" x-text="inst.due_date"></td>
+                                            <td class="py-1.5 text-right font-bold tabular-nums" x-text="fmt(inst.amount_cents)"></td>
+                                            <td class="py-1.5 pl-2 text-right font-sans text-[11px] font-bold">
+                                                <template x-if="inst.is_paid && inst.receipt_url">
+                                                    <a :href="inst.receipt_url" class="text-success-text underline" x-text="'Paga · ' + (inst.paid_method_label || '')"></a>
+                                                </template>
+                                                <template x-if="!inst.is_paid">
+                                                    <span :class="inst.is_overdue ? 'text-destructive' : 'text-warning-text'" x-text="inst.status_label"></span>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                            <template x-if="current.balance_cents > 0">
+                                <p class="no-print mt-2 text-right font-sans text-xs">
+                                    <a href="{{ route('receivables.index') }}" class="font-bold text-primary-text hover:underline">Dar baixa em A receber →</a>
+                                </p>
+                            </template>
+                        </div>
+                    </template>
+
                     <p class="mt-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 rounded-[999px] font-sans text-xs font-extrabold tracking-[0.12em]"
-                            :class="current.is_cancelled ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success-text'"
-                            x-text="current.is_cancelled ? 'CANCELADA' : 'PAGO'"></span>
+                        <span class="inline-flex items-center gap-1.5 rounded-[999px] px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em]"
+                            :class="current.is_cancelled ? 'bg-destructive/10 text-destructive' : (current.is_partial ? 'bg-warning/15 text-warning-text' : 'bg-success/10 text-success-text')"
+                            x-text="current.is_cancelled ? 'CANCELADA' : (current.is_partial ? 'PARCIAL' : (current.receivables.length > 0 ? 'QUITADA' : 'PAGO'))"></span>
                     </p>
 
                     <div class="mx-auto mt-4 w-[118px]" x-html="window.qrSvg(current.code)"></div>
@@ -143,6 +185,10 @@
                 Cancelar venda e estornar estoque
             </button>
         </form>
+    </section>
+    @elseif($hasPaidInstallment && ! $sale->isCancelled())
+    <section class="no-print mx-auto mt-6 max-w-[560px] rounded-[16px] border border-border bg-card p-4 text-xs text-muted-foreground shadow-soft">
+        <strong class="text-foreground">Cancelamento bloqueado:</strong> esta venda já possui parcela baixada. Para devolução ao cliente sem corromper o caixa, registre uma sangria no turno atual com justificativa e ajuste a entrada no estoque.
     </section>
     @endif
 </div>

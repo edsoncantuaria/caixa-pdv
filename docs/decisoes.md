@@ -29,3 +29,8 @@
 ## ADR-06: Emissão fiscal (NFC-e/SAT) e ERP externo fora da v0.1.0
 - **Decisão:** entregar interfaces `FiscalEmitter` (`NullFiscalEmitter`) e `ErpConnector` (`NullErpConnector`) + API `/api/v1` + Webhooks HMAC, com aviso explícito *"Comprovante interno de venda — não é documento fiscal"* em todo recibo.
 - **Motivo:** emissão fiscal real exige certificado A1/A3, CSC e homologação estadual SEFAZ; manter o limite explícito evita prometer o que não foi validado em produção.
+
+## ADR-07: Venda parcial e cancelamento
+- **Decisão:** o resto é uma venda com status `partial` e parcelas em `sale_installments`; cada recebimento é um `sale_payment` ligado ao turno em que entrou. Com qualquer parcela baixada, o cancelamento é bloqueado.
+- **Motivo:** cancelar apagaria dinheiro já contado em um turno, possivelmente fechado. A devolução fica explícita (sangria justificada + entrada no estoque).
+- **Limite conhecido:** não há baixa como perda nem estorno das parcelas restantes dessa venda.

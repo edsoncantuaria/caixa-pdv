@@ -35,13 +35,28 @@
     @endif
     <div class="row bold"><span>TOTAL</span><span>{{ \App\Domain\Support\Money::format($sale->total_cents) }}</span></div>
     <div class="hr"></div>
-    @foreach($sale->payments as $p)
-        <div class="row"><span>{{ mb_strtoupper($p->methodLabel()) }}</span><span>{{ \App\Domain\Support\Money::format($p->amount_cents) }}</span></div>
+    @foreach($sale->payments->whereNull('sale_installment_id') as $p)
+        <div class="row"><span>{{ mb_strtoupper($p->displayLabel()) }}</span><span>{{ \App\Domain\Support\Money::format($p->amount_cents) }}</span></div>
     @endforeach
     @if($sale->change_cents > 0)
         <div class="row bold"><span>TROCO</span><span>{{ \App\Domain\Support\Money::format($sale->change_cents) }}</span></div>
     @endif
+    @php($receivables = $sale->installments->where('kind', \App\Models\SaleInstallment::KIND_RECEIVABLE))
+    @if($receivables->isNotEmpty())
+        <div class="hr"></div>
+        <div class="row"><span>TOTAL PAGO</span><span>{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</span></div>
+        <div class="row bold"><span>RESTO A PAGAR</span><span>{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span></div>
+        <div class="hr"></div>
+        <div class="bold">PARCELAS A RECEBER</div>
+        @foreach($receivables as $inst)
+            <div class="row">
+                <span>{{ $inst->label() }} {{ \Illuminate\Support\Carbon::parse($inst->due_date)->format('d/m/Y') }} ({{ mb_strtoupper($inst->statusLabel()) }})</span>
+                <span>{{ \App\Domain\Support\Money::format($inst->amount_cents) }}</span>
+            </div>
+        @endforeach
+    @endif
     <div class="hr"></div>
+    <div class="c bold">SITUAÇÃO: {{ mb_strtoupper($sale->statusLabel()) }}</div>
     <div class="c bold">COMPROVANTE INTERNO DE VENDA</div>
     <div class="c">NÃO É DOCUMENTO FISCAL</div>
     @if($sale->store->receipt_footer)<div class="c" style="margin-top:4px">{{ $sale->store->receipt_footer }}</div>@endif

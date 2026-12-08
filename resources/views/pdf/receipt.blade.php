@@ -55,13 +55,42 @@
             <tr><td>Desconto</td><td class="r">-{{ \App\Domain\Support\Money::format($sale->discount_cents) }}</td></tr>
         @endif
         <tr><td class="grand">Total</td><td class="r grand">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td></tr>
-        @foreach($sale->payments as $p)
-            <tr><td>{{ $p->methodLabel() }}</td><td class="r">{{ \App\Domain\Support\Money::format($p->amount_cents) }}</td></tr>
+        @foreach($sale->payments->whereNull('sale_installment_id') as $p)
+            <tr><td>{{ $p->displayLabel() }}</td><td class="r">{{ \App\Domain\Support\Money::format($p->amount_cents) }}</td></tr>
         @endforeach
         @if($sale->change_cents > 0)
             <tr><td>Troco</td><td class="r">{{ \App\Domain\Support\Money::format($sale->change_cents) }}</td></tr>
         @endif
+        @php($receivables = $sale->installments->where('kind', \App\Models\SaleInstallment::KIND_RECEIVABLE))
+        @if($receivables->isNotEmpty())
+            <tr><td><strong>Total pago</strong></td><td class="r"><strong>{{ \App\Domain\Support\Money::format($sale->netPaidCents()) }}</strong></td></tr>
+            <tr><td><strong>Resto a pagar</strong></td><td class="r"><strong>{{ \App\Domain\Support\Money::format($sale->balance_cents) }}</strong></td></tr>
+        @endif
+        <tr><td>Situação</td><td class="r"><strong>{{ $sale->statusLabel() }}</strong></td></tr>
     </table>
+
+    @if($receivables->isNotEmpty())
+        <table>
+            <thead>
+                <tr>
+                    <th>Parcela</th>
+                    <th>Vencimento</th>
+                    <th>Situação</th>
+                    <th class="r">Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($receivables as $inst)
+                    <tr>
+                        <td>{{ $inst->label() }}</td>
+                        <td>{{ \Illuminate\Support\Carbon::parse($inst->due_date)->format('d/m/Y') }}</td>
+                        <td>{{ $inst->statusLabel() }}@if($inst->isPaid() && $inst->paidMethodLabel()) · {{ $inst->paidMethodLabel() }}@endif</td>
+                        <td class="r">{{ \App\Domain\Support\Money::format($inst->amount_cents) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
     <div class="notice">
         Comprovante interno de venda — não é documento fiscal.

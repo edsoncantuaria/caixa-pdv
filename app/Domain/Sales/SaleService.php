@@ -10,6 +10,7 @@ use App\Events\SaleCreated;
 use App\Models\CashRegister;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\SaleInstallment;
 use App\Models\SaleItem;
 use App\Models\SalePayment;
 use App\Models\Store;
@@ -31,7 +32,8 @@ class SaleService
 
     /**
      * @param  array<int, array{product_id:int, qty:int, unit_price_cents?:int}>  $items
-     * @param  array<int, array{method:string, amount_cents:int, provider?:string, provider_ref?:string}>  $payments
+     * @param  array<int, array{method:string, amount_cents:int, installments?:int, provider?:string, provider_ref?:string}>  $payments
+     * @param  array<int, array{amount_cents:int, due_date:string}>  $receivables
      */
     public function create(
         Store $store,
@@ -45,12 +47,10 @@ class SaleService
         bool $syncedFromOffline = false,
         ?Carbon $soldAt = null,
         ?string $ip = null,
+        array $receivables = [],
     ): Sale {
         if ($items === []) {
             throw new DomainException('Adicione ao menos um item para concluir a venda.');
-        }
-        if ($payments === []) {
-            throw new DomainException('Informe ao menos uma forma de pagamento.');
         }
         if ($discountCents < 0) {
             throw new DomainException('O desconto não pode ser negativo.');
@@ -68,6 +68,7 @@ class SaleService
             syncedFromOffline: $syncedFromOffline,
             soldAt: $soldAt,
             ip: $ip,
+            receivables: $receivables,
         );
 
         return DB::transaction(fn (): Sale => $this->persist($draft));
@@ -87,11 +88,17 @@ class SaleService
         }
 
         $totalCents = $resolved->subtotalCents - $draft->discountCents;
-        $summary = $this->paymentValidator->summarize($draft->payments, $totalCents);
+        $summary = $this->paymentValidator->summarize(
+            $draft->payments,
+            $totalCents,
+            $draft->receivables,
+            $draft->customerName,
+        );
 
         $sale = $this->createSaleRecord($draft, $lockedStore, $lockedRegister, $resolved, $totalCents, $summary);
         $this->persistItems($sale, $resolved->items, $draft->operator, $draft->syncedFromOffline);
-        $this->persistPayments($sale, $draft->payments);
+        $this->persistPayments($sale, $summary->normalizedPayments, $lockedRegister);
+        $this->createInstallments($sale, $summary->normalizedReceivables, SaleInstallment::KIND_RECEIVABLE, SaleInstallment::STATUS_PENDING);
         $this->finishCreatedSale($sale, $draft);
 
         return $sale;
@@ -150,11 +157,12 @@ class SaleService
             'receipt_number' => $receiptNumber,
             'public_token' => Str::random(40),
             'client_uuid' => $draft->clientUuid ?: (string) Str::uuid(),
-            'status' => Sale::STATUS_COMPLETED,
+            'status' => $summary->status,
             'subtotal_cents' => $resolved->subtotalCents,
             'discount_cents' => $draft->discountCents,
             'total_cents' => $totalCents,
             'paid_cents' => $summary->paidCents,
+            'balance_cents' => $summary->balanceCents,
             'change_cents' => $summary->changeCents,
             'customer_name' => $draft->customerName ? trim($draft->customerName) : null,
             'notes' => $draft->notes ? trim($draft->notes) : null,
@@ -198,17 +206,51 @@ class SaleService
     }
 
     /**
-     * @param  array<int, array{method:string, amount_cents:int, provider?:string, provider_ref?:string}>  $payments
+     * @param  array<int, array{method:string, amount_cents:int, installments:int, provider:string, provider_ref:?string}>  $payments
      */
-    private function persistPayments(Sale $sale, array $payments): void
+    private function persistPayments(Sale $sale, array $payments, CashRegister $register): void
     {
+        $soldAt = Carbon::parse($sale->sold_at);
+
         foreach ($payments as $payment) {
-            SalePayment::create([
+            $record = SalePayment::create([
                 'sale_id' => $sale->id,
+                'cash_register_id' => $register->id,
                 'method' => $payment['method'],
-                'amount_cents' => (int) $payment['amount_cents'],
-                'provider' => $payment['provider'] ?? 'manual',
-                'provider_ref' => $payment['provider_ref'] ?? null,
+                'amount_cents' => $payment['amount_cents'],
+                'installments' => $payment['installments'],
+                'provider' => $payment['provider'],
+                'provider_ref' => $payment['provider_ref'],
+                'paid_at' => $soldAt,
+            ]);
+
+            if ($payment['method'] === SalePayment::METHOD_CREDIT && $payment['installments'] > 1) {
+                $schedule = InstallmentPlan::buildSchedule(
+                    $payment['amount_cents'],
+                    $payment['installments'],
+                    $soldAt->copy()->addDays(30),
+                );
+                $this->createInstallments($sale, $schedule, SaleInstallment::KIND_CREDIT_CARD, SaleInstallment::STATUS_SCHEDULED, $record->id);
+            }
+        }
+    }
+
+    /**
+     * @param  array<int, array{number:int, total_installments:int, amount_cents:int, due_date:string}>  $entries
+     */
+    private function createInstallments(Sale $sale, array $entries, string $kind, string $status, ?int $paymentId = null): void
+    {
+        foreach ($entries as $entry) {
+            SaleInstallment::create([
+                'store_id' => $sale->store_id,
+                'sale_id' => $sale->id,
+                'sale_payment_id' => $paymentId,
+                'kind' => $kind,
+                'number' => $entry['number'],
+                'total_installments' => $entry['total_installments'],
+                'amount_cents' => $entry['amount_cents'],
+                'due_date' => $entry['due_date'],
+                'status' => $status,
             ]);
         }
     }
@@ -225,7 +267,7 @@ class SaleService
             $draft->ip,
         );
 
-        $sale->load(['items', 'payments', 'operator']);
+        $sale->load(['items', 'payments', 'installments', 'operator']);
         SaleCreated::dispatch($sale);
     }
 

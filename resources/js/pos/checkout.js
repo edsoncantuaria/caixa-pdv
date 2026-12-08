@@ -1,7 +1,7 @@
 import { calculatePaidCents, formatBrl } from '../lib/money';
 
-function buildSalePayload(terminal, payments) {
-    return {
+function buildSalePayload(terminal, payments, receivables) {
+    const payload = {
         client_uuid: crypto.randomUUID ? crypto.randomUUID() : `pos-${Date.now()}-${Math.random().toString(16).slice(2)}`,
         discount_cents: terminal.discountCents,
         customer_name: terminal.customerName.trim() || null,
@@ -13,6 +13,15 @@ function buildSalePayload(terminal, payments) {
         payments,
         sold_at: new Date().toISOString(),
     };
+
+    if (receivables.length > 0) {
+        payload.receivables = receivables.map((item) => ({
+            amount_cents: item.amount_cents,
+            due_date: item.due_date,
+        }));
+    }
+
+    return payload;
 }
 
 function applyLocalStockReduction(products, payload) {
@@ -35,12 +44,26 @@ export const checkoutActions = {
 
         const finalPayments = this.resolveFinalPayments();
         const paid = calculatePaidCents(finalPayments);
+        let receivables = [];
+
         if (paid < this.totalCents) {
-            this.errorMsg = `Falta pagar ${formatBrl(this.totalCents - paid)}.`;
-            return;
+            if (!this.allowPartial) {
+                this.errorMsg = `Falta pagar ${formatBrl(this.totalCents - paid)}.`;
+                return;
+            }
+            if (!this.customerName.trim()) {
+                this.errorMsg = 'Informe o nome do cliente para vendas com saldo a receber.';
+                this.$nextTick(() => this.$refs.payCustomerInput?.focus({ preventScroll: true }));
+                return;
+            }
+            receivables = this.receivablePlan;
+            if (receivables.length === 0) {
+                this.errorMsg = 'Defina ao menos uma parcela a receber para o saldo restante.';
+                return;
+            }
         }
 
-        const payload = buildSalePayload(this, finalPayments);
+        const payload = buildSalePayload(this, finalPayments, receivables);
         if (!this.online) {
             this.finishOfflineSale(payload);
             return;

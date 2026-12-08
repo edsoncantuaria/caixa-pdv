@@ -8,6 +8,7 @@ use App\Drivers\Contracts\NotificationDriver;
 use App\Drivers\Contracts\PaymentDriver;
 use App\Drivers\Contracts\PrinterDriver;
 use App\Models\Sale;
+use App\Models\SaleInstallment;
 use App\Models\User;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -36,7 +37,7 @@ class ReceiptController extends Controller
         $status = (string) $request->query('status', '');
 
         $query = $user->store->sales()
-            ->with(['operator', 'payments'])
+            ->with(['operator', 'payments', 'receivables'])
             ->latest('sold_at');
 
         if ($search !== '') {
@@ -49,7 +50,7 @@ class ReceiptController extends Controller
             });
         }
 
-        if (in_array($status, [Sale::STATUS_COMPLETED, Sale::STATUS_CANCELLED], true)) {
+        if (in_array($status, [Sale::STATUS_COMPLETED, Sale::STATUS_PARTIAL, Sale::STATUS_CANCELLED], true)) {
             $query->where('status', $status);
         }
 
@@ -63,7 +64,7 @@ class ReceiptController extends Controller
     public function show(Request $request, Sale $sale): View
     {
         $this->authorizeSale($request, $sale);
-        $sale->load(['store', 'items', 'payments', 'operator', 'cancelledBy', 'cashRegister']);
+        $sale->load(['store', 'items', 'payments', 'installments.paidBy', 'operator', 'cancelledBy', 'cashRegister']);
 
         $publicUrl = route('receipts.public', $sale->public_token);
         $whatsAppUrl = $this->notifier->buildSaleShareUrl($sale, $publicUrl);
@@ -74,12 +75,17 @@ class ReceiptController extends Controller
         // Navegação entre recibos (v4): as vendas do mesmo turno viram uma
         // lista acima do cupom, que troca o recibo exibido sem sair da tela.
         $siblings = $sale->cashRegister->sales()
-            ->with(['items', 'payments', 'operator'])
+            ->with(['items', 'payments', 'installments.paidBy', 'operator'])
             ->orderBy('receipt_number')
             ->limit(12)
             ->get()
             ->map(fn (Sale $s) => $this->salePayload($s))
             ->values();
+
+        $hasPaidInstallment = $sale->installments
+            ->where('kind', SaleInstallment::KIND_RECEIVABLE)
+            ->where('status', SaleInstallment::STATUS_PAID)
+            ->isNotEmpty();
 
         return view('receipts.show', [
             'sale' => $sale,
@@ -88,7 +94,8 @@ class ReceiptController extends Controller
             'publicUrl' => $publicUrl,
             'whatsAppUrl' => $whatsAppUrl,
             'pixIntent' => $pixIntent,
-            'canCancel' => Gate::allows('cancel-sale') && ! $sale->isCancelled() && $sale->cashRegister->isOpen(),
+            'hasPaidInstallment' => $hasPaidInstallment,
+            'canCancel' => Gate::allows('cancel-sale') && ! $sale->isCancelled() && ! $hasPaidInstallment && $sale->cashRegister->isOpen(),
         ]);
     }
 
@@ -115,11 +122,32 @@ class ReceiptController extends Controller
             'subtotal_cents' => (int) $sale->subtotal_cents,
             'discount_cents' => (int) $sale->discount_cents,
             'total_cents' => (int) $sale->total_cents,
+            'paid_cents' => (int) $sale->netPaidCents(),
+            'balance_cents' => (int) $sale->balance_cents,
             'change_cents' => (int) $sale->change_cents,
-            'payments' => $sale->payments->map(fn ($p) => [
-                'label' => $p->methodLabel(),
+            'status' => $sale->status,
+            'status_label' => $sale->statusLabel(),
+            'is_partial' => $sale->isPartial(),
+            'payments' => $sale->payments->whereNull('sale_installment_id')->map(fn ($p) => [
+                'label' => $p->displayLabel(),
                 'amount_cents' => (int) $p->amount_cents,
             ])->values(),
+            'receivables' => $sale->installments
+                ->where('kind', SaleInstallment::KIND_RECEIVABLE)
+                ->values()
+                ->map(fn (SaleInstallment $inst): array => [
+                    'id' => $inst->id,
+                    'label' => $inst->label(),
+                    'due_date' => Carbon::parse($inst->due_date)->format('d/m/Y'),
+                    'amount_cents' => (int) $inst->amount_cents,
+                    'status' => $inst->status,
+                    'status_label' => $inst->statusLabel(),
+                    'is_paid' => $inst->isPaid(),
+                    'is_overdue' => $inst->isOverdue(),
+                    'paid_at' => $inst->paid_at ? Carbon::parse($inst->paid_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i') : null,
+                    'paid_method_label' => $inst->paidMethodLabel(),
+                    'receipt_url' => $inst->isPaid() ? route('receivables.receipt.show', $inst) : null,
+                ])->all(),
             'reprint_count' => (int) $sale->reprint_count,
             'is_cancelled' => $sale->isCancelled(),
             'cancelled_by' => $sale->cancelledBy?->name,
@@ -137,7 +165,7 @@ class ReceiptController extends Controller
     {
         $this->authorizeSale($request, $sale);
         $width = (int) $request->query('w', 80) <= 58 ? 58 : 80;
-        $sale->load(['store', 'items', 'payments', 'operator']);
+        $sale->load(['store', 'items', 'payments', 'installments', 'operator']);
 
         return view('receipts.thermal', [
             'sale' => $sale,
@@ -167,7 +195,7 @@ class ReceiptController extends Controller
     public function pdf(Request $request, Sale $sale): Response
     {
         $this->authorizeSale($request, $sale);
-        $sale->load(['store', 'items', 'payments', 'operator']);
+        $sale->load(['store', 'items', 'payments', 'installments', 'operator']);
 
         $html = view('pdf.receipt', ['sale' => $sale])->render();
         $options = new Options;
@@ -209,7 +237,7 @@ class ReceiptController extends Controller
     {
         $sale = Sale::query()
             ->where('public_token', $token)
-            ->with(['store', 'items', 'payments'])
+            ->with(['store', 'items', 'payments', 'installments'])
             ->firstOrFail();
 
         return view('receipts.public', ['sale' => $sale]);

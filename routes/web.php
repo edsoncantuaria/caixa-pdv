@@ -11,6 +11,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\ReceivableController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/caixa/fechar', [CashRegisterController::class, 'close'])->name('cash.close');
 
     Route::get('/vendas', [ReceiptController::class, 'index'])->name('sales.index');
+    Route::get('/a-receber', [ReceivableController::class, 'index'])->name('receivables.index');
+    Route::post('/a-receber/{installment}/baixar', [ReceivableController::class, 'settle'])->name('receivables.settle');
+    Route::get('/a-receber/{installment}/recibo', [ReceivableController::class, 'receiptShow'])->name('receivables.receipt.show');
+    Route::get('/a-receber/{installment}/recibo/termico', [ReceivableController::class, 'receiptThermal'])->name('receivables.receipt.thermal');
+    Route::get('/a-receber/{installment}/recibo/pdf', [ReceivableController::class, 'receiptPdf'])->name('receivables.receipt.pdf');
     Route::get('/recibos/{sale}', [ReceiptController::class, 'show'])->name('receipts.show');
     Route::get('/recibos/{sale}/termico', [ReceiptController::class, 'thermal'])->name('receipts.thermal');
     Route::post('/recibos/{sale}/reimprimir', [ReceiptController::class, 'reprint'])->name('receipts.reprint');

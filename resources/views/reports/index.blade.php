@@ -44,11 +44,16 @@
     <section class="rounded-[12px] border border-border bg-card p-6 shadow-soft">
         <div class="flex flex-wrap items-end justify-between gap-6">
             <div>
-                <div class="text-sm font-medium text-muted-foreground">Faturamento no período</div>
+                <div class="text-sm font-medium text-muted-foreground">Vendido no período</div>
                 <div class="mt-1 text-4xl font-bold tracking-tight tabular-nums">{{ Money::format($report['revenue_cents']) }}</div>
             </div>
-            <dl class="flex flex-wrap gap-x-10 gap-y-3 text-sm">
-                <div><dt class="text-muted-foreground">Vendas</dt><dd class="text-xl font-bold tabular-nums">{{ $report['sales_count'] }}</dd></div>
+            <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+                <div><dt class="text-muted-foreground">Recebido no período</dt><dd class="text-xl font-bold text-success-text tabular-nums">{{ Money::format($report['received_cents']) }}</dd></div>
+                <div>
+                    <dt class="text-muted-foreground"><a href="{{ route('receivables.index') }}" class="hover:underline">A receber (aberto)</a></dt>
+                    <dd class="text-xl font-bold tabular-nums {{ $report['receivable_overdue_cents'] > 0 ? 'text-destructive' : '' }}">{{ Money::format($report['receivable_open_cents']) }}</dd>
+                </div>
+                <div><dt class="text-muted-foreground">Vendas</dt><dd class="text-xl font-bold tabular-nums">{{ $report['sales_count'] }}@if($report['partial_sales_count'] > 0)<span class="ml-1 text-xs font-semibold text-warning-text">({{ $report['partial_sales_count'] }} parcial)</span>@endif</dd></div>
                 <div><dt class="text-muted-foreground">Ticket médio</dt><dd class="text-xl font-bold tabular-nums">{{ Money::format($report['avg_ticket_cents']) }}</dd></div>
                 <div><dt class="text-muted-foreground">Canceladas</dt><dd class="text-xl font-bold tabular-nums {{ $report['cancelled_count'] > 0 ? 'text-destructive' : '' }}">{{ $report['cancelled_count'] }}</dd></div>
             </dl>
@@ -102,7 +107,7 @@
                 @foreach($paymentMethods as $key => $label)
                     @php
                         $val = (int) ($report['by_method'][$key] ?? 0);
-                        $pct = $report['revenue_cents'] > 0 ? round(($val / $report['revenue_cents']) * 100) : 0;
+                        $pct = $report['received_cents'] > 0 ? round(($val / $report['received_cents']) * 100) : 0;
                     @endphp
                     <div>
                         <div class="flex justify-between text-sm">

@@ -16,7 +16,8 @@
         <input name="q" value="{{ $search }}" placeholder="Buscar nº do recibo ou cliente..." aria-label="Buscar venda" class="h-12 w-64 rounded-[12px] border border-border bg-card px-3.5 text-sm">
         <select name="status" aria-label="Filtrar por status" class="h-12 rounded-[12px] border border-border bg-card px-3 text-sm font-bold">
             <option value="">Todos os status</option>
-            <option value="completed" @selected($status === 'completed')>Concluídas</option>
+            <option value="completed" @selected($status === 'completed')>Quitadas</option>
+            <option value="partial" @selected($status === 'partial')>Parciais</option>
             <option value="cancelled" @selected($status === 'cancelled')>Canceladas</option>
         </select>
         <button type="submit" class="h-12 rounded-[12px] border border-input bg-card px-4 text-sm font-bold hover:bg-muted">Filtrar</button>
@@ -48,13 +49,15 @@
                                 <td class="px-5 py-3 font-mono font-bold">{{ $sale->formattedCode() }}</td>
                                 <td class="px-3 py-3 tabular-nums">{{ \Illuminate\Support\Carbon::parse($sale->sold_at)->timezone(config('pos.timezone'))->format('d/m/Y H:i') }}</td>
                                 <td class="px-3 py-3">{{ $sale->operator->name ?? '-' }}</td>
-                                <td class="px-3 py-3">{{ $sale->payments->map(fn($p) => $p->methodLabel())->implode(' + ') }}</td>
+                                <td class="px-3 py-3">{{ $sale->payments->whereNull('sale_installment_id')->map(fn($p) => $p->displayLabel())->implode(' + ') ?: 'Fiado' }}</td>
                                 <td class="px-3 py-3 text-right font-extrabold tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td>
                                 <td class="px-3 py-3">
                                     @if($sale->isCancelled())
                                         <span class="rounded-[999px] bg-destructive/10 px-2.5 py-1 text-[11px] font-bold text-destructive">Cancelada</span>
+                                    @elseif($sale->isPartial())
+                                        <span class="rounded-[999px] bg-warning/15 px-2.5 py-1 text-[11px] font-bold text-warning-text">Parcial · resta {{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span>
                                     @else
-                                        <span class="rounded-[999px] bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success-text">Concluída</span>
+                                        <span class="rounded-[999px] bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success-text">Quitada</span>
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 text-right">

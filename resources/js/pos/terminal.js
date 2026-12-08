@@ -1,4 +1,10 @@
 import {
+    buildInstallmentSchedule,
+    defaultDueDateIso,
+    formatCreditInstallmentHint,
+    formatIsoDateBr,
+} from '../lib/installments';
+import {
     buildSalePayments,
     calculateCashChangeCents,
     calculateDiscountCents,
@@ -39,6 +45,10 @@ export function createPosTerminal(config) {
         tenderOpen: false,
         payRows: [],
         cashPad: { int: '', frac: '', inFrac: false, fresh: false },
+        allowPartial: false,
+        receivableCount: 1,
+        receivableFirstDue: defaultDueDateIso(30),
+        receivableCustomDates: {},
         activeResult: 0,
         submitting: false,
         errorMsg: '',
@@ -113,7 +123,30 @@ export function createPosTerminal(config) {
 
         get changeCents() {
             // Troco = recebido − valor da linha de dinheiro (nunca redistribui).
+            if (this.remainingCents > 0) return 0;
             return calculateCashChangeCents(this.cashRow, this.receivedCents);
+        },
+
+        get receivablePlan() {
+            if (!this.allowPartial || this.remainingCents <= 0) return [];
+            return buildInstallmentSchedule(this.remainingCents, this.receivableCount, this.receivableFirstDue).map((item) => ({
+                ...item,
+                due_date: this.receivableCustomDates[item.number] || item.due_date,
+            }));
+        },
+
+        get canConfirmSale() {
+            if (this.submitting || this.totalCents <= 0) return false;
+            if (this.remainingCents === 0) return true;
+            return this.allowPartial;
+        },
+
+        formatCreditHint(amountCents, installments) {
+            return formatCreditInstallmentHint(amountCents, installments);
+        },
+
+        formatIsoDate(iso) {
+            return formatIsoDateBr(iso);
         },
 
         ...cartActions,

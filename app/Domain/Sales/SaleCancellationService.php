@@ -8,6 +8,7 @@ use App\Domain\Stock\StockService;
 use App\Events\SaleCancelled;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\SaleInstallment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -40,7 +41,7 @@ class SaleCancellationService
     private function lockSale(Sale $sale): Sale
     {
         /** @var Sale $locked */
-        $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with(['items', 'cashRegister'])->firstOrFail();
+        $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with(['items', 'cashRegister', 'installments'])->firstOrFail();
 
         return $locked;
     }
@@ -50,6 +51,18 @@ class SaleCancellationService
         if ($sale->isCancelled()) {
             throw new DomainException('Esta venda já está cancelada.');
         }
+
+        $hasPaidInstallment = $sale->installments
+            ->where('kind', SaleInstallment::KIND_RECEIVABLE)
+            ->where('status', SaleInstallment::STATUS_PAID)
+            ->isNotEmpty();
+
+        if ($hasPaidInstallment) {
+            throw new DomainException(
+                'Não é possível cancelar esta venda porque já houve recebimento de parcela. Para devolução ao cliente, registre uma sangria no caixa atual com justificativa e faça o ajuste de entrada no estoque.'
+            );
+        }
+
         if (! $sale->cashRegister->isOpen()) {
             throw new DomainException('Não é possível cancelar uma venda de um caixa já fechado.');
         }
@@ -59,10 +72,15 @@ class SaleCancellationService
     {
         $sale->update([
             'status' => Sale::STATUS_CANCELLED,
+            'balance_cents' => 0,
             'cancelled_at' => now(),
             'cancelled_by' => $user->id,
             'cancel_reason' => trim($reason),
         ]);
+
+        $sale->installments()
+            ->whereIn('status', [SaleInstallment::STATUS_PENDING, SaleInstallment::STATUS_SCHEDULED])
+            ->update(['status' => SaleInstallment::STATUS_CANCELLED]);
     }
 
     private function auditCancellation(Sale $sale, User $user, string $reason, ?string $ip): void

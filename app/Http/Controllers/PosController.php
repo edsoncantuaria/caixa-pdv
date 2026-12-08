@@ -29,9 +29,13 @@ class PosController extends Controller
         'items' => ['required', 'array', 'min:1'],
         'items.*.product_id' => ['required', 'integer'],
         'items.*.qty' => ['required', 'integer', 'min:1'],
-        'payments' => ['required', 'array', 'min:1'],
+        'payments' => ['present', 'array'],
         'payments.*.method' => ['required', 'string'],
         'payments.*.amount_cents' => ['required', 'integer', 'min:1'],
+        'payments.*.installments' => ['nullable', 'integer', 'min:1', 'max:12'],
+        'receivables' => ['nullable', 'array', 'max:12'],
+        'receivables.*.amount_cents' => ['required', 'integer', 'min:1'],
+        'receivables.*.due_date' => ['required', 'date'],
     ];
 
     private const SYNC_RULES = [
@@ -39,13 +43,19 @@ class PosController extends Controller
         'sales.*.client_uuid' => ['required', 'string', 'max:64'],
         'sales.*.sold_at' => ['nullable', 'date'],
         'sales.*.discount_cents' => ['nullable', 'integer', 'min:0'],
+        'sales.*.customer_name' => ['nullable', 'string', 'max:120'],
+        'sales.*.notes' => ['nullable', 'string', 'max:240'],
         'sales.*.items' => ['required', 'array', 'min:1'],
         'sales.*.items.*.product_id' => ['required', 'integer'],
         'sales.*.items.*.qty' => ['required', 'integer', 'min:1'],
         'sales.*.items.*.unit_price_cents' => ['nullable', 'integer', 'min:0'],
-        'sales.*.payments' => ['required', 'array', 'min:1'],
+        'sales.*.payments' => ['present', 'array'],
         'sales.*.payments.*.method' => ['required', 'string'],
         'sales.*.payments.*.amount_cents' => ['required', 'integer', 'min:1'],
+        'sales.*.payments.*.installments' => ['nullable', 'integer', 'min:1', 'max:12'],
+        'sales.*.receivables' => ['nullable', 'array', 'max:12'],
+        'sales.*.receivables.*.amount_cents' => ['required', 'integer', 'min:1'],
+        'sales.*.receivables.*.due_date' => ['required', 'date'],
     ];
 
     public function __construct(
@@ -144,6 +154,7 @@ class PosController extends Controller
                 clientUuid: $data['client_uuid'] ?? null,
                 syncedFromOffline: false,
                 ip: $request->ip(),
+                receivables: $data['receivables'] ?? [],
             );
 
             return response()->json(['ok' => true, 'sale' => $this->salePayload($sale)], 201);
@@ -160,7 +171,10 @@ class PosController extends Controller
         return [
             'id' => $sale->id,
             'code' => $sale->formattedCode(),
+            'status' => $sale->status,
             'total_cents' => $sale->total_cents,
+            'paid_cents' => $sale->netPaidCents(),
+            'balance_cents' => $sale->balance_cents,
             'change_cents' => $sale->change_cents,
             'receipt_url' => route('receipts.show', $sale),
             'thermal_url' => route('receipts.thermal', $sale),
@@ -196,10 +210,13 @@ class PosController extends Controller
                 items: $entry['items'],
                 payments: $entry['payments'],
                 discountCents: (int) ($entry['discount_cents'] ?? 0),
+                customerName: $entry['customer_name'] ?? null,
+                notes: $entry['notes'] ?? null,
                 clientUuid: $entry['client_uuid'],
                 syncedFromOffline: true,
                 soldAt: isset($entry['sold_at']) ? Carbon::parse($entry['sold_at']) : now(),
                 ip: $ip,
+                receivables: $entry['receivables'] ?? [],
             );
 
             return [

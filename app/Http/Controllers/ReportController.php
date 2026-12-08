@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Reports\SalesReportBuilder;
-use App\Models\Sale;
 use App\Models\SalePayment;
 use App\Models\User;
 use Dompdf\Dompdf;
@@ -58,18 +57,20 @@ class ReportController extends Controller
                 return;
             }
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Recibo', 'DataHora', 'Status', 'Operador', 'Cliente', 'Subtotal', 'Desconto', 'Total', 'Formas'], ';');
+            fputcsv($out, ['Recibo', 'DataHora', 'Status', 'Operador', 'Cliente', 'Subtotal', 'Desconto', 'Total', 'Recebido', 'Resto', 'Formas'], ';');
             foreach ($sales as $s) {
-                $methods = $s->payments->map(fn ($p) => $p->methodLabel())->implode(' + ');
+                $methods = $s->payments->map(fn ($p) => $p->displayLabel())->implode(' + ');
                 fputcsv($out, [
                     $s->formattedCode(),
                     Carbon::parse($s->sold_at)->timezone((string) config('pos.timezone'))->format('d/m/Y H:i'),
-                    $s->status === Sale::STATUS_COMPLETED ? 'Concluida' : 'Cancelada',
+                    $s->statusLabel(),
                     $s->operator->name ?? '-',
                     $s->customer_name ?? '',
                     number_format($s->subtotal_cents / 100, 2, ',', ''),
                     number_format($s->discount_cents / 100, 2, ',', ''),
                     number_format($s->total_cents / 100, 2, ',', ''),
+                    number_format($s->netPaidCents() / 100, 2, ',', ''),
+                    number_format($s->balance_cents / 100, 2, ',', ''),
                     $methods,
                 ], ';');
             }

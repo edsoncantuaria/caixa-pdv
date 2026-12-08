@@ -5,6 +5,7 @@ namespace App\Drivers\Printer;
 use App\Domain\Support\Money;
 use App\Drivers\Contracts\PrinterDriver;
 use App\Models\Sale;
+use App\Models\SaleInstallment;
 use Illuminate\Support\Carbon;
 
 class EscPosDriver implements PrinterDriver
@@ -16,7 +17,7 @@ class EscPosDriver implements PrinterDriver
 
     public function formatReceipt(Sale $sale, int $widthMm = 80): array
     {
-        $sale->loadMissing(['store', 'items', 'payments', 'operator']);
+        $sale->loadMissing(['store', 'items', 'payments', 'installments', 'operator']);
         $cols = $widthMm <= 58 ? 32 : 48;
         $sep = str_repeat('-', $cols);
 
@@ -105,7 +106,15 @@ class EscPosDriver implements PrinterDriver
     private function paymentLines(Sale $sale, int $cols, string $sep): array
     {
         $lines = [];
-        foreach ($sale->payments as $payment) {
+        // Baixas posteriores aparecem na lista de parcelas, não como pagamento da venda.
+        foreach ($sale->payments->whereNull('sale_installment_id') as $payment) {
+            if ($payment->installments > 1) {
+                // O rótulo parcelado é longo: ocupa linhas próprias para caber em 58 mm.
+                $lines[] = wordwrap($payment->displayLabel(), $cols);
+                $lines[] = $this->lr('', Money::format($payment->amount_cents), $cols);
+
+                continue;
+            }
             $lines[] = $this->lr($payment->methodLabel(), Money::format($payment->amount_cents), $cols);
         }
 
@@ -113,6 +122,32 @@ class EscPosDriver implements PrinterDriver
             $lines[] = $this->lr('TROCO', Money::format($sale->change_cents), $cols);
         }
 
+        $lines[] = $sep;
+
+        return [...$lines, ...$this->receivableLines($sale, $cols, $sep)];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function receivableLines(Sale $sale, int $cols, string $sep): array
+    {
+        $receivables = $sale->installments->where('kind', SaleInstallment::KIND_RECEIVABLE);
+        if ($receivables->isEmpty()) {
+            return [];
+        }
+
+        $lines = [
+            $this->lr('TOTAL PAGO', Money::format($sale->netPaidCents()), $cols),
+            $this->lr('RESTO A PAGAR', Money::format($sale->balance_cents), $cols),
+            'PARCELAS A RECEBER',
+        ];
+        foreach ($receivables as $installment) {
+            $due = Carbon::parse($installment->due_date)->format('d/m/Y');
+            $lines[] = $this->lr("{$installment->label()} {$due}", Money::format($installment->amount_cents), $cols);
+            $lines[] = '  '.mb_strtoupper($installment->statusLabel());
+        }
+        $lines[] = 'SITUACAO: '.mb_strtoupper($sale->statusLabel());
         $lines[] = $sep;
 
         return $lines;

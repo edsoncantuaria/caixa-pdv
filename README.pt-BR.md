@@ -27,8 +27,8 @@
 > O P.O.S. gera **comprovante interno de venda — não é documento fiscal** (não emite NFC-e/SAT/NF-e). O Pix é BR Code estático (sem confirmação automática). Rode localmente/self-hosted com seus próprios dados; a loja de exemplo usa dados fictícios.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Fluxo real do P.O.S.: login, venda rápida, pagamento misto e recibo" width="760">
-  <p><sub>Fluxo real: login → venda rápida → pagamento misto → recibo.</sub></p>
+  <img src="./docs/assets/preview.gif" alt="Fluxo real do P.O.S.: venda, resto a receber, recibo parcial e baixa" width="760">
+  <p><sub>Telas reais: venda → entrada + resto → recibo parcial → A receber.</sub></p>
 </div>
 
 ## Links rápidos
@@ -92,6 +92,14 @@ Credencial de demonstração (apenas local/seed, nunca exibida na tela): `dono@e
 - **Relatórios e dados:** faturamento, formas de pagamento, mais vendidos, ticket médio, diferenças de caixa, estoque baixo, acompanhamento opcional do limite anual MEI, exportação CSV/PDF/JSON, backup SQLite (`VACUUM INTO`) e exclusão permanente da conta.
 - **Integração:** API `/api/v1`, OpenAPI 3.1 (`/api/docs`), tokens por escopo, webhooks HMAC-SHA256 com idempotência/log, drivers desacoplados (impressora, pagamento, notificação, fiscal, ERP).
 
+## Pagamento, A receber e fechamento
+
+- **Crédito parcelado:** 1x a 12x. Os centavos que sobram da divisão vão para a 1ª parcela. O recibo mostra "Crédito 3x de R$ X". O caixa registra o valor cheio no crédito.
+- **Entrada + resto e fiado:** o resto vira de 1 a 12 parcelas a receber (1º vencimento padrão em 30 dias, editável). Nome do cliente é obrigatório e não há troco.
+- **A receber (`/a-receber`):** parcelas vencidas, a vencer e pagas; baixa por parcela com a forma de recebimento e comprovante (tela, térmico, PDF). Zerado o saldo, a venda passa a quitada.
+- **Caixa e relatórios:** o turno conta só o dinheiro que entrou. A baixa entra no turno em que foi recebida, não no da venda. Relatórios separam vendido, recebido e a receber.
+- **Cancelamento:** venda parcial sem baixa pode ser cancelada com o caixa dela aberto (estorna estoque e cancela parcelas). Com qualquer parcela já baixada, o cancelamento é **bloqueado**, para não corromper o caixa: a devolução é feita por sangria justificada e entrada no estoque. Limite atual: as parcelas ainda pendentes dessa venda continuam em A receber.
+
 ## O que valida
 
 Cada item abaixo é validado no servidor (autoridade) e coberto por teste automatizado.
@@ -102,7 +110,10 @@ Cada item abaixo é validado no servidor (autoridade) e coberto por teste automa
 | Preço/valor monetário | Parseia `R$ 1.234,56`/`12,34` para centavos inteiros; rejeita vazio/negativo/formato inválido | `tests/Unit/DomainSupportTest.php` |
 | Estoque na venda | Bloqueio atômico (`lockForUpdate`); impede vender acima do disponível; baixa idempotente | `tests/Feature/CashAndSalesTest.php` |
 | Estoque insuficiente (concorrência) | Duas vendas simultâneas não negativam o estoque | `tests/Feature/CashAndSalesTest.php` |
-| Pagamento | Método precisa ser aceito; valor > 0; total pago cobre o total da venda (troco calculado no servidor) | `tests/Feature/CashAndSalesTest.php` |
+| Pagamento | Método precisa ser aceito; valor > 0; sem resto a receber, o total pago cobre a venda; troco só sobre dinheiro | `tests/Feature/CashAndSalesTest.php` |
+| Parcelamento no crédito | 1x a 12x, só no crédito; resto de centavos na 1ª parcela | `tests/Unit/InstallmentPlanTest.php`, `tests/Feature/InstallmentsAndReceivablesTest.php` |
+| Resto a receber | Exige nome do cliente; cada parcela > 0; soma igual ao saldo; sem troco; vale também na sincronização offline | `tests/Feature/InstallmentsAndReceivablesTest.php` |
+| Baixa de parcela | Exige caixa aberto; parcela paga ou cancelada é recusada | `tests/Feature/InstallmentsAndReceivablesTest.php` |
 | Sangria x saldo em caixa | Sangria acima do saldo disponível em dinheiro é rejeitada | `tests/Feature/CashAndSalesTest.php` |
 | Fechamento de caixa | Contagem por forma; diferença = contado − esperado; justificativa obrigatória quando há diferença | `tests/Feature/CashAndSalesTest.php` |
 | Idempotência de venda offline | `client_uuid` repetido não duplica venda | `tests/Feature/CashAndSalesTest.php` |
@@ -175,7 +186,7 @@ Gate completo (tokens/copy + build + PHP + E2E):
 npm run check
 ```
 
-Saída real medida (`composer check` / PHPUnit): `58 tests, 318 assertions` passando.
+Saída real medida (`composer check` / PHPUnit): `69 tests, 392 assertions` passando.
 
 ## Decisões
 
@@ -220,6 +231,8 @@ Decisões registradas: [docs/decisions.md](./docs/decisions.md) e [docs/decisoes
 - [x] Caixa (abertura, sangria/suprimento, fechamento com diferença)
 - [x] Venda rápida com pagamento misto e recibo
 - [x] Estoque + importação/exportação CSV
+- [x] Crédito parcelado, venda parcial/fiado e A receber
+- [ ] Baixa como perda ou estorno das parcelas restantes de venda com recebimento
 - [x] Entrada de mercadoria por XML de NF-e
 - [x] API v1 + webhooks HMAC
 - [x] Landing pt-BR/en

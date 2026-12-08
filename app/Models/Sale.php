@@ -13,6 +13,8 @@ class Sale extends Model
 
     public const STATUS_COMPLETED = 'completed';
 
+    public const STATUS_PARTIAL = 'partial';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
@@ -27,6 +29,7 @@ class Sale extends Model
         'discount_cents',
         'total_cents',
         'paid_cents',
+        'balance_cents',
         'change_cents',
         'customer_name',
         'notes',
@@ -47,6 +50,7 @@ class Sale extends Model
             'discount_cents' => 'integer',
             'total_cents' => 'integer',
             'paid_cents' => 'integer',
+            'balance_cents' => 'integer',
             'change_cents' => 'integer',
             'reprint_count' => 'integer',
             'synced_from_offline' => 'boolean',
@@ -92,6 +96,20 @@ class Sale extends Model
         return $this->hasMany(SalePayment::class);
     }
 
+    /** @return HasMany<SaleInstallment, $this> */
+    public function installments(): HasMany
+    {
+        return $this->hasMany(SaleInstallment::class)->orderBy('number');
+    }
+
+    /** @return HasMany<SaleInstallment, $this> */
+    public function receivables(): HasMany
+    {
+        return $this->hasMany(SaleInstallment::class)
+            ->where('kind', SaleInstallment::KIND_RECEIVABLE)
+            ->orderBy('number');
+    }
+
     public function formattedCode(): string
     {
         return 'R-'.str_pad((string) $this->receipt_number, 6, '0', STR_PAD_LEFT);
@@ -100,5 +118,29 @@ class Sale extends Model
     public function isCancelled(): bool
     {
         return $this->status === self::STATUS_CANCELLED;
+    }
+
+    public function isPartial(): bool
+    {
+        return $this->status === self::STATUS_PARTIAL;
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === self::STATUS_COMPLETED;
+    }
+
+    public function netPaidCents(): int
+    {
+        return max(0, $this->paid_cents - $this->change_cents);
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_CANCELLED => 'Cancelada',
+            self::STATUS_PARTIAL => 'Parcial',
+            default => 'Quitada',
+        };
     }
 }

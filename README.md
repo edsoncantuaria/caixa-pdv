@@ -25,7 +25,7 @@
 > Internal sale receipt only — **not a fiscal/tax document** (no NFC-e/SAT/NF-e). Pix is a static BR Code (no automatic confirmation). Demo data is fictional.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Real P.O.S. flow: login, fast sale, mixed payment and receipt" width="760">
+  <img src="./docs/assets/preview.gif" alt="Real P.O.S. flow: sale, down payment with balance, partial receipt and receivables" width="760">
 </div>
 
 ## What it is
@@ -37,6 +37,13 @@ A self-hosted Point of Sale built with **Laravel 13**, PHP 8.3+, Blade + Alpine.
 - Not a fiscal issuer (NFC-e/SAT/NF-e). NF-e XML import is read-only stock-in (no SEFAZ query, no signature validation).
 - Not an automatic Pix confirmer (static EMV BR Code; PSP driver needed for auto-confirmation).
 - Not an ERP/accounting suite.
+
+## Payments and receivables
+
+- Credit card in 1x-12x installments (leftover cents go to the first one).
+- Down payment + balance, or full store credit, as 1-12 receivables. A customer name is required.
+- `/a-receber` settles one installment at a time, with its own receipt. The cash shift only counts money actually received, in the shift it arrived.
+- A sale with any settled installment cannot be cancelled (refund via cash withdrawal and stock entry). Its remaining installments stay open.
 
 ## Quickstart
 
@@ -66,6 +73,7 @@ Demo credential (local/seed only, never shown in the UI): `dono@exemplo.test` / 
 | NF-e import preview links by EAN, SKU and name; apply creates stock, updates cost and records history; the same key cannot be imported twice; zero quantity is ignored; no cross-store access | `tests/Feature/NfeImportTest.php` |
 | CNPJ and CPF check digits | `tests/Unit/CnpjTest.php` |
 | Cash register lifecycle: mixed payment, cancellation, closing with difference, idempotent sale, low stock, immutable close | `tests/Feature/CashAndSalesTest.php` |
+| Credit installments 1x-12x; balance requires a customer name and matches the schedule; settlement goes to the current shift; cancellation rules; offline sync; ESC/POS balance | `tests/Unit/InstallmentPlanTest.php`, `tests/Feature/InstallmentsAndReceivablesTest.php` |
 | Cash close counting: unset method uses the expected value, counted values create a difference, negative counts are rejected | `tests/Unit/CashCloseCounterTest.php` |
 | Pix BR Code CRC16 against the standard vector; BRL money in cents; six-digit TOTP; ESC/POS drawer kick | `tests/Unit/DomainSupportTest.php` |
 | API v1: scopes, idempotent sale, signed webhook delivery, health and OpenAPI | `tests/Feature/ApiAndWebhookTest.php` |
@@ -78,7 +86,7 @@ composer check          # Pint + PHPStan (Larastan lvl 5) + PHPUnit (SQLite :mem
 npm run test:e2e        # Playwright (port 18011, isolated database/e2e.sqlite)
 ```
 
-Measured result: `58 tests, 318 assertions` passing (`composer check`).
+Measured result: `69 tests, 392 assertions` passing (`composer check`).
 
 ## Documentation
 

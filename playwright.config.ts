@@ -8,6 +8,7 @@ export default defineConfig({
     testDir: './e2e',
     timeout: 45_000,
     retries: 0,
+    workers: 1, // banco E2E único: specs em série
     use: {
         baseURL: 'http://127.0.0.1:18011',
         ...browser,

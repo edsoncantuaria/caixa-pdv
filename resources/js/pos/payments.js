@@ -1,3 +1,4 @@
+import { defaultDueDateIso } from '../lib/installments';
 import {
     applyPadKey,
     buildSalePayments,
@@ -36,6 +37,10 @@ export const paymentActions = {
         this.pixModal = null;
         this.payRows = [];
         this.cashPad = createKeypadPad();
+        this.allowPartial = false;
+        this.receivableCount = 1;
+        this.receivableFirstDue = defaultDueDateIso(30);
+        this.receivableCustomDates = {};
         this.tenderOpen = true;
         this.$nextTick(() => {
             window.measureFixedBars?.();
@@ -54,11 +59,54 @@ export const paymentActions = {
         if (falta <= 0) return;
         if (this.payRows.some((row) => row.method === method)) return;
 
-        this.payRows.push({ method, label: this.methodLabel(method), amount_cents: falta });
+        const row = { method, label: this.methodLabel(method), amount_cents: falta };
+        if (method === 'credit') {
+            row.installments = 1;
+        }
+        this.payRows.push(row);
         if (method === 'cash') {
             // Sugestão substituível: nasce com o que falta e o primeiro dígito substitui.
             this.cashPad = centsToPad(falta, true);
         }
+        if (this.remainingCents === 0) {
+            this.allowPartial = false;
+        }
+    },
+
+    updateRowInstallments(index, raw) {
+        const row = this.payRows[index];
+        if (!row || row.method !== 'credit') return;
+        const parsed = Math.min(12, Math.max(1, parseInt(raw, 10) || 1));
+        row.installments = parsed;
+    },
+
+    togglePartialMode() {
+        this.errorMsg = '';
+        this.allowPartial = !this.allowPartial;
+        if (this.allowPartial) {
+            this.receivableCustomDates = {};
+            if (!this.receivableFirstDue) {
+                this.receivableFirstDue = defaultDueDateIso(30);
+            }
+            this.$nextTick(() => {
+                this.$refs.payCustomerInput?.focus({ preventScroll: true });
+            });
+        }
+    },
+
+    setReceivableCount(raw) {
+        this.receivableCount = Math.min(12, Math.max(1, parseInt(raw, 10) || 1));
+        this.receivableCustomDates = {};
+    },
+
+    setReceivableFirstDue(iso) {
+        this.receivableFirstDue = iso || defaultDueDateIso(30);
+        this.receivableCustomDates = {};
+    },
+
+    setReceivableItemDue(number, iso) {
+        if (!iso) return;
+        this.receivableCustomDates = { ...this.receivableCustomDates, [number]: iso };
     },
 
     isLaunched(method) {
@@ -140,10 +188,13 @@ export const paymentActions = {
 
     resolveFinalPayments() {
         if (this.payRows.length === 0) {
+            if (this.allowPartial) {
+                return [];
+            }
             return [{ method: 'cash', amount_cents: this.totalCents }];
         }
 
         // A linha de dinheiro registra o que foi recebido; o troco sai daí.
-        return buildSalePayments(this.payRows, this.receivedCents);
+        return buildSalePayments(this.payRows, this.receivedCents).filter((p) => p.amount_cents > 0);
     },
 };

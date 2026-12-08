@@ -69,6 +69,10 @@
                 Caixa
                 @if(request()->routeIs('cash.*'))<span class="absolute inset-x-3.5 bottom-[-1px] h-[3px] rounded-t-[3px] bg-primary"></span>@endif
             </a>
+            <a href="{{ route('receivables.index') }}" class="relative flex items-center px-4 text-sm font-bold transition-colors {{ request()->routeIs('receivables.*') ? 'text-primary-text' : 'text-muted-foreground hover:text-foreground' }}">
+                A receber
+                @if(request()->routeIs('receivables.*'))<span class="absolute inset-x-3.5 bottom-[-1px] h-[3px] rounded-t-[3px] bg-primary"></span>@endif
+            </a>
             <a href="{{ route('products.index') }}" class="relative flex items-center px-4 text-sm font-bold transition-colors {{ request()->routeIs('products.*') ? 'text-primary-text' : 'text-muted-foreground hover:text-foreground' }}">
                 Estoque
                 @if(request()->routeIs('products.*'))<span class="absolute inset-x-3.5 bottom-[-1px] h-[3px] rounded-t-[3px] bg-primary"></span>@endif
@@ -132,6 +136,10 @@
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
         Caixa
     </a>
+    <a href="{{ route('receivables.index') }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] text-[10.5px] font-bold {{ request()->routeIs('receivables.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>
+        A receber
+    </a>
     <a href="{{ route('products.index') }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] text-[10.5px] font-bold {{ request()->routeIs('products.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
         Estoque
@@ -139,10 +147,6 @@
     <a href="{{ route('sales.index') }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] text-[10.5px] font-bold {{ request()->routeIs('sales.*', 'receipts.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v18l-3.5-2-3.5 2-3.5-2L5 21V3a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>
         Recibos
-    </a>
-    <a href="{{ route('settings.index') }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] text-[10.5px] font-bold {{ request()->routeIs('settings.*', 'reports.*', 'integrations.*') ? 'text-primary-text' : 'text-muted-foreground' }}">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
-        Mais
     </a>
 </nav>
 
