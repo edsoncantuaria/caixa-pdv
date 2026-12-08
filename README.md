@@ -43,7 +43,8 @@ A self-hosted Point of Sale built with **Laravel 13**, PHP 8.3+, Blade + Alpine.
 - Credit card in 1x-12x installments (leftover cents go to the first one).
 - Down payment + balance, or full store credit, as 1-12 receivables. A customer name is required.
 - `/a-receber` settles one installment at a time, with its own receipt. The cash shift only counts money actually received, in the shift it arrived.
-- A sale with any settled installment cannot be cancelled (refund via cash withdrawal and stock entry). A manager or owner can then write off the remaining balance (reason required, audited). The sale stays in history and reports.
+- A sale with any settled installment cannot be cancelled (refund via cash withdrawal and stock entry).
+- A manager or owner can write off the balance of a partial sale that can no longer be cancelled (an installment was settled, or its cash shift is closed, including full store credit). A reason is required and audited; the sale stays in history and reports.
 
 ## Quickstart
 
@@ -86,7 +87,7 @@ composer check          # Pint + PHPStan (Larastan lvl 5) + PHPUnit (SQLite :mem
 npm run test:e2e        # Playwright (port 18011, isolated database/e2e.sqlite)
 ```
 
-Measured result: `71 tests, 433 assertions` passing (`composer check`).
+Measured result: `72 tests, 447 assertions` passing (`composer check`).
 
 ## Documentation
 

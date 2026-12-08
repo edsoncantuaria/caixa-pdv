@@ -146,11 +146,12 @@ class Sale extends Model
         return $this->status === self::STATUS_WRITTEN_OFF;
     }
 
+    /** Perda é a saída para saldo de venda que já não pode ser cancelada. */
     public function canBeWrittenOff(): bool
     {
         return $this->isPartial()
-            && $this->receivables->contains('status', SaleInstallment::STATUS_PAID)
-            && $this->receivables->contains('status', SaleInstallment::STATUS_PENDING);
+            && $this->receivables->contains('status', SaleInstallment::STATUS_PENDING)
+            && ($this->receivables->contains('status', SaleInstallment::STATUS_PAID) || ! $this->cashRegister->isOpen());
     }
 
     /** @return BelongsTo<User, $this> */

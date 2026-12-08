@@ -40,7 +40,7 @@ class ReceivableController extends Controller
             ->where('store_id', $store->id)
             ->where('kind', SaleInstallment::KIND_RECEIVABLE)
             ->where('status', '!=', SaleInstallment::STATUS_CANCELLED)
-            ->with(['sale.receivables', 'paidBy']);
+            ->with(['sale.receivables', 'sale.cashRegister', 'paidBy']);
 
         if ($search !== '') {
             $digits = preg_replace('/\D/', '', $search);

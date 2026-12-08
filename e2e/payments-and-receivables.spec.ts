@@ -205,5 +205,21 @@ test('ciclo completo: à vista, crédito 3x, parcial sem cliente, entrada+2x, fi
     await expect(page.getByTestId('cash-partial-sales')).toContainText('Parcial');
     await expect(page.getByTestId('close-diff')).toContainText('0,00');
 
+    // 10. Fiado sem nenhum recebimento: com o caixa da venda fechado, a saída é a perda
+    await page.goto('/a-receber');
+    const fiadoRow = page.locator('[data-testid^="receivable-row-"]', { hasText: 'Eduardo Ramos' });
+    await expect(fiadoRow.getByRole('button', { name: 'Perda' })).toHaveCount(0);
+    await page.goto('/caixa');
+    await page.getByTestId('close-register').click();
+    await page.getByTestId('close-sheet-confirm').click();
+    await expect(page.getByTestId('close-register')).toHaveCount(0);
+
+    await page.goto('/a-receber');
+    await fiadoRow.getByRole('button', { name: 'Perda' }).click();
+    await lossDialog.getByLabel('Motivo obrigatório').fill('Fiado sem retorno');
+    await lossDialog.getByTestId('confirm-write-off').click();
+    await expect(page).toHaveURL(/status=lost/);
+    await expect(page.getByTestId('receivables-list')).toContainText('Fiado sem retorno');
+
     expect(consoleErrors, `Erros de console: ${consoleErrors.join('; ')}`).toEqual([]);
 });

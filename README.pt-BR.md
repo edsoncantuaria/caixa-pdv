@@ -99,7 +99,7 @@ Credencial de demonstração (apenas local/seed, nunca exibida na tela): `dono@e
 - **A receber (`/a-receber`):** parcelas vencidas, a vencer e pagas; baixa por parcela com a forma de recebimento e comprovante (tela, térmico, PDF). Zerado o saldo, a venda passa a quitada.
 - **Caixa e relatórios:** o turno conta só o dinheiro que entrou. A baixa entra no turno em que foi recebida, não no da venda. Relatórios separam vendido, recebido e a receber.
 - **Cancelamento:** venda parcial sem baixa pode ser cancelada com o caixa dela aberto (estorna estoque e cancela parcelas). Com qualquer parcela já baixada, o cancelamento é **bloqueado**, para não corromper o caixa: a devolução é feita por sangria justificada e entrada no estoque. O saldo que não será recebido sai por baixa como perda.
-- **Baixa como perda:** em A receber, gerente ou dono encerra todo o saldo pendente de uma venda parcial que já teve parcela baixada, com motivo obrigatório e registro na auditoria. A venda fica "Encerrada por perda": continua no histórico e no vendido do período, e o relatório mostra o total perdido. Não movimenta o caixa e não pode ser desfeita. O motivo não aparece no recibo do cliente.
+- **Baixa como perda:** em A receber, gerente ou dono encerra todo o saldo pendente de uma venda parcial que não pode mais ser cancelada (já teve parcela baixada, ou o caixa da venda fechou, inclusive fiado), com motivo obrigatório e registro na auditoria. A venda fica "Encerrada por perda": continua no histórico e no vendido do período, e o relatório mostra o total perdido. Não movimenta o caixa e não pode ser desfeita. O motivo não aparece no recibo do cliente.
 
 ## O que valida
 
@@ -115,7 +115,7 @@ Cada item abaixo é validado no servidor (autoridade) e coberto por teste automa
 | Parcelamento no crédito | 1x a 12x, só no crédito; resto de centavos na 1ª parcela | `tests/Unit/InstallmentPlanTest.php`, `tests/Feature/InstallmentsAndReceivablesTest.php` |
 | Resto a receber | Exige nome do cliente; cada parcela > 0; soma igual ao saldo; sem troco; vale também na sincronização offline | `tests/Feature/InstallmentsAndReceivablesTest.php` |
 | Baixa de parcela | Exige caixa aberto; parcela paga ou cancelada é recusada | `tests/Feature/InstallmentsAndReceivablesTest.php` |
-| Baixa como perda | Só venda parcial com parcela já baixada; motivo obrigatório; gerente ou dono; depois não aceita baixa nem cancelamento | `tests/Feature/InstallmentsAndReceivablesTest.php` |
+| Baixa como perda | Só venda parcial que não pode mais ser cancelada (parcela baixada ou caixa da venda fechado); motivo obrigatório; gerente ou dono; depois não aceita baixa nem cancelamento | `tests/Feature/InstallmentsAndReceivablesTest.php` |
 | Sangria x saldo em caixa | Sangria acima do saldo disponível em dinheiro é rejeitada | `tests/Feature/CashAndSalesTest.php` |
 | Fechamento de caixa | Contagem por forma; diferença = contado − esperado; justificativa obrigatória quando há diferença | `tests/Feature/CashAndSalesTest.php` |
 | Idempotência de venda offline | `client_uuid` repetido não duplica venda | `tests/Feature/CashAndSalesTest.php` |
@@ -188,7 +188,7 @@ Gate completo (tokens/copy + build + PHP + E2E):
 npm run check
 ```
 
-Saída real medida (`composer check` / PHPUnit): `71 tests, 433 assertions` passando.
+Saída real medida (`composer check` / PHPUnit): `72 tests, 447 assertions` passando.
 
 ## Decisões
 
@@ -234,8 +234,7 @@ Decisões registradas: [docs/decisions.md](./docs/decisions.md) e [docs/decisoes
 - [x] Venda rápida com pagamento misto e recibo
 - [x] Estoque + importação/exportação CSV
 - [x] Crédito parcelado, venda parcial/fiado e A receber
-- [x] Baixa como perda do saldo de venda com recebimento
-- [ ] Baixa como perda de venda sem nenhuma parcela recebida e com o caixa já fechado
+- [x] Baixa como perda do saldo de venda que não pode mais ser cancelada
 - [x] Entrada de mercadoria por XML de NF-e
 - [x] API v1 + webhooks HMAC
 - [x] Landing pt-BR/en

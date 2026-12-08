@@ -37,4 +37,4 @@
 ## ADR-08: Baixa como perda
 - **Decisão:** a perda vale para todo o saldo pendente da venda, que passa a `written_off`. O valor, o autor, a data e o motivo ficam na venda e na auditoria. Não há movimento de caixa.
 - **Motivo:** nada saiu nem entrou na gaveta; apagar ou cancelar a venda distorceria o histórico e o estoque.
-- **Limite conhecido:** venda sem nenhuma parcela recebida e com o caixa original fechado não pode ser cancelada nem baixada como perda.
+- **Quando vale:** só quando o cancelamento já não é possível (parcela baixada ou caixa da venda fechado), para que toda venda com saldo tenha exatamente uma saída além do recebimento.

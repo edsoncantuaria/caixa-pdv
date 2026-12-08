@@ -14,7 +14,8 @@ class SaleWriteOffService
     public function __construct(private readonly AuditService $audit) {}
 
     /**
-     * Encerra como perda o saldo de uma venda que já teve parcela baixada.
+     * Encerra como perda o saldo de uma venda parcial que já não pode ser cancelada
+     * (houve parcela baixada ou o caixa da venda fechou).
      * Não movimenta caixa: o que foi recebido continua onde está.
      */
     public function writeOff(Sale $sale, User $user, string $reason, ?string $ip = null): Sale
@@ -26,10 +27,10 @@ class SaleWriteOffService
 
         return DB::transaction(function () use ($sale, $user, $reason, $ip): Sale {
             /** @var Sale $locked */
-            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with('receivables')->firstOrFail();
+            $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->with(['receivables', 'cashRegister'])->firstOrFail();
 
             if (! $locked->canBeWrittenOff()) {
-                throw new DomainException('Só uma venda parcial com parcela já baixada pode ser encerrada por perda.');
+                throw new DomainException('Só vai para perda uma venda parcial que não pode mais ser cancelada (parcela já baixada ou caixa da venda fechado).');
             }
 
             $pending = $locked->receivables->where('status', SaleInstallment::STATUS_PENDING);

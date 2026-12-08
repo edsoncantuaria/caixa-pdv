@@ -444,4 +444,46 @@ class InstallmentsAndReceivablesTest extends TestCase
         $this->assertThrows(fn () => app(SaleService::class)->cancel($sale, $owner, 'Teste'), DomainException::class);
         $this->assertThrows(fn () => $writeOffs->writeOff($sale, $owner, 'De novo'), DomainException::class);
     }
+
+    public function test_write_off_is_allowed_without_any_settlement_once_the_sale_register_closes(): void
+    {
+        [$store, $owner, $product] = $this->seedStoreAndProduct(5000);
+        $sales = app(SaleService::class);
+        $cash = app(CashRegisterService::class);
+        $due = now()->addDays(30)->toDateString();
+        $sell = fn (array $payments, int $balance): Sale => $sales->create(
+            store: $store,
+            operator: $owner,
+            items: [['product_id' => $product->id, 'qty' => 1]],
+            payments: $payments,
+            customerName: 'Ana Souza',
+            receivables: [['amount_cents' => $balance, 'due_date' => $due]],
+        );
+        $fiado = $sell([], 5000);
+        $downPayment = $sell([['method' => SalePayment::METHOD_PIX, 'amount_cents' => 2000]], 3000);
+        $writeOffs = app(SaleWriteOffService::class);
+
+        // Caixa da venda ainda aberto: o caminho é cancelar.
+        $this->assertThrows(fn () => $writeOffs->writeOff($fiado, $owner, 'Sumiu'), DomainException::class);
+
+        $register = $cash->activeForStore($store);
+        $cash->close($register, $owner, $cash->summarize($register)['expected_by_method']);
+        $this->assertThrows(fn () => $sales->cancel($fiado, $owner, 'Sumiu'), DomainException::class);
+
+        $this->actingAs($owner)->get(route('receivables.index'))->assertSee('write-off-btn-', false);
+        foreach ([$fiado, $downPayment] as $sale) {
+            $this->post(route('receivables.write-off', $sale), ['write_off_reason' => 'Não localizado'])
+                ->assertRedirect(route('receivables.index', ['status' => 'lost']));
+        }
+
+        $this->assertSame(Sale::STATUS_WRITTEN_OFF, $fiado->fresh()->status);
+        $this->assertSame(5000, $fiado->fresh()->written_off_cents);
+        $this->assertSame(3000, $downPayment->fresh()->written_off_cents);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'sale.written_off', 'subject_id' => $fiado->id]);
+
+        $report = app(SalesReportBuilder::class)->build($store, now()->startOfDay(), now()->endOfDay());
+        $this->assertSame(10000, $report['revenue_cents']);
+        $this->assertSame(2000, $report['received_cents']);
+        $this->assertSame(8000, $report['written_off_cents']);
+    }
 }
