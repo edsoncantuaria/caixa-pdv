@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Estoque · Point Of Sale')
+@section('title', 'Estoque · Bipra')
 
 @section('content')
 @php use App\Domain\Support\Money; @endphp

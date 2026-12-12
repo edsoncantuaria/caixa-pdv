@@ -6,7 +6,7 @@
     <aside class="relative hidden overflow-hidden bg-rail text-rail-foreground lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-10" aria-hidden="true">
         <a href="{{ route('landing') }}" class="flex items-center gap-2.5" tabindex="-1">
             <img src="/brand/mark-light.svg" alt="" class="h-9 w-9">
-            <span class="text-lg font-bold tracking-tight">Point Of Sale</span>
+            <span class="text-lg font-bold tracking-tight">Bipra</span>
         </a>
 
         <div class="mx-auto w-full max-w-[340px]">
@@ -21,7 +21,7 @@
             <a href="{{ route('landing') }}" class="mb-10 flex items-center gap-2.5 lg:hidden">
                 <img src="/brand/mark-light.svg" alt="" class="h-9 w-9 dark:hidden">
                 <img src="/brand/mark-dark.svg" alt="" class="hidden h-9 w-9 dark:block">
-                <span class="text-lg font-bold tracking-tight">Point Of Sale</span>
+                <span class="text-lg font-bold tracking-tight">Bipra</span>
             </a>
 
             @yield('form')

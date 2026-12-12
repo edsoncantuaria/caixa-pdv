@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Integrações e API · Point Of Sale')
+@section('title', 'Integrações e API · Bipra')
 
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl font-bold tracking-tight">Integrações, API v1 e Webhooks</h1>
-            <p class="text-xs text-muted-foreground">Conecte o Point Of Sale ao seu ERP (Bling, Tiny), loja virtual ou automação com tokens por escopo e webhooks assinados.</p>
+            <p class="text-xs text-muted-foreground">Conecte o Bipra ao seu ERP (Bling, Tiny), loja virtual ou automação com tokens por escopo e webhooks assinados.</p>
         </div>
         <div class="flex gap-2">
             <a href="{{ route('api.v1.openapi') }}" target="_blank" class="inline-flex h-11 items-center rounded-[8px] border border-input bg-card px-4 text-sm font-semibold hover:bg-muted">OpenAPI JSON</a>

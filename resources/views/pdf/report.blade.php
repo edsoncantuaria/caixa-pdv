@@ -46,6 +46,6 @@
         </tbody>
     </table>
 
-    <div class="note">Relatório gerencial interno gerado pelo Point Of Sale (P.O.S.). Para obrigações fiscais e DASN-SIMEI, confira com seu contador.</div>
+    <div class="note">Relatório gerencial interno gerado pelo Bipra. Para obrigações fiscais e DASN-SIMEI, confira com seu contador.</div>
 </body>
 </html>

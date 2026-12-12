@@ -50,7 +50,7 @@ class DomainSupportTest extends TestCase
         $this->assertSame(6, strlen($code));
         $this->assertTrue(Totp::verify($secret, $code, 1, $ts));
         $this->assertFalse(Totp::verify($secret, '000000', 0, $ts));
-        $this->assertStringContainsString('otpauth://totp/', Totp::provisioningUri('Point Of Sale', 'dono@exemplo.test', $secret));
+        $this->assertStringContainsString('otpauth://totp/', Totp::provisioningUri('Bipra', 'dono@exemplo.test', $secret));
     }
 
     public function test_escpos_drawer_kick_and_extension_drivers(): void

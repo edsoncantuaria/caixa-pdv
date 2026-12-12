@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Recibo '.$sale->formattedCode().' · Point Of Sale')
+@section('title', 'Recibo '.$sale->formattedCode().' · Bipra')
 
 @section('content')
 <div
@@ -110,10 +110,14 @@
                                             <td class="py-1.5 text-right font-bold tabular-nums" x-text="fmt(inst.amount_cents)"></td>
                                             <td class="py-1.5 pl-2 text-right font-sans text-[11px] font-bold">
                                                 <template x-if="inst.is_paid && inst.receipt_url">
-                                                    <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" /><span x-text="'Paga · ' + (inst.paid_method_label || '')"></span></span>
+                                                    <span class="key-badge key-paid"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span x-text="'Paga · ' + (inst.paid_method_label || '')"></span></span>
                                                 </template>
                                                 <template x-if="!inst.is_paid">
-                                                    <span class="key-badge" :class="inst.is_overdue ? 'key-error' : 'key-pending'"><x-icon :name="inst.is_overdue ? 'x' : 'clock'" class="h-3.5 w-3.5" /><span x-text="inst.status_label"></span></span>
+                                                    <span class="key-badge" :class="inst.is_overdue ? 'key-error' : 'key-pending'">
+                                                        <svg x-show="inst.is_overdue" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                        <svg x-show="!inst.is_overdue" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                                        <span x-text="inst.status_label"></span>
+                                                    </span>
                                                 </template>
                                             </td>
                                         </tr>

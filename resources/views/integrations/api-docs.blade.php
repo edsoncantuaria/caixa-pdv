@@ -1,14 +1,14 @@
 @extends('layouts.guest')
 
-@section('title', 'API v1 e OpenAPI · Point Of Sale')
+@section('title', 'API v1 e OpenAPI · Bipra')
 
 @section('content')
 <main class="mx-auto max-w-4xl px-4 py-10 space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('landing') }}" class="flex items-center gap-3">
-            <img src="/brand/mark-light.svg" alt="P.O.S." class="h-9 w-9 dark:hidden">
-            <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-9 w-9 dark:block">
-            <span class="text-lg font-bold tracking-tight">Point Of Sale · API v1</span>
+            <img src="/brand/mark-light.svg" alt="Bipra" class="h-9 w-9 dark:hidden">
+            <img src="/brand/mark-dark.svg" alt="Bipra" class="hidden h-9 w-9 dark:block">
+            <span class="text-lg font-bold tracking-tight">Bipra · API v1</span>
         </a>
         <div class="flex gap-2">
             <a href="{{ route('api.v1.openapi') }}" class="inline-flex h-10 items-center rounded-[6px] border border-input bg-card px-4 text-xs font-bold">Baixar openapi.json</a>

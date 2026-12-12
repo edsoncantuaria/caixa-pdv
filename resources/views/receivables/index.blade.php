@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'A receber · Point Of Sale')
+@section('title', 'A receber · Bipra')
 
 @section('content')
 @php

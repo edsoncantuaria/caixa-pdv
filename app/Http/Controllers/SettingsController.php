@@ -33,7 +33,7 @@ class SettingsController extends Controller
 
         $pendingTotpSecret = session('pending_totp_secret');
         $totpUri = $pendingTotpSecret
-            ? Totp::provisioningUri('Point Of Sale', $user->email, $pendingTotpSecret)
+            ? Totp::provisioningUri('Bipra', $user->email, $pendingTotpSecret)
             : null;
 
         return view('settings.index', [

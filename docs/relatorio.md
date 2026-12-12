@@ -33,7 +33,7 @@ Imagem construída do `Dockerfile` desta versão (247,6 MB) e executada com `--m
 
 ## 4. Comparação lado a lado com `agendaf.com.br`
 
-| Tela | Referência (`agendaf.com.br`) | Point Of Sale v0.2.0 (prints reais) | Avaliação |
+| Tela | Referência (`agendaf.com.br`) | Bipra v0.2.0 (prints reais) | Avaliação |
 |---|---|---|---|
 | **Landing** | Presença forte, prints reais, identidade clara e ritmo próprio. | Composição própria do balcão (sem repetir esqueleto do Brio): abertura assimétrica com **balcão interativo funcional**, **fita térmica de fechamento em escala real** + 3 números grandes + prints reais + bloco técnico API v1. | **9,2** — identidade própria e utilidade imediata acima da dobra. |
 | **Venda rápida (PDV)** | Tela inicial acionável e densa na medida certa, alvos grandes. | Split 60/40 no desktop, barra flutuante + bottom sheet 40 px no celular, busca + leitor HID/câmera + pagamento misto + troco + fila offline. | **9,3** — rápida, legível e 100% operável sem mouse. |

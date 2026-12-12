@@ -1,9 +1,9 @@
-# Design System & UX Blueprint — Point Of Sale (P.O.S.)
+# Design System & UX Blueprint — Bipra
 
 Contexto extraído de referências reais baixadas (`docs/rascunhos/refs/`: Square POS, Shopify POS, Lightspeed Retail, Dribbble POS Cashier).
 
 ## Identidade Visual
-- Marca: **Point Of Sale (P.O.S.)** — logo geométrico de gaveta aberta (`#0E7478` claro / `#2DD4BF` escuro AMOLED).
+- Marca: **Bipra** — logo geométrico de gaveta aberta (`#0E7478` claro / `#2DD4BF` escuro AMOLED).
 - Paleta Petróleo & Balcão:
   - Background claro: `#F4F8F8` | Card: `#FFFFFF` | Foreground: `#102325` | Muted Foreground: `#476164` | Border: `#D4E2E3`
   - Primary: `#0E7478` | Primary Foreground: `#FFFFFF` | Primary Text: `#0B5D60`

@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="@yield('description', 'Point Of Sale (P.O.S.): PDV em Laravel com abertura e fechamento de caixa, estoque simples, recibo térmico e PDF, Pix BR Code e API plugável.')">
+    <meta name="description" content="@yield('description', 'Bipra: PDV em Laravel com abertura e fechamento de caixa, estoque simples, recibo térmico e PDF, Pix BR Code e API plugável.')">
     <meta name="theme-color" content="#14110D">
-    <title>@yield('title', 'Point Of Sale · P.O.S.')</title>
+    <title>@yield('title', 'Bipra')</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="/manifest.webmanifest">
     @stack('head')

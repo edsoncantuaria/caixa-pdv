@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Vendas e recibos · Point Of Sale')
+@section('title', 'Vendas e recibos · Bipra')
 
 @section('content')
 <div class="mx-auto max-w-[1100px] space-y-5">

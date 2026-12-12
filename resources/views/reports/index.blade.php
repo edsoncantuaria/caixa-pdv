@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Relatórios · Point Of Sale')
+@section('title', 'Relatórios · Bipra')
 
 @section('content')
 @php
@@ -48,7 +48,7 @@
                 <div class="mt-1 text-4xl font-bold tracking-tight tabular-nums">{{ Money::format($report['revenue_cents']) }}</div>
             </div>
             <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
-                <div><dt class="text-muted-foreground">Recebido no período</dt><dd class="text-xl font-bold text-success-text tabular-nums">{{ Money::format($report['received_cents']) }}</dd></div>
+                <div><dt class="text-muted-foreground">Recebido no período</dt><dd class="text-xl font-bold text-success tabular-nums">{{ Money::format($report['received_cents']) }}</dd></div>
                 <div>
                     <dt class="text-muted-foreground"><a href="{{ route('receivables.index') }}" class="hover:underline">A receber (aberto)</a></dt>
                     <dd class="text-xl font-bold tabular-nums {{ $report['receivable_overdue_cents'] > 0 ? 'text-destructive' : '' }}">{{ Money::format($report['receivable_open_cents']) }}</dd>

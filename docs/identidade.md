@@ -6,7 +6,7 @@ Fonte da verdade: `design/tokens.json`. `npm run tokens` gera `resources/css/tok
 
 ## Marca
 - Logo: recibo de papel com borda serrilhada, duas linhas de tinta e uma barra terracota de total, sobre quadrado arredondado terracota. Gerado por `npm run logo` (`scripts/gen-logo.mjs`) em SVG, PNG, favicon, PWA e OG (`public/brand/`).
-- Nome: "Point Of Sale" (P.O.S.). Funciona em PT e EN sem tradução.
+- Nome: "Bipra". Funciona em PT e EN sem tradução.
 
 ## Cores (claro / escuro)
 | Token | Claro | Escuro | Uso |

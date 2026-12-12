@@ -1,4 +1,4 @@
-# Contribuindo com o Point Of Sale (P.O.S.)
+# Contribuindo com o Bipra
 
 Obrigado por contribuir. Este guia leva do clone até um pull request sem precisar perguntar nada.
 

@@ -1,4 +1,4 @@
-# Arquitetura: Point Of Sale (P.O.S.)
+# Arquitetura: Bipra
 
 ## Visão geral em camadas
 

@@ -239,6 +239,6 @@ class ApiController extends Controller
             return response()->json(json_decode((string) file_get_contents($path), true));
         }
 
-        return response()->json(['openapi' => '3.1.0', 'info' => ['title' => 'Point Of Sale API', 'version' => '0.2.0']]);
+        return response()->json(['openapi' => '3.1.0', 'info' => ['title' => 'Bipra API', 'version' => '0.2.0']]);
     }
 }

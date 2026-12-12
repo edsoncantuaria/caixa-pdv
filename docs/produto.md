@@ -1,4 +1,4 @@
-# Produto: Point Of Sale (P.O.S.)
+# Produto: Bipra
 
 ## 1. Pessoa-alvo concreta
 **Marina**, dona de um pequeno comércio de balcão (café, loja de bairro, barbearia, quiosque, lanchonete ou ateliê, enquadrada como MEI ou microempresa).

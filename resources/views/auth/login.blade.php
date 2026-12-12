@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Entrar · Point Of Sale')
+@section('title', 'Entrar · Bipra')
 
 @section('tape')
 <div style="--tape:#F7F4EE" class="tape px-6 pt-6 pb-8 font-mono text-[13px] leading-6 text-[#171614] shadow-float">

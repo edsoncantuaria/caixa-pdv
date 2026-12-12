@@ -1,4 +1,4 @@
-# Revisão — Point Of Sale (P.O.S.)
+# Revisão — Bipra
 
 Data: 2025-12-05 (rodada de padronização e acabamento comercial)
 

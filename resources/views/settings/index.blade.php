@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Configurações · Point Of Sale')
+@section('title', 'Configurações · Bipra')
 
 @section('content')
 <div class="space-y-6">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Primeiros passos · Point Of Sale')
+@section('title', 'Primeiros passos · Bipra')
 
 @section('content')
 <div class="mx-auto max-w-4xl space-y-6">

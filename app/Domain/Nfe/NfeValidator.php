@@ -83,7 +83,7 @@ class NfeValidator
         }
 
         if ($fractional !== []) {
-            $report->addWarning('A nota tem item(ns) com quantidade fracionada: '.implode('; ', $fractional).'. O estoque do Point Of Sale é controlado por unidade inteira; a quantidade será arredondada na entrada.');
+            $report->addWarning('A nota tem item(ns) com quantidade fracionada: '.implode('; ', $fractional).'. O estoque do Bipra é controlado por unidade inteira; a quantidade será arredondada na entrada.');
         }
     }
 
