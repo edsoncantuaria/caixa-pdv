@@ -5,7 +5,7 @@
         @if(! $activeRegister)
             <a href="{{ route('cash.index') }}" class="rounded-[999px] bg-warning/15 px-3 py-1 text-xs font-bold text-warning-text hover:underline">Caixa fechado · Abrir agora</a>
         @endif
-        <span x-show="online" class="inline-flex items-center gap-1.5 rounded-[8px] bg-success/12 px-2.5 py-1 text-xs font-bold text-success-text" style="display:none"><span class="h-1.5 w-1.5 rounded-full bg-success"></span>Online</span>
+        <span x-show="online" class="inline-flex items-center gap-1.5 rounded-[8px] bg-info/12 px-2.5 py-1 text-xs font-bold text-info" style="display:none"><span class="h-1.5 w-1.5 rounded-full bg-info"></span>Online</span>
         <span x-show="!online" class="rounded-[8px] bg-warning/15 px-2.5 py-1 text-xs font-bold text-warning-text" style="display:none">Offline — vendas ficam na fila local</span>
         <button type="button" x-show="offlineQueue.length > 0" @click="syncOfflineQueue()" class="rounded-[8px] bg-accent px-2.5 py-1 text-xs font-bold text-primary-text" style="display:none">
             Sincronizar (<span x-text="offlineQueue.length"></span>)

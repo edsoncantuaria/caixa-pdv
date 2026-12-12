@@ -95,9 +95,6 @@
                         $sale = $inst->sale;
                         $dueBr = Carbon::parse($inst->due_date)->format('d/m/Y');
                         $isOverdue = $inst->isOverdue();
-                        $badgeClass = $inst->isPaid()
-                            ? 'bg-success/10 text-success-text'
-                            : ($isOverdue || $inst->isWrittenOff() ? 'bg-destructive/10 text-destructive' : 'bg-warning/15 text-warning-text');
                     @endphp
                     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5" data-testid="receivable-row-{{ $inst->id }}">
                         <div class="w-full min-w-0 sm:w-auto sm:flex-1">
@@ -105,7 +102,13 @@
                                 <span class="font-bold text-foreground">{{ $sale->customer_name ?: 'Cliente não informado' }}</span>
                                 <a href="{{ route('receipts.show', $sale) }}" class="font-mono text-xs font-bold text-primary-text hover:underline">{{ $sale->formattedCode() }}</a>
                                 <span class="rounded-[999px] bg-muted px-2 py-0.5 font-mono text-[11px] font-bold text-muted-foreground">{{ $inst->label() }}</span>
-                                <span class="rounded-[999px] px-2.5 py-0.5 text-[11px] font-bold {{ $badgeClass }}">{{ $inst->statusLabel() }}</span>
+                                @if($inst->isPaid())
+                                    <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" />{{ $inst->statusLabel() }}</span>
+                                @elseif($isOverdue || $inst->isWrittenOff())
+                                    <span class="key-badge key-error"><x-icon name="x" class="h-3.5 w-3.5" />{{ $inst->statusLabel() }}</span>
+                                @else
+                                    <span class="key-badge key-pending"><x-icon name="clock" class="h-3.5 w-3.5" />{{ $inst->statusLabel() }}</span>
+                                @endif
                             </div>
                             <div class="mt-1 text-xs text-muted-foreground">
                                 Vencimento <strong class="font-mono text-foreground">{{ $dueBr }}</strong>

@@ -110,10 +110,10 @@
                                             <td class="py-1.5 text-right font-bold tabular-nums" x-text="fmt(inst.amount_cents)"></td>
                                             <td class="py-1.5 pl-2 text-right font-sans text-[11px] font-bold">
                                                 <template x-if="inst.is_paid && inst.receipt_url">
-                                                    <a :href="inst.receipt_url" class="text-success-text underline" x-text="'Paga · ' + (inst.paid_method_label || '')"></a>
+                                                    <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" /><span x-text="'Paga · ' + (inst.paid_method_label || '')"></span></span>
                                                 </template>
                                                 <template x-if="!inst.is_paid">
-                                                    <span :class="inst.is_overdue ? 'text-destructive' : 'text-warning-text'" x-text="inst.status_label"></span>
+                                                    <span class="key-badge" :class="inst.is_overdue ? 'key-error' : 'key-pending'"><x-icon :name="inst.is_overdue ? 'x' : 'clock'" class="h-3.5 w-3.5" /><span x-text="inst.status_label"></span></span>
                                                 </template>
                                             </td>
                                         </tr>
@@ -129,9 +129,15 @@
                     </template>
 
                     <p class="mt-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 rounded-[999px] px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em]"
-                            :class="current.is_cancelled || current.is_written_off ? 'bg-destructive/10 text-destructive' : (current.is_partial ? 'bg-warning/15 text-warning-text' : 'bg-success/10 text-success-text')"
-                            x-text="current.is_cancelled ? 'CANCELADA' : current.is_written_off ? 'ENCERRADA POR PERDA' : (current.is_partial ? 'PARCIAL' : (current.receivables.length > 0 ? 'QUITADA' : 'PAGO'))"></span>
+                        <template x-if="current.is_cancelled || current.is_written_off">
+                            <span class="key-badge key-error"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span x-text="current.is_cancelled ? 'CANCELADA' : 'ENCERRADA POR PERDA'"></span></span>
+                        </template>
+                        <template x-if="current.is_partial && !current.is_cancelled && !current.is_written_off">
+                            <span class="key-badge key-pending"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span x-text="'PARCIAL'"></span></span>
+                        </template>
+                        <template x-if="!current.is_partial && !current.is_cancelled && !current.is_written_off">
+                            <span class="key-badge key-paid"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span x-text="current.receivables.length > 0 ? 'QUITADA' : 'PAGO'"></span></span>
+                        </template>
                     </p>
 
                     <div class="mx-auto mt-4 w-[118px]" x-html="window.qrSvg(current.code)"></div>

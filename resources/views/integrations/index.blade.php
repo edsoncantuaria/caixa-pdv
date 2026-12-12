@@ -164,9 +164,13 @@
                                 <td class="py-2.5 pr-3 font-bold">{{ $d->event_name }}</td>
                                 <td class="py-2.5 pr-3 text-muted-foreground">{{ $d->webhook->name ?? '-' }}</td>
                                 <td class="py-2.5 pr-3">
-                                    <span class="rounded-[999px] px-2.5 py-0.5 text-[11px] font-bold {{ $d->status === 'delivered' ? 'bg-success/12 text-success-text' : ($d->status === 'failed' ? 'bg-destructive/12 text-destructive' : 'bg-warning/15 text-warning-text') }}">
-                                        {{ $d->status }}
-                                    </span>
+                                    @if($d->status === 'delivered')
+                                        <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" />{{ $d->status }}</span>
+                                    @elseif($d->status === 'failed')
+                                        <span class="key-badge key-error"><x-icon name="x" class="h-3.5 w-3.5" />{{ $d->status }}</span>
+                                    @else
+                                        <span class="key-badge key-pending"><x-icon name="clock" class="h-3.5 w-3.5" />{{ $d->status }}</span>
+                                    @endif
                                 </td>
                                 <td class="py-2.5 pr-3">{{ $d->http_status ?? '—' }} · {{ $d->attempts }}×</td>
                                 <td class="py-2.5 text-right">

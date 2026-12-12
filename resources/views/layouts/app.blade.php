@@ -84,8 +84,8 @@
 
         <div class="ml-auto flex items-center gap-2.5">
             @if($cashOpen === true)
-                <span class="hidden items-center gap-1.5 rounded-[999px] bg-success/12 px-3 py-1 text-xs font-bold text-success-text sm:inline-flex">
-                    <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+                <span class="hidden items-center gap-1.5 rounded-[999px] bg-info/12 px-3 py-1 text-xs font-bold text-info sm:inline-flex">
+                    <span class="h-1.5 w-1.5 rounded-full bg-info"></span>
                     Caixa #{{ $cashCode }} aberto
                 </span>
             @elseif($cashOpen === false)

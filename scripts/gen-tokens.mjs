@@ -29,6 +29,7 @@ function contrast(a, b) {
 // Validate WCAG AA on critical pairs
 // Note: both light and dark themes use the same dark palette (Bipra v5).
 // The 'light' checks are kept for CI compatibility but the actual UI uses .dark.
+// Semantic key trio: paid (success bg + success-text on it), pending (warning text on card), error (destructive-text on destructive)
 const checks = [
   ['light fg/bg', tokens.color.light.foreground, tokens.color.light.background, 4.5],
   ['light muted/card', tokens.color.light['muted-foreground'], tokens.color.light.card, 4.5],
@@ -36,7 +37,7 @@ const checks = [
   ['light primary-text/bg', tokens.color.light['primary-text'], tokens.color.light.background, 4.5],
   ['light primary-text/card', tokens.color.light['primary-text'], tokens.color.light.card, 4.5],
   ['light success/card', tokens.color.light.success, tokens.color.light.card, 4.5],
-  ['light success-text/card', tokens.color.light['success-text'], tokens.color.light.card, 4.5],
+  ['light success-text/success', tokens.color.light['success-text'], tokens.color.light.success, 4.5],
   ['light warning/card', tokens.color.light.warning, tokens.color.light.card, 4.5],
   ['light warning-text/card', tokens.color.light['warning-text'], tokens.color.light.card, 4.5],
   ['light info/card', tokens.color.light.info, tokens.color.light.card, 4.5],

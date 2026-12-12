@@ -54,13 +54,13 @@
                                 <td class="px-3 py-3 text-right font-extrabold tabular-nums">{{ \App\Domain\Support\Money::format($sale->total_cents) }}</td>
                                 <td class="px-3 py-3">
                                     @if($sale->isCancelled())
-                                        <span class="rounded-[999px] bg-destructive/10 px-2.5 py-1 text-[11px] font-bold text-destructive">Cancelada</span>
+                                        <span class="key-badge key-error"><x-icon name="x" class="h-3.5 w-3.5" />Cancelada</span>
                                     @elseif($sale->isWrittenOff())
-                                        <span class="rounded-[999px] bg-destructive/10 px-2.5 py-1 text-[11px] font-bold text-destructive">Perda · {{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</span>
+                                        <span class="key-badge key-error"><x-icon name="x" class="h-3.5 w-3.5" />Perda · {{ \App\Domain\Support\Money::format($sale->written_off_cents) }}</span>
                                     @elseif($sale->isPartial())
-                                        <span class="rounded-[999px] bg-warning/15 px-2.5 py-1 text-[11px] font-bold text-warning-text">Parcial · resta {{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span>
+                                        <span class="key-badge key-pending"><x-icon name="clock" class="h-3.5 w-3.5" />Parcial · resta {{ \App\Domain\Support\Money::format($sale->balance_cents) }}</span>
                                     @else
-                                        <span class="rounded-[999px] bg-success/10 px-2.5 py-1 text-[11px] font-bold text-success-text">Quitada</span>
+                                        <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" />Quitada</span>
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 text-right">

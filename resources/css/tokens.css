@@ -17,11 +17,11 @@
   --color-primary-hover: #F2C46B;
   --color-primary-foreground: #14110D;
   --color-primary-text: #E8B653;
-  --color-success: #4ADE9A;
-  --color-success-text: #4ADE9A;
+  --color-success: #E8B653;
+  --color-success-text: #14110D;
   --color-warning: #F5B14C;
   --color-warning-text: #F5B14C;
-  --color-destructive: #F05030;
+  --color-destructive: #751818;
   --color-destructive-text: #F05030;
   --color-info: #7CB8E8;
   --color-pay-cash: #F5B14C;
@@ -34,7 +34,7 @@
   --color-rail-border: #2A231B;
   --color-chart-1: #E8B653;
   --color-chart-2: #F3EDE2;
-  --color-chart-3: #4ADE9A;
+  --color-chart-3: #7CB8E8;
   --color-chart-4: #F5B14C;
   --color-chart-5: #A8A196;
   --radius-sm: 4px;
@@ -67,8 +67,8 @@
   --color-primary-hover: #F2C46B;
   --color-primary-foreground: #14110D;
   --color-primary-text: #E8B653;
-  --color-success: #4ADE9A;
-  --color-success-text: #4ADE9A;
+  --color-success: #E8B653;
+  --color-success-text: #14110D;
   --color-warning: #F5B14C;
   --color-warning-text: #F5B14C;
   --color-destructive: #751818;
@@ -84,7 +84,7 @@
   --color-rail-border: #2A231B;
   --color-chart-1: #E8B653;
   --color-chart-2: #F3EDE2;
-  --color-chart-3: #4ADE9A;
+  --color-chart-3: #7CB8E8;
   --color-chart-4: #F5B14C;
   --color-chart-5: #A8A196;
 }

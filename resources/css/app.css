@@ -430,6 +430,56 @@
     }
 }
 
+/* =====================================================================
+   Trio semântico de teclas (key badges) — estados de pagamento
+   Sempre ícone + rótulo, contraste AA sobre o campo escuro.
+   - .key-paid: tecla âmbar CHEIA (#E8B653, texto preto #14110D, ícone check)
+   - .key-pending: tecla VAZADA (fundo transparente, contorno âmbar 1.5px, texto âmbar, ícone relógio/ponto)
+   - .key-error: tecla vermelha RISCADA (contorno vermelho, rótulo line-through, ícone X)
+   ===================================================================== */
+
+.key-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.key-badge svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+/* Pago / Quitada / Concluída — tecla âmbar CHEIA */
+.key-paid {
+    background: var(--color-success);
+    color: var(--color-success-text);
+    border: 1px solid var(--color-success);
+}
+
+/* Pendente / Aguardando / Parcial — tecla VAZADA */
+.key-pending {
+    background: transparent;
+    color: var(--color-warning-text);
+    border: 1.5px solid var(--color-warning);
+}
+
+/* Erro / Cancelada / Vencida — tecla vermelha RISCADA */
+.key-error {
+    background: transparent;
+    color: var(--color-destructive-text);
+    border: 1.5px solid var(--color-destructive-text);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+
 /* Impressão do recibo: sai SÓ o cupom */
 @media print {
     .no-print,

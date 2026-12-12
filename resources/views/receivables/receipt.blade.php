@@ -57,11 +57,11 @@
 
             <p class="mt-4 text-center">
                 @if($sale->isCompleted())
-                    <span class="inline-flex items-center rounded-[999px] bg-success/10 px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em] text-success-text">VENDA QUITADA</span>
+                    <span class="key-badge key-paid"><x-icon name="check" class="h-3.5 w-3.5" />VENDA QUITADA</span>
                 @elseif($sale->isWrittenOff())
-                    <span class="inline-flex items-center rounded-[999px] bg-destructive/10 px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em] text-destructive">PARCELA PAGA · VENDA ENCERRADA POR PERDA</span>
+                    <span class="key-badge key-error"><x-icon name="x" class="h-3.5 w-3.5" />PARCELA PAGA · VENDA ENCERRADA POR PERDA</span>
                 @else
-                    <span class="inline-flex items-center rounded-[999px] bg-warning/15 px-3 py-1 font-sans text-xs font-extrabold tracking-[0.12em] text-warning-text">PARCELA PAGA · SALDO RESTANTE</span>
+                    <span class="key-badge key-pending"><x-icon name="clock" class="h-3.5 w-3.5" />PARCELA PAGA · SALDO RESTANTE</span>
                 @endif
             </p>
         </section>
