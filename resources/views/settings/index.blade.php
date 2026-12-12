@@ -145,10 +145,10 @@
             </div>
             <form method="POST" action="{{ route('settings.delete') }}" class="space-y-2 border-t border-border pt-4" data-confirm="Apagar a loja e todos os dados?" data-confirm-text="Vendas, produtos, equipe e caixas serão removidos de forma permanente. Baixe o backup antes se precisar." data-confirm-label="Apagar tudo" data-confirm-tone="danger">
                 @csrf @method('DELETE')
-                <div class="text-xs font-bold text-destructive">Apagar loja e todos os dados permanentemente</div>
+                <div class="text-xs font-bold text-destructive-text">Apagar loja e todos os dados permanentemente</div>
                 <div class="flex gap-2">
                     <input name="confirm_email" aria-label="Confirmar e-mail para apagar conta" type="email" required placeholder="Digite {{ $user->email }} para confirmar" class="h-11 flex-1 rounded-[8px] border border-input bg-background px-3 text-sm">
-                    <button type="submit" class="h-9 rounded-[8px] bg-destructive px-4 text-sm font-semibold text-primary-foreground">Apagar conta</button>
+                    <button type="submit" class="h-9 rounded-[8px] bg-destructive px-4 text-sm font-semibold text-white">Apagar conta</button>
                 </div>
             </form>
         </section>

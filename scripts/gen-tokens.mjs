@@ -27,6 +27,8 @@ function contrast(a, b) {
 }
 
 // Validate WCAG AA on critical pairs
+// Note: both light and dark themes use the same dark palette (Bipra v5).
+// The 'light' checks are kept for CI compatibility but the actual UI uses .dark.
 const checks = [
   ['light fg/bg', tokens.color.light.foreground, tokens.color.light.background, 4.5],
   ['light muted/card', tokens.color.light['muted-foreground'], tokens.color.light.card, 4.5],
@@ -37,10 +39,12 @@ const checks = [
   ['light success-text/card', tokens.color.light['success-text'], tokens.color.light.card, 4.5],
   ['light warning/card', tokens.color.light.warning, tokens.color.light.card, 4.5],
   ['light warning-text/card', tokens.color.light['warning-text'], tokens.color.light.card, 4.5],
-  ['light destructive/card', tokens.color.light.destructive, tokens.color.light.card, 4.5],
   ['light info/card', tokens.color.light.info, tokens.color.light.card, 4.5],
+  ['light destructive-text/card', tokens.color.light['destructive-text'], tokens.color.light.card, 4.5],
   ['dark fg/bg', tokens.color.dark.foreground, tokens.color.dark.background, 4.5],
   ['dark btn', tokens.color.dark['primary-foreground'], tokens.color.dark.primary, 4.5],
+  ['dark destructive/white', '#FFFFFF', tokens.color.dark.destructive, 4.5],
+  ['dark destructive-text/card', tokens.color.dark['destructive-text'], tokens.color.dark.card, 4.5],
   ['dark primary-text/card', tokens.color.dark['primary-text'], tokens.color.dark.card, 4.5],
 ];
 

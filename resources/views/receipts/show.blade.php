@@ -182,7 +182,7 @@
 
     @if($canCancel)
     <section class="no-print mx-auto mt-6 max-w-[560px] rounded-[16px] border border-destructive/30 bg-card p-5 shadow-soft">
-        <h2 class="text-sm font-extrabold text-destructive">Cancelar venda</h2>
+        <h2 class="text-sm font-extrabold text-destructive-text">Cancelar venda</h2>
         <p class="mt-1 text-xs text-muted-foreground">Os itens voltam automaticamente para o estoque e o caixa é atualizado. O cancelamento fica registrado na auditoria e não pode ser desfeito.</p>
         <form method="POST" :action="current?.cancel_url" class="mt-3 space-y-3" data-confirm="Cancelar esta venda?" data-confirm-text="O estoque volta e o valor sai do caixa. O cancelamento fica registrado na auditoria e não pode ser desfeito." data-confirm-label="Cancelar venda" data-confirm-tone="danger">
             @csrf

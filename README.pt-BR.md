@@ -1,8 +1,8 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="./design/logo/logo-light.svg" alt="Logo do Point Of Sale (P.O.S.)" width="160">
-  <h1>Point Of Sale (P.O.S.)</h1>
+  <img src="./design/logo/logo-light.svg" alt="Logo do Bipra" width="160">
+  <h1>Bipra</h1>
   <p><strong>Caixa, venda rápida, estoque simples e recibo interno — PDV self-hosted em Laravel para loja pequena.</strong></p>
   <p>Para MEI, quiosque, barbearia, lanchonete e ateliê que precisam operar o balcão sem depender de suíte fechada. Não é emissor fiscal.</p>
   <p>
@@ -24,10 +24,10 @@
 </div>
 
 > [!IMPORTANT]
-> O P.O.S. gera **comprovante interno de venda — não é documento fiscal** (não emite NFC-e/SAT/NF-e). O Pix é BR Code estático (sem confirmação automática). Rode localmente/self-hosted com seus próprios dados; a loja de exemplo usa dados fictícios.
+> O Bipra gera **comprovante interno de venda — não é documento fiscal** (não emite NFC-e/SAT/NF-e). O Pix é BR Code estático (sem confirmação automática). Rode localmente/self-hosted com seus próprios dados; a loja de exemplo usa dados fictícios.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Fluxo real do P.O.S.: venda, resto a receber, recibo parcial e baixa" width="760">
+  <img src="./docs/assets/preview.gif" alt="Fluxo real do Bipra: venda, resto a receber, recibo parcial e baixa" width="760">
   <p><sub>Telas reais: venda → entrada + resto → recibo parcial → A receber.</sub></p>
 </div>
 
@@ -42,7 +42,7 @@
 
 ## O que é
 
-Point Of Sale (P.O.S.) é um ponto de venda self-hosted em **Laravel 13** (PHP 8.3+, Blade + Alpine.js, SQLite em modo WAL, compatível com MySQL/PostgreSQL via `.env`). Ele cobre a operação de balcão de uma loja pequena: abertura de caixa com fundo de troco, venda rápida (busca, código de barras, desconto, pagamento misto), estoque simples, recibo térmico/PDF/link público e fechamento com conferência por forma de pagamento.
+Bipra é um ponto de venda self-hosted em **Laravel 13** (PHP 8.3+, Blade + Alpine.js, SQLite em modo WAL, compatível com MySQL/PostgreSQL via `.env`). Ele cobre a operação de balcão de uma loja pequena: abertura de caixa com fundo de troco, venda rápida (busca, código de barras, desconto, pagamento misto), estoque simples, recibo térmico/PDF/link público e fechamento com conferência por forma de pagamento.
 
 O projeto também expõe uma API REST versionada (`/api/v1`), webhooks assinados por HMAC e pontos de extensão para impressora ESC/POS, pagamento, fiscal e ERP — para integrar sem acoplar o núcleo a um fornecedor pago.
 
@@ -129,8 +129,8 @@ Cada item abaixo é validado no servidor (autoridade) e coberto por teste automa
 
 | Superfície | Captura |
 |---|---|
-| Landing (desktop) | ![Landing do P.O.S. em desktop](./docs/screenshots/landing-desktop.png) |
-| Landing (mobile) | ![Landing do P.O.S. em mobile](./docs/screenshots/landing-mobile.png) |
+| Landing (desktop) | ![Landing do Bipra em desktop](./docs/screenshots/landing-desktop.png) |
+| Landing (mobile) | ![Landing do Bipra em mobile](./docs/screenshots/landing-mobile.png) |
 | Venda rápida (PDV) | ![Tela de venda rápida com produtos e sacola](./docs/screenshots/pdv-desktop.png) |
 | Caixa | ![Tela de caixa com movimentos e fechamento](./docs/screenshots/caixa-desktop.png) |
 | Recibo | ![Recibo interno de venda](./docs/screenshots/recibo-desktop.png) |

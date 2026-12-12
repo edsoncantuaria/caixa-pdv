@@ -2,7 +2,7 @@
 
 return [
     'meta' => [
-        'title' => 'Point Of Sale (P.O.S.): a counter POS for small shops and sole traders',
+        'title' => 'Bipra: a counter POS for small shops and sole traders',
         'description' => 'Ring up sales at the counter, take Pix, cash and card, issue receipts and check the till with the difference on screen. Open source, runs in the browser and installs as an app.',
     ],
 
@@ -17,7 +17,7 @@ return [
         'lang_label' => 'PT, versão em português',
         'lang_code' => 'PT',
         'lang_url' => '/',
-        'home' => 'Point Of Sale, home page',
+        'home' => 'Bipra, home page',
         'real_screen' => 'Real screenshot of the system, with sample data.',
     ],
 
@@ -39,7 +39,7 @@ return [
         'lead' => 'Open the shift with the change float, sell by keyboard or touch, take Pix, cash and card in the same sale, and close the day seeing the difference on screen.',
         'cta_secondary' => 'See how charging works',
         'note' => 'Open source (MIT license). Runs in the browser, installs as an app and keeps sales when the internet drops.',
-        'img_alt' => 'Point Of Sale quick sale screen: product catalog with search by name or barcode and the cart with the total and the Charge button',
+        'img_alt' => 'Bipra quick sale screen: product catalog with search by name or barcode and the cart with the total and the Charge button',
         'caption' => 'Quick sale. Sample store, till #2 open.',
         'points' => [
             ['key' => 'F2', 'title' => 'Search or barcode', 'text' => 'Type the name, use a USB scanner or the phone camera.'],
@@ -168,7 +168,7 @@ return [
 
     'planos' => [
         'title' => 'How to get it',
-        'text' => 'P.O.S. is in pilot. No public price is made up here: pricing and format (self-hosted use, setup, adjustments) are agreed on request.',
+        'text' => 'Bipra is in pilot. No public price is made up here: pricing and format (self-hosted use, setup, adjustments) are agreed on request.',
         'primary' => 'Talk to Edson',
         'secondary' => 'Try the demo',
         'note' => 'Plan config in site/config.json (no published price).',

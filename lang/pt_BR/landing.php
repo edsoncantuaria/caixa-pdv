@@ -2,7 +2,7 @@
 
 return [
     'meta' => [
-        'title' => 'Point Of Sale (P.O.S.): PDV de balcão para loja pequena e MEI',
+        'title' => 'Bipra: PDV de balcão para loja pequena e MEI',
         'description' => 'Venda no balcão, cobre em Pix, dinheiro e cartão, emita recibo e confira o caixa com a diferença na tela. Código aberto, roda no navegador e instala como app.',
     ],
 
@@ -17,7 +17,7 @@ return [
         'lang_label' => 'EN, English version',
         'lang_code' => 'EN',
         'lang_url' => '/en',
-        'home' => 'Point Of Sale, página inicial',
+        'home' => 'Bipra, página inicial',
         'real_screen' => 'Captura real do sistema, com dados de exemplo.',
     ],
 
@@ -39,7 +39,7 @@ return [
         'lead' => 'Abra o turno com o fundo de troco, venda pelo teclado ou pelo toque, cobre em Pix, dinheiro e cartão na mesma venda e feche o dia vendo a diferença na tela.',
         'cta_secondary' => 'Ver como é a cobrança',
         'note' => 'Código aberto (licença MIT). Roda no navegador, instala como app e guarda vendas quando a internet cai.',
-        'img_alt' => 'Tela de venda rápida do Point Of Sale: catálogo de produtos com busca por nome ou código de barras e a sacola com o total e o botão Cobrar',
+        'img_alt' => 'Tela de venda rápida do Bipra: catálogo de produtos com busca por nome ou código de barras e a sacola com o total e o botão Cobrar',
         'caption' => 'Venda rápida. Loja de exemplo, caixa #2 aberto.',
         'points' => [
             ['key' => 'F2', 'title' => 'Busca ou código de barras', 'text' => 'Digite o nome, use o leitor USB ou a câmera do celular.'],
@@ -168,7 +168,7 @@ return [
 
     'planos' => [
         'title' => 'Como contratar',
-        'text' => 'O P.O.S. está em piloto. Não há preço público inventado aqui: o valor e o formato (uso próprio, implantação, ajuste) são combinados por consulta.',
+        'text' => 'O Bipra está em piloto. Não há preço público inventado aqui: o valor e o formato (uso próprio, implantação, ajuste) são combinados por consulta.',
         'primary' => 'Falar com o Edson',
         'secondary' => 'Testar a demonstração',
         'note' => 'Configuração de planos em site/config.json (sem preço publicado).',

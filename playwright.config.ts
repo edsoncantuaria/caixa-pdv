@@ -15,6 +15,7 @@ export default defineConfig({
         headless: true,
         locale: 'pt-BR',
         timezoneId: 'America/Sao_Paulo',
+        colorScheme: 'dark',
     },
     webServer: {
         command: 'rm -f database/e2e.sqlite database/e2e.sqlite-wal database/e2e.sqlite-shm && touch database/e2e.sqlite && php artisan migrate:fresh --seed --seeder=DemoStoreSeeder --force && php artisan serve --host=127.0.0.1 --port=18011',

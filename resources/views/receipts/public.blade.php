@@ -7,8 +7,8 @@
     <section class="rounded-[16px] border border-border bg-card p-6 shadow-sm">
         <div class="flex items-center justify-between border-b border-border pb-4">
             <div class="flex items-center gap-3">
-                <img src="/brand/mark-light.svg" alt="P.O.S." class="h-9 w-9 dark:hidden">
-                <img src="/brand/mark-dark.svg" alt="P.O.S." class="hidden h-9 w-9 dark:block">
+                <img src="/brand/mark-light.svg" alt="Bipra" class="h-9 w-9 dark:hidden">
+                <img src="/brand/mark-dark.svg" alt="Bipra" class="hidden h-9 w-9 dark:block">
                 <div>
                     <h1 class="text-base font-bold">{{ $sale->store->name }}</h1>
                     <div class="text-xs text-muted-foreground">{{ $sale->store->city }}</div>

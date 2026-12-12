@@ -25,14 +25,13 @@
 
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[8px] focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-background">{{ __('landing.common.skip') }}</a>
 
-{{-- Barra do topo (v4): marca à esquerda, ações à direita --}}
+{{-- Barra do topo (v5): marca à esquerda, ações à direita --}}
 <header class="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
     <div class="flex h-[62px] items-center gap-4 px-5 lg:px-10">
         <a href="{{ $locale === 'en' ? route('landing.en') : route('landing') }}" class="flex items-center gap-2.5 font-extrabold tracking-tight">
             <img src="/brand/mark-dark.svg" alt="" width="36" height="36" class="h-9 w-9 rounded-[8px] dark:hidden">
             <img src="/brand/mark-light.svg" alt="" width="36" height="36" class="hidden h-9 w-9 rounded-[8px] dark:block">
-            <span class="text-[17px]">Point Of Sale</span>
-            <span class="hidden text-xs font-semibold tracking-[0.08em] text-muted-foreground sm:inline">P.O.S.</span>
+            <span class="text-[17px]">Bipra</span>
         </a>
 
         <nav aria-label="{{ __('landing.common.nav_label') }}" class="ml-auto flex items-center gap-0.5">

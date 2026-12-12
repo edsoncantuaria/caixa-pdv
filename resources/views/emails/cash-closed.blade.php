@@ -12,4 +12,4 @@ Diferença total: {{ \App\Domain\Support\Money::format((int) $register->differen
 Justificativa: {{ $register->difference_reason }}
 @endif
 
-Este aviso foi enviado automaticamente pelo Point Of Sale (P.O.S.).
+Este aviso foi enviado automaticamente pelo Bipra.

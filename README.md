@@ -1,8 +1,8 @@
 <a id="readme-top"></a>
 
 <div align="center">
-  <img src="./design/logo/logo-light.svg" alt="Point Of Sale (P.O.S.) logo" width="160">
-  <h1>Point Of Sale (P.O.S.)</h1>
+  <img src="./design/logo/logo-light.svg" alt="Bipra logo" width="160">
+  <h1>Bipra</h1>
   <p><strong>Cash register, fast counter sales, simple inventory and internal receipts — a self-hosted POS in Laravel.</strong></p>
   <p>Built for small Brazilian shops (MEI, kiosks, barbershops). Runs standalone or behind an API. Not a fiscal issuer.</p>
   <p>
@@ -25,7 +25,7 @@
 > Internal sale receipt only — **not a fiscal/tax document** (no NFC-e/SAT/NF-e). Pix is a static BR Code (no automatic confirmation). Demo data is fictional.
 
 <div align="center">
-  <img src="./docs/assets/preview.gif" alt="Real P.O.S. flow: sale, down payment with balance, partial receipt and receivables" width="760">
+  <img src="./docs/assets/preview.gif" alt="Real Bipra flow: sale, down payment with balance, partial receipt and receivables" width="760">
 </div>
 
 ## What it is

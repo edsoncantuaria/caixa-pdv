@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Painel de balcão do Point Of Sale (P.O.S.) para venda rápida, caixa do dia, estoque e recibos.">
-    <meta name="theme-color" content="#8A5A00">
-    <title>@yield('title', 'Point Of Sale · P.O.S.')</title>
+    <meta name="description" content="Painel de balcão do Bipra para venda rápida, caixa do dia, estoque e recibos.">
+    <meta name="theme-color" content="#E8B653">
+    <title>@yield('title', 'Bipra')</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -56,8 +56,7 @@
         <a href="{{ route('pos.index') }}" class="flex items-center gap-2.5 font-extrabold tracking-tight">
             <img src="/brand/mark-light.svg" alt="" class="h-9 w-9 dark:hidden">
             <img src="/brand/mark-dark.svg" alt="" class="hidden h-9 w-9 dark:block">
-            <span class="text-[17px]">Point Of Sale</span>
-            <span class="text-xs font-semibold tracking-[0.08em] text-muted-foreground">P.O.S.</span>
+            <span class="text-[17px]">Bipra</span>
         </a>
 
         <nav aria-label="Principal" class="hidden h-full items-stretch gap-0.5 sm:flex">

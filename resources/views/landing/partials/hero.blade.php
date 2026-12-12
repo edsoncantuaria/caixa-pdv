@@ -1,4 +1,4 @@
-{{-- 01 Vende (v4): frase + UM botão + mini-demo INTERATIVO em duas praças —
+{{-- 01 Vende (v5): frase + UM botão + mini-demo INTERATIVO em duas praças —
      a landing demonstra o produto em vez de descrever --}}
 <section id="vende" data-tape-section class="scroll-mt-4 px-5 pt-14 pb-10 lg:px-10 lg:pt-18 lg:pb-12" aria-labelledby="h-vende">
     <div class="grid items-center gap-10 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -12,7 +12,7 @@
             <p class="mt-4 max-w-xl text-sm text-muted-foreground">{{ __('landing.hero.note') }}</p>
         </div>
 
-        {{-- Demo de verdade: toque nos chips e o total sobe, com a contagem e o filete do v4 --}}
+        {{-- Demo de verdade: toque nos chips e o total sobe, com a contagem e o filete do v5 --}}
         <div x-data="landingDemo" class="rounded-[16px] border border-border bg-card p-6 pb-5 shadow-soft" data-testid="demo-card">
             <span class="total-label">{{ __('landing.demo.title') }}</span>
             <div class="total-wrap mt-2">

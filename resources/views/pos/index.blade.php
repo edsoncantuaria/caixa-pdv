@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Venda rápida · Point Of Sale')
+@section('title', 'Venda rápida · Bipra')
 
 @section('content')
 <div
